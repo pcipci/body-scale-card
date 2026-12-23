@@ -1,0 +1,43 @@
+# Changelog
+
+## 0.1.2
+
+### Fixed
+
+- "No scale found" for up to 30 seconds after a height or a setting was saved: the card keeps the scale's entity and its last state while the integration reloads.
+- A person or mode chosen on another device, by an automation or before the page was loaded now shows on every open card, including the active Automatic phase after it runs out.
+- Open measurements show whether impedance was measured, and the display shows the ohms.
+- Phone: *delete* is in view in every row of the table, and the table keeps its sideways position when the card redraws.
+- Typing a height is no longer disturbed by a new reading. The field in the height table accepts a comma or a point.
+- Children (and adults) weighed only without impedance start with a chart that has something to show instead of an empty composition.
+- The change over 7 and 30 days uses the long-term line when the stored readings do not reach back far enough.
+- A result in the display goes out on time after switching to another view and back.
+- A failed first call to the integration is repeated; chart lines, buttons and readings no longer stay missing until the page is reloaded.
+- User-wide settings: a failed load can no longer overwrite what is stored, and setting everything back to default no longer brings back the settings from before the card was renamed.
+- Height chart: no false steep line at the start of the 30-day and 1-year periods.
+- Two people with the same name can be told apart (*Name*, *Name (2)*) and chosen correctly.
+- *Move* and *assign* offer only people the viewer may see. A refusal because a person is private is shown in the card's language.
+- The dashboard strategy no longer causes errors in the browser console.
+
+### Look
+
+- The help sections below the scale have the same side margin as the rest of the card; no more literal backticks in the texts.
+- `skin: theme`: names, symbols and numbers at rest are drawn in the theme's text colours and are readable on a light surface.
+- The buttons above the chart stay on one line on phones.
+- Names in the coloured bars are never cut off and move beside the pointer; German uses the full words.
+- The height legend is complete in every language on narrow phones.
+
+### Other
+
+- Two copies of the card on one page (from the integration and from HACS): the browser console names both versions and which one is in use. From this version on a newer copy takes over when it is loaded before the first card is drawn.
+- The note on user-wide options in the editor is translated into all six languages.
+- Documentation brought up to date; the README links to the integration's repository.
+- README and `docs/CARD.md` are also available in German, Russian, French, Spanish and Italian.
+
+## 0.1.1
+
+- README with requirements and screenshots, checks on GitHub. The card itself still reported 0.1.0.
+
+## 0.1.0
+
+- First public version.

@@ -10,6 +10,7 @@ mixin(BodyScaleCard, {
   _styles() {
     return `<style>
       :host { display: block; }
+      .card-root { display: contents; }
       ha-card { padding-bottom: 8px; overflow: hidden; }
       .card-header { margin: 0; padding: 16px 16px 4px; font-size: 1.4em; font-weight: 400; }
       .card-header.icon-header { --mdc-icon-size: 48px; color: var(--secondary-text-color); line-height: 0; }
@@ -26,6 +27,15 @@ mixin(BodyScaleCard, {
         --key-on: color-mix(in srgb, var(--primary-color) 14%, var(--card-background-color, #fff)); --foot: var(--divider-color, #ccc); }
       .device.theme .display { box-shadow: inset 0 0 0 1px var(--edge); }
       .device.theme .d-weight { color: var(--primary-color); }
+      /* At rest in the theme's text colours: a dimmed primary colour is hard to read on a light surface. */
+      .device.theme { --rest: var(--secondary-text-color, #727272); }
+      .device.theme .key:not(.on):not(.cand) { color: var(--primary-text-color); opacity: 1; }
+      .device.theme .d-hist.off { opacity: 1; }
+      .device.theme .d-hist span:not(.cur) { color: var(--rest); opacity: 0.85; }
+      .device.theme .d-hist span.none { opacity: 0.4; }
+      .device.theme .d-weight.dim { color: var(--rest); opacity: 0.7; }
+      .device.theme .d-m:not(.on):not(.cand):not([data-end]) { color: var(--rest); opacity: 0.85; }
+      .device.theme .d-m.mode:not(.on) { opacity: 1; }
       /* Display with the mode keys as slim bars below it, centred like on a real scale. */
       .device { container-type: inline-size; --key-label: #8e8e93; }
       .device-top { display: flex; flex-direction: column; gap: 3px; width: min(296px, 86%); align-self: center; container-type: inline-size; }
@@ -97,6 +107,7 @@ mixin(BodyScaleCard, {
       .device.inv-modes .d-m[data-end] { box-shadow: none; }
       .device.inv-modes .d-m.expiring { animation: rs-pulse 2s ease-in-out infinite; }
       .device.inv-hist .d-hist span.cur { background: var(--led); color: var(--screen); box-shadow: none; text-shadow: none; opacity: 1; }
+      .device.theme.inv-modes .d-m.mode:not(.on) { color: var(--primary-text-color); }
       .lg-m { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 8px; }
       .lg-m.set { background: color-mix(in srgb, var(--lg-fg) 28%, transparent); }
       .lg-m.on { background: var(--lg-fg); }
@@ -250,8 +261,21 @@ mixin(BodyScaleCard, {
       .chart { width: 100%; height: auto; display: block; }
       .chart-area { position: relative; }
       .chart-box { container-type: inline-size; }
-      /* Narrow phones: slimmer buttons so view and period stay on one line. */
-      @container (max-width: 360px) { .chart-controls .seg button { min-width: 0; padding: 0 7px; } }
+      /* Phones: slimmer buttons, so views, filters and periods stay on one line in every view. */
+      @container (max-width: 425px) {
+        .chart-controls { flex-wrap: nowrap; column-gap: 4px; }
+        .chart-controls .seg button { position: relative; min-width: 0; padding: 0 6px; }
+        .chart-controls .seg .badge { position: absolute; right: 1px; bottom: -2px; }
+      }
+      @container (max-width: 345px) {
+        .chart-controls .seg button { padding: 0 4px; }
+        .chart-area .chart-head { gap: 4px; }
+        .chart-area .chart-head .chart-title { padding-left: 0; }
+        .chart-area .chart-toggles { gap: 4px; }
+        .chart-head .legend { gap: 4px; }
+        .chart-head .swatch { width: 10px; }
+      }
+      @container (max-width: 300px) { .chart-controls .seg button { padding: 0 1px; } }
       .chart-head { position: absolute; top: 0; left: 0; right: 0; height: ${HEAD_H}px; display: flex; align-items: center; gap: 8px; pointer-events: none; }
       .chart-head .chart-title { padding-left: 4px; }
       .chart-toggles { display: flex; gap: 6px; pointer-events: auto; }
@@ -278,8 +302,8 @@ mixin(BodyScaleCard, {
       .chart .dot.right { fill: var(--body-scale-card-second-color, #ff9800); }
       .chart .last.right { stroke: var(--body-scale-card-second-color, #ff9800); }
       .chart .axis.right { fill: var(--body-scale-card-second-color, #ff9800); }
-      .legend { display: inline-flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
-      .legend-label { font-size: 0.8em; color: var(--secondary-text-color); }
+      .legend { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; white-space: nowrap; }
+      .legend-label { font-size: 0.8em; color: var(--secondary-text-color); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
       .legend-value { font-weight: 500; font-variant-numeric: tabular-nums; }
       .legend-ref { display: inline-flex; align-items: center; gap: 1px; font-size: 0.7em; color: var(--secondary-text-color); letter-spacing: 0.3px; --mdc-icon-size: 12px; }
       .legend-ref ha-icon { width: 12px; height: 12px; }
@@ -330,12 +354,12 @@ mixin(BodyScaleCard, {
       .chart .axis { fill: var(--secondary-text-color); font-size: 11px; }
       .chart .dot { fill: var(--primary-color); }
       .chart .last { fill: var(--card-background-color, #fff); stroke: var(--primary-color); stroke-width: 2; }
-      .chart-empty { padding: 24px 0; text-align: center; }
+      .chart-empty { padding: 24px 0; box-sizing: border-box; text-align: center; }
       .tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--divider-color); margin-bottom: 8px; }
       .tab { border: none; background: none; padding: 8px 12px; color: var(--secondary-text-color);
              border-bottom: 2px solid transparent; white-space: nowrap; }
       .tab.active { color: var(--primary-color); border-bottom-color: var(--primary-color); font-weight: 500; }
-      .table-wrap { overflow-x: auto; }
+      .table-wrap { overflow-x: auto; container-type: inline-size; }
       table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
       th { text-align: left; font-weight: 500; color: var(--secondary-text-color); padding: 6px 4px;
            border-bottom: 1px solid var(--divider-color); white-space: nowrap; }
@@ -363,6 +387,15 @@ mixin(BodyScaleCard, {
       .icon.danger:hover { color: var(--error-color, #db4437); }
       .link { border: none; background: none; color: var(--primary-color); padding: 8px 0; }
       @media (max-width: 480px) { .wide { display: none; } }
+      /* Phones: closer together, so every button of a row is in view. */
+      @container (max-width: 370px) {
+        .actions { font-size: 0; }
+        .actions .icon { padding: 4px 1px; }
+        th, td { padding-left: 2px; padding-right: 2px; }
+        /* Only where the language's date and time leave too little room: time below the date. */
+        td.when { white-space: normal; }
+        td.when span { white-space: nowrap; }
+      }
       .backdrop { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,0.45);
                   display: flex; align-items: center; justify-content: center; padding: 16px; }
       .dialog { background: var(--card-background-color, #fff); color: var(--primary-text-color);
@@ -375,6 +408,8 @@ mixin(BodyScaleCard, {
       .btn.primary { background: var(--primary-color); color: var(--text-primary-color, #fff); }
       .btn.primary.danger { background: var(--error-color, #db4437); }
       .btn[disabled] { opacity: 0.5; cursor: default; }
+      /* The collapsible entries below the scale, in line with the sections below them. */
+      .scale-help { padding-top: 0; padding-bottom: 0; }
       .info { margin-top: 12px; border-top: 1px solid var(--divider-color); }
       .info-toggle { display: flex; align-items: center; gap: 8px; width: 100%; border: none; background: none;
                      padding: 12px 0; color: var(--primary-text-color); font-weight: 500; text-align: left; }
@@ -460,8 +495,9 @@ mixin(BodyScaleCard, {
       .tile-value { font-size: 1.15em; font-variant-numeric: tabular-nums; }
       .bar { margin: 10px 0 2px; }
       .bands { position: relative; display: flex; height: 18px; border-radius: 9px; overflow: visible; font-size: 0.7em; }
-      .band { display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap;
+      .band { box-sizing: border-box; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap;
               color: #fff; opacity: 0.85; }
+      .band-t[hidden] { display: none; }
       .band:first-child { border-radius: 9px 0 0 9px; }
       .band:last-of-type { border-radius: 0 9px 9px 0; }
       .band.low { background: var(--info-color, #039be5); }

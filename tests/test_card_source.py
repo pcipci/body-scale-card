@@ -15,7 +15,8 @@ def test_names():
 
 def test_only_the_two_interfaces():
     assert "scale?.scale_interface === 1" in SRC and "attributes.contract" not in SRC and "entries_entity" not in SRC
-    assert "translation_key" not in SRC and "platform ===" not in SRC and "DOMAIN" not in SRC
+    # (err.translation_key is the text key of a refused call, not an entity's)
+    assert "translation_key" not in SRC.replace("err?.translation_key", "") and "platform ===" not in SRC and "DOMAIN" not in SRC
     assert "remove_measurement" not in SRC and "reassign_measurement" not in SRC
     assert '"delete_entry", { person_id: d.user, entry_id: d.mid }' in SRC
     # no recorder, no entity history: lines and method switches come from get_series

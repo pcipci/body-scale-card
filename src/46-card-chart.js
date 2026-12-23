@@ -153,14 +153,12 @@ mixin(BodyScaleCard, {
       .sort((a, b) => a.t - b.t);
   },
   _heightSeries(person) {
-    // The exact entries in the period, held flat to its start and to now.
+    // The exact entries in the period, cut at its start and held flat to now.
     const history = this._heightHistory(person);
     if (!history.length) return null;
     const now = Date.now();
     const from = now - PERIODS[this._period || "month"].days * 86400000;
-    const before = history.filter((p) => p.t < from).pop();
-    const points = history.filter((p) => p.t >= from).map((p) => ({ t: p.t, v: p.v }));
-    if (before) points.unshift({ t: from, v: before.v, synthetic: true });
+    const points = clipLine(history.map((p) => ({ t: p.t, v: p.v })), from);
     const last = points[points.length - 1];
     if (last && now - last.t > 60000) points.push({ t: now, v: last.v, synthetic: true });
     return points;
@@ -271,7 +269,7 @@ mixin(BodyScaleCard, {
   },
   _renderChart(person, t) {
     const views = this._chartViews(person);
-    const view = views.includes(this._chartView) ? this._chartView : views[0];
+    const view = this._viewOf(person);
     const compView = view === "composition";
     const pctMode = compView && this._compPctOn();
     const stack = compView && !pctMode;
@@ -353,7 +351,7 @@ mixin(BodyScaleCard, {
       svg = this._stackSvg(stackPts, grid, t);
     } else if (!drawn.length) {
       const filtered = this._effFilter(person);
-      svg = `<div class="muted chart-empty" style="height:${chartH + HEAD_H}px">${esc(filtered.clothed !== "any" || filtered.impedance !== "any" ? t.filterEmpty : t.noChart)}</div>`;
+      svg = `<div class="muted chart-empty" style="height:${chartH + HEAD_H}px;padding-top:${HEAD_H + 24}px">${esc(filtered.clothed !== "any" || filtered.impedance !== "any" ? t.filterEmpty : t.noChart)}</div>`;
     } else {
       const hasRight = drawn.some((l) => l.side === "right") || !!bandRows || zonesOn || !!kid;
       // The top band holds the title and the display toggles (see chart-head).

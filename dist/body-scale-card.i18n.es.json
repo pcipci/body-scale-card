@@ -17,7 +17,7 @@
       ["fi", "Filtro de impedancia: cualquiera, solo con o solo sin impedancia. Vale solo para la composición corporal (grasa, agua, músculo), los únicos valores que necesitan impedancia. Peso, IMC y estatura no dependen de ella."],
       ["fnote", "Con un filtro solo cuentan las entradas individuales guardadas (hasta donde la integración las conserva), no las estadísticas a largo plazo; una nota bajo el gráfico indica el inicio. Si ninguna entrada encaja, el gráfico queda vacío. La estatura no tiene filtros."],
       ["grid", "Cuadrícula sí/no."],
-      ["curves", "Curvas sí/no. Adultos: rangos de IMC. Niños: dos botones WHO y DE (Kromeyer-Hauschild); un toque elige la referencia, otro oculta las curvas."],
+      ["curves", "Curvas sí/no (solo niños): dos botones WHO y DE (Kromeyer-Hauschild); un toque elige la referencia, otro oculta las curvas. Los adultos ven los rangos de IMC sin botón."],
       ["_", "Tabla bajo el gráfico (una fila por medición)"],
       ["tshirt", "Camiseta: pesado con ropa (relleno) o sin ella (contorno). Un toque lo cambia; la medición se guarda de nuevo con la misma hora y sustituye a la anterior."],
       ["move", "Mover: pasa la medición a otra persona (su perfil recalcula los valores corporales), tras confirmar."],
@@ -37,7 +37,7 @@
       ["open", "Poco claro", "Si no encaja nadie o encajan varios, la medición queda abierta. Las personas sin valores y la más cercana parpadean alternando con la tecla de invitado. Tocar a una persona = asignar, tecla de invitado = quedarse como invitado, sin guardar."],
       ["guest", "Invitado", "Solo el peso, no se guarda nada."],
       ["baby", "Bebé/mascota", "Dos pasos: primero solo, luego con el bebé/mascota. La pantalla muestra la diferencia. Si hay un bebé (menor de 2 años) como persona, su tecla parpadea alternando con la de invitado: tocar al bebé = guardar solo el peso, tecla de invitado = no guardar."],
-      ["timer", "Tiempo que se acaba", "El tiempo de una persona se ve en su tecla encendida: su marco se adelgaza (por defecto, `key_timer`), opcionalmente un contorno retrocede o la tecla se oscurece. Invitado y bebé/mascota muestran su tiempo en su símbolo de la pantalla: su marco parpadea el último minuto. Automático nunca parpadea. Las tres teclas de modo nunca se encienden. Hay cuatro tiempos: preselección (tiempo de espera, con `choice_minutes`), luego Automático activo (el mismo tiempo), el resultado (`display_hold`) y el historial (`history_hold`)."],
+      ["timer", "Tiempo que se acaba", "El tiempo de una persona se ve en su tecla encendida: su marco se adelgaza (por defecto, key_timer), opcionalmente un contorno retrocede o la tecla se oscurece. Invitado y bebé/mascota muestran su tiempo en su símbolo de la pantalla: su marco parpadea el último minuto. Automático nunca parpadea. Las tres teclas de modo nunca se encienden. Hay cuatro tiempos: preselección (tiempo de espera, con choice_minutes), luego Automático activo (el mismo tiempo), el resultado (display_hold) y el historial (history_hold)."],
       ["sync", "Pesar otra vez", "Subirse de nuevo poco después sustituye la medición anterior."],
       ["hist", "Mediciones anteriores", "Los números 1–10 arriba en la pantalla las llaman. Un segundo toque, o history_hold segundos después (30 por defecto), vuelve al estado anterior."],
       ["fat", "Grasa corporal", "Método 1 (estándar), 2 (alternativo) o atleta. Sin impedancia (calcetines, zapatos) solo peso."],
@@ -85,7 +85,7 @@
       "dim": "Ajustado, en reposo: el símbolo del modo (p. ej. Automático en reposo) tiene fondo atenuado, si no solo se ve el símbolo atenuado.",
       "lit": "Activo: el símbolo de la pantalla tiene fondo claro mientras el modo espera una medición o pertenece al resultado. La tecla de la persona se enciende. Las teclas de modo siguen oscuras."
     },
-    "howInv": {"timer": "El tiempo de una persona se ve en su tecla encendida (marco, contorno u oscurecimiento, `key_timer`). Invitado y bebé/mascota muestran su tiempo en su símbolo de la pantalla: el último minuto el campo relleno pulsa despacio (claro y atenuado). Automático nunca parpadea. Hay cuatro tiempos: preselección (`choice_minutes`), luego Automático activo (el mismo tiempo), el resultado (`display_hold`) y el historial (`history_hold`)."},
+    "howInv": {"timer": "El tiempo de una persona se ve en su tecla encendida (marco, contorno u oscurecimiento, key_timer). Invitado y bebé/mascota muestran su tiempo en su símbolo de la pantalla: el último minuto el campo relleno pulsa despacio (claro y atenuado). Automático nunca parpadea. Hay cuatro tiempos: preselección (choice_minutes), luego Automático activo (el mismo tiempo), el resultado (display_hold) y el historial (history_hold)."},
     "carriedFrom": "A fecha {when} (última medición con este valor)",
     "holdSame": "Ambas mediciones casi iguales: ¿estaba el bebé/mascota en la báscula? Nada que guardar.",
     "replaced": "sustituye la medición de hace un momento",
@@ -126,6 +126,9 @@
     "pickTarget": "Mover la medición del {m} a:",
     "notFound": "No se encontró ninguna báscula. ¿Ofrece la integración la interfaz de báscula (S) y se reinició Home Assistant?",
     "failed": "No funcionó:",
+    "errors": {
+      "private_person": "Esta persona es privada: solo su propio usuario y los administradores pueden hacer esto."
+    },
     "cols": {"weight": "Peso", "body_mass_index": "IMC", "body_fat_percentage": "Grasa", "muscle_mass": "Músculo", "body_water_percentage": "Agua", "skeletal_muscle_percentage": "Músc. esq.", "bone_mass": "Hueso", "protein_percentage": "Proteína", "basal_metabolic_rate": "Met. basal", "fat_free_mass": "Sin grasa", "visceral_fat": "Visceral", "subcutaneous_fat_percentage": "Subcut.", "metabolic_age": "Edad met.", "impedance": "Impedancia"}
   },
   "info": {
@@ -200,6 +203,9 @@
     "percentileOther": " Según {name}: percentil {p}."
   },
   "editor": {
+    "globalNote": "Se aplica a todas las tarjetas de báscula {who} en todos los dispositivos. Se guarda en los datos de usuario de Home Assistant, no en el YAML de la tarjeta. Si la opción está en el YAML de una tarjeta, allí vale el YAML.",
+    "globalNoteUser": "del usuario «{name}»",
+    "globalNoteThisUser": "de este usuario",
     "groups": {"basic": "General", "look": "Apariencia", "sections": "Secciones", "times": "Tiempos", "timer": "Comportamiento de las teclas", "global": "Para todas las tarjetas (niños, reconocimiento)", "scale": "Báscula", "view": "Apariencia"},
     "labels": {
       "title": "Título", "person": "Solo esta persona", "rows": "Filas antes de «mostrar más»", "values_max_age_days": "Conservar valores sin impedancia (días)", "language": "Idioma", "sort": "Orden de las personas", "skin": "Aspecto de la báscula", "mode_field_width": "Ancho del marco y del campo de modo", "invert_brightness": "Brillo del modo activo (invertido)", "invert_modes": "Modos invertidos (abajo en la pantalla)", "invert_history": "Número del historial invertido (arriba en la pantalla)", "overview": "Resumen en lugar de pestañas", "list": "Filas en el resumen", "hide_empty_pending": "Ocultar mediciones abiertas vacías", "pending": "Mediciones abiertas", "next_user": "Mostrar la báscula", "chart": "Gráfico", "profile": "Línea de perfil", "info": "Valores y explicaciones", "grid": "Cuadrícula del gráfico", "curves": "Curvas infantiles", "display_hold": "Mostrar resultado (minutos)", "history_hold": "Mostrar historial (segundos)", "choice_minutes": "Duración de la preselección (minutos)", "refresh_seconds": "Redibujar cada (segundos)", "key_timer": "Tiempo restante en la tecla de la persona", "key_blink": "La tecla de la persona parpadea el último minuto", "blink_tolerance_kg": "Parpadear en medición abierta con diferencia de hasta (kg)", "baby_max_months": "Bebé/mascota hasta la edad de (meses)", "reference": "Referencia para niños", "compare_references": "Comparar ambas referencias", "growth_who": "Usar datos de crecimiento de la OMS", "growth_kh": "Usar datos de Kromeyer-Hauschild", "directory": "Entidad de directorio"
@@ -217,12 +223,12 @@
       "invert_modes": "Desactivado (actual): el símbolo del modo activo se enciende, el modo ajustado tiene marco, el último minuto el marco parpadea. Activado: el símbolo es oscuro sobre un campo relleno (activo claro, ajustado y en reposo atenuado), el último minuto el campo pulsa despacio. La leyenda se adapta.",
       "invert_history": "Desactivado (actual): el número 1–10 llamado tiene un marco. Activado: el número es oscuro sobre un campo claro. Se desvanece con el tiempo. La leyenda se adapta.",
       "overview": "Una fila por persona con el último peso en lugar de pestañas y gráfico.",
-      "list": "En el resumen: desactivado = solo la báscula, las teclas de personas llevan a las vistas (enlaces en YAML: `links`).",
+      "list": "En el resumen: desactivado = solo la báscula, las teclas de personas llevan a las vistas (enlaces en YAML: links).",
       "hide_empty_pending": "Ocultar la sección de mediciones abiertas mientras no haya ninguna.",
       "pending": "Sección con mediciones abiertas, aún sin asignar.",
       "next_user": "Desactivado = toda la báscula (pantalla, teclas de modo, teclas de personas) oculta. Sin ella no se puede preseleccionar nada.",
       "key_blink": "Además del tipo elegido, la tecla parpadea el último minuto. Desactivado por defecto.",
-      "chart": "Gráfico de historial bajo la tabla.",
+      "chart": "Gráfico del historial encima de la tabla.",
       "profile": "Línea con edad, estatura y método de grasa bajo el nombre.",
       "info": "Fichas de valores con valoración y la sección plegable «Cómo calcula la báscula».",
       "grid": "Desactivado = gráfico sin cuadrícula y sin botón de cuadrícula.",

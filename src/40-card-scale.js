@@ -11,9 +11,9 @@ mixin(BodyScaleCard, {
     const v = Number(this._config?.invert_brightness);
     return v >= 20 && v <= 100 ? v : 65;
   },
-  // Choose who steps on next (`kind` is auto, guest or a person_id).
-  _setNext(nx, kind, option, minutes) {
-    return this._call("set_next_user", { choice: kind, ...(minutes > 0 ? { minutes } : {}) });
+  // Choose who steps on next (a choice_id: auto, guest or a person_id).
+  _setNext(choice, minutes) {
+    return this._call("set_next_user", { choice, ...(minutes > 0 ? { minutes } : {}) });
   },
   _runGlide() {
     // Move each series from its old scale into the new one; curves fade in.
@@ -64,7 +64,7 @@ mixin(BodyScaleCard, {
         hh.at = Date.now();
         // Arm the guest again for the second weighing.
         const cm = Number(this._config.choice_minutes);
-        Promise.resolve(this._setNext(next, "guest", guest, cm)).catch(() => {});
+        Promise.resolve(this._setNext(guest, cm)).catch(() => {});
       } else {
         // Order does not matter (with the baby first or second): heavy minus light.
         const a = Number(g.weight), b = hh.base.weight;
@@ -82,12 +82,13 @@ mixin(BodyScaleCard, {
   // Display and keys keep their places in every state.
   _renderNext(data, t) {
     const next = data.next;
-    if (!next || !Array.isArray(next.attributes?.options)) return "";
+    if (!next) return "";
     // Fixed choices first (automatic, guest, then the people). Baby/pet is a mode
     // of the card itself: two guest readings, the difference is the result.
-    const [auto, guest] = next.attributes.options;
-    const holdLabel = this._can("guest") && this._can("set_entry") ? t.hold : "";
-    const names = this._ordered(next.attributes.options.slice(2), data);
+    const { auto, guest } = next;
+    const baby = this._can("guest") && this._can("set_entry") ? HOLD_CHOICE : "";
+    const keys = this._ordered(next.people, data);
+    const personOf = (id) => data.people.find((x) => x.id === id);
     this._holdAdvance(data, next, guest);
     // A tap counts at once (before Home Assistant has answered), so nothing of the
     // previous choice or result is carried over.
@@ -98,20 +99,17 @@ mixin(BodyScaleCard, {
     if (optimistic) this._optTimer = setTimeout(() => this._render(), 3100);
     let current = optimistic ? choice.option : next.state;
     // While the card runs the baby/pet mode the integration waits for a guest.
-    if (this._hold && current === guest) current = holdLabel;
+    if (this._hold && current === guest) current = baby;
     // A choice that has run out counts as Automatik from then on (same time again).
     const vu = Date.parse(next.attributes.valid_until || "");
-    if (current !== next.attributes.options[0] && !optimistic && !Number.isNaN(vu)) {
-      if (Date.now() < vu) this._lastChoice = { end: vu, start: Date.parse(next.last_changed) || 0 };
-      else current = next.attributes.options[0];
+    if (current !== auto && !optimistic && !Number.isNaN(vu)) {
+      if (Date.now() < vu) this._lastChoice = { end: vu, start: next.chosenAt };
+      else current = auto;
     }
-    const modes = [[guest, t.guest], [auto, t.auto], ...(holdLabel ? [[holdLabel, t.hold]] : [])];
+    const modes = [[guest, t.guest], [auto, t.auto], ...(baby ? [[baby, t.hold]] : [])];
     // Person keys with a view to jump to: holding the key opens it.
     const links = this._config.links || {};
-    const linkOf = (option) => {
-      const p = data.people.find((x) => x.name === option);
-      return p && links[p.id] ? links[p.id] : "";
-    };
+    const linkOf = (option) => (personOf(option) && links[option]) || "";
     const hold = (option) => (linkOf(option) ? ` data-link="${esc(linkOf(option))}"` : "");
     const tip = (option, label) => (linkOf(option) ? `${label} · ${t.holdOpen}` : label);
     const ringOn = this._timerModes().has("ring");
@@ -129,7 +127,7 @@ mixin(BodyScaleCard, {
 
     // The latest events: a person's weighing, guest, baby/pet, unclear reading.
     const people = data.people.filter((p) => p.visible);
-    const stage = this._hold && current === holdLabel ? this._hold.stage : 0;
+    const stage = this._hold && current === baby ? this._hold.stage : 0;
     const events = [];
     const latest = people
       .map((p) => ({ p, row: p.rows[0] }))
@@ -142,7 +140,7 @@ mixin(BodyScaleCard, {
     if (stage === 2 && base) events.push({ kind: "base", ts: base.timestamp, weight: base.weight, ohm: base.impedance });
     // The newest unclear reading, unless it may belong to someone this viewer can't see.
     const open = data.pending[0];
-    const candidates = open ? (open.candidates || []).map((id) => data.people.find((x) => x.id === id)).filter(Boolean) : [];
+    const candidates = open ? (open.candidates || []).map(personOf).filter(Boolean) : [];
     // Only the suggested person (nearest by last weight) blinks, with the guest key (discard).
     // Blinking: the integration's suggestion plus everybody whose last weight lies
     // within blink_tolerance_kg (default 2) of the reading.
@@ -154,9 +152,9 @@ mixin(BodyScaleCard, {
         if (last > 0 && Math.abs(last - Number(open.weight)) <= tol) suggestedIds.add(p.id);
       }
     }
-    const suggested = open ? [...suggestedIds].map((id) => data.people.find((x) => x.id === id)).filter(Boolean) : [];
+    const suggested = open ? [...suggestedIds].map(personOf).filter((x) => x?.visible) : [];
     if (open && candidates.every((x) => x.visible)) {
-      events.push({ kind: "open", ts: open.timestamp, weight: open.weight, ohm: open.resistance_1, open, candidates, suggested });
+      events.push({ kind: "open", ts: open.timestamp, weight: open.weight, ohm: open.impedance, open, candidates, suggested });
     }
     let ev = events.sort((a, b) => (Date.parse(b.ts) || 0) - (Date.parse(a.ts) || 0))[0] || null;
     const lc = this._lastChoice;
@@ -179,8 +177,8 @@ mixin(BodyScaleCard, {
     const autoSel = current === auto && !optimistic ? Date.parse(next.attributes.auto_selected_at || "") : NaN;
     const autoWake = Math.max(this._autoWake || 0, Number.isNaN(autoSel) ? 0 : autoSel);
     const wakeAt = current === auto && autoWake && Date.now() < autoWake + wakeMs ? autoWake : 0;
-    const waiting = people.find((p) => p.name === current) ? "person" : current === guest ? "guest" : stage === 1 ? "hold" : wakeAt ? "auto" : null;
-    const since = Math.max(Date.parse(next.last_changed) || 0, clickAt, wakeAt);
+    const waiting = people.find((p) => p.id === current) ? "person" : current === guest ? "guest" : stage === 1 ? "hold" : wakeAt ? "auto" : null;
+    const since = Math.max(optimistic ? 0 : next.chosenAt, clickAt, wakeAt);
     const ready = !!waiting && (!ev || since > (Date.parse(ev.ts) || 0));
     if (ready) ev = null;
     this._shownPending = ev?.kind === "open" ? ev.open.measurement_id : null;
@@ -192,7 +190,7 @@ mixin(BodyScaleCard, {
     if (ev?.kind !== "open") {
       if ((ready || stage === 2) && current !== auto && !Number.isNaN(validUntil) && !optimistic) {
         end = validUntil;
-        start = Date.parse(next.last_changed) || end - holdMs;
+        start = next.chosenAt || end - holdMs;
       } else if (ev) {
         start = Date.parse(ev.ts) || 0;
         end = start + holdMs;
@@ -227,10 +225,10 @@ mixin(BodyScaleCard, {
     // Lit = active now (a result of it, or the scale waiting for it); framed =
     // the mode that is set (automatic when nothing is chosen). Idle: all dim, automatic framed.
     let lit = null;
-    if (h) lit = h.p.name;
-    else if (shown?.kind === "person") lit = shown.person.name;
+    if (h) lit = h.p.id;
+    else if (shown?.kind === "person") lit = shown.person.id;
     else if (shown?.kind === "guest") lit = guest;
-    else if (shown?.kind === "hold" || shown?.kind === "base") lit = holdLabel;
+    else if (shown?.kind === "hold" || shown?.kind === "base") lit = baby;
     else if (ready) lit = current;
 
     const icon = (i) => `<ha-icon icon="${i}"></ha-icon>`;
@@ -243,7 +241,7 @@ mixin(BodyScaleCard, {
     const algos = infoText(this._lang).algos;
 
     // Whose reading it is: the weighed person, else the one chosen.
-    const chosen = people.find((p) => p.name === current);
+    const chosen = people.find((p) => p.id === current);
     const who = shown?.kind === "person" ? shown.person : !shown && ready && chosen ? chosen : null;
     const prof = who ? this._profileOf(who) : null;
 
@@ -313,23 +311,21 @@ mixin(BodyScaleCard, {
 
     // An unclear reading: any person key assigns it, the guest key keeps it as a guest's.
     const openId = ev?.kind === "open" ? ev.open.measurement_id : null;
-    const candNames = new Set(ev?.kind === "open" ? ev.suggested.map((x) => x.name) : []);
-    const candList = ev?.kind === "open" ? ev.suggested.map((x) => x.name) : [];
+    const candList = ev?.kind === "open" ? ev.suggested.map((x) => x.id) : [];
     // The guest key blinks in turn: choosing it keeps the reading as a guest's (not assigned).
     // A baby/pet result: the babies' keys blink in turn with the guest key.
     const babyPeople = shown?.kind === "hold" && !h && !shown.hold.same && this._can("set_entry") ? people.filter((x) => x.isBaby) : [];
-    const babyList = babyPeople.map((x) => x.name);
+    const babyList = babyPeople.map((x) => x.id);
     const blink = openId ? [...candList, guest] : babyList.length ? [...babyList, guest] : [];
     // Last row: the three modes as symbols, each above its slim key.
     const cycle = (i, n) => (n > 1 ? `style="animation: rs${n} ${n}s step-end infinite; animation-delay: -${(n - i) % n}s"` : "");
-    const shorts = initials(names);
     const mode = (opt, i, title) => {
       const blinking = blink.length && opt === guest;
       const timed = lit === opt && end != null;
       return `<span class="d-m ${opt === modeOpt ? "mode" : ""} ${lit === opt ? "on" : ""} ${blinking ? "cand cyc" : ""}"${timed ? ` data-end="${end}" data-start="${start}"${opt === auto ? " data-auto" : ""}` : ""} ${blinking ? cycle(blink.length - 1, blink.length) : ""} title="${esc(title + (timed && until ? ` · ${until}` : ""))}">${i}</span>`;
     };
     const bottom = `<div class="d-bot" style="--m:${modes.length}">${mode(guest, icon("mdi:account-question-outline"), t.guest)}${mode(auto, icon("mdi:account-search-outline"), t.auto)}` +
-      (holdLabel ? mode(holdLabel, icon("mdi:baby-face-outline") + icon("mdi:paw"), t.hold) : "") + `</div>`;
+      (baby ? mode(baby, icon("mdi:baby-face-outline") + icon("mdi:paw"), t.hold) : "") + `</div>`;
     const hist = `<div class="d-hist ${idle ? "off" : ""}">${[...Array(10).keys()].map((k) => {
       const i = k + 1, row = list[k];
       return row
@@ -337,29 +333,33 @@ mixin(BodyScaleCard, {
         : `<span class="none">${i}</span>`;
     }).join("")}</div>`;
 
-    // An unclear reading: any person key assigns it, the guest key discards it.
-
+    // An unclear reading: the key of any person the viewer may see assigns it, the guest
+    // key discards it. Only the class tells a person's key from a mode key: somebody added
+    // before "guest" and "auto" were reserved may have one of them as id.
     const keyFor = (option, label, inner, cls = "") => {
-      if (openId && option === guest) {
+      const isPerson = cls === "person";
+      if (openId && option === guest && !isPerson) {
         return `<button class="key ${cls} cand cyc" ${cycle(blink.length - 1, blink.length)} data-action="discard" data-mid="${esc(openId)}" title="${esc(t.discard)}" aria-label="${esc(t.discard)}">${inner}</button>`;
       }
-      if (babyList.length && option === guest) {
+      if (babyList.length && option === guest && !isPerson) {
         return `<button class="key ${cls} cand cyc" ${cycle(blink.length - 1, blink.length)} data-action="baby-dismiss" title="${esc(t.babyDismiss)}" aria-label="${esc(t.babyDismiss)}">${inner}</button>`;
       }
-      const baby = babyList.indexOf(option);
-      if (baby >= 0) {
-        const bp = babyPeople[baby];
-        return `<button class="key ${cls} cand cyc" ${cycle(baby, blink.length)} data-action="baby-assign" data-user="${esc(bp.id)}" data-w="${esc(this._w2(shown.weight))}" data-raw="${esc(shown.weight)}" data-ts="${esc(shown.ts)}"${hold(option)} title="${esc(tip(option, label))}" aria-label="${esc(label)}">${inner}</button>`;
+      const b = isPerson ? babyList.indexOf(option) : -1;
+      if (b >= 0) {
+        const bp = babyPeople[b];
+        return `<button class="key ${cls} cand cyc" ${cycle(b, blink.length)} data-action="baby-assign" data-user="${esc(bp.id)}" data-w="${esc(this._w2(shown.weight))}" data-raw="${esc(shown.weight)}" data-ts="${esc(shown.ts)}"${hold(option)} title="${esc(tip(option, label))}" aria-label="${esc(label)}">${inner}</button>`;
       }
-      const person = openId && data.people.find((x) => x.name === option);
-      if (person) {
+      const person = openId && isPerson && personOf(option);
+      if (person?.visible) {
         const i = candList.indexOf(option);
-        return `<button class="key ${cls} ${candNames.has(option) ? "cand cyc" : ""}" ${i >= 0 ? cycle(i, blink.length) : ""} data-action="assign" data-mid="${esc(openId)}" data-user="${esc(person.id)}"${hold(option)} title="${esc(tip(option, label))}" aria-label="${esc(label)}">${inner}</button>`;
+        return `<button class="key ${cls} ${i >= 0 ? "cand cyc" : ""}" ${i >= 0 ? cycle(i, blink.length) : ""} data-action="assign" data-mid="${esc(openId)}" data-user="${esc(person.id)}"${hold(option)} title="${esc(tip(option, label))}" aria-label="${esc(label)}">${inner}</button>`;
       }
       return key(option, label, inner, cls);
     };
     const modeKeys2 = modes.map(([o, label]) => keyFor(o, label, "")).join("");
-    const personKeys2 = names.map((n, i) => keyFor(n, n, `<span class="full">${esc(n)}</span><span class="short">${esc(shorts[i])}</span>`, "person")).join("");
+    const names = keys.map((id) => personOf(id)?.name || id);
+    const shorts = initials(names);
+    const personKeys2 = names.map((n, i) => keyFor(keys[i], n, `<span class="full">${esc(n)}</span><span class="short">${esc(shorts[i])}</span>`, "person")).join("");
     const n = blink.length;
     const frames = n > 1 ? `<style>@keyframes rs${n} { 0% { opacity: 1; } ${(100 / n).toFixed(2)}% { opacity: 0.25; } 100% { opacity: 0.25; } }</style>` : "";
     return `<section class="device-wrap">${frames}<div class="device ${this._config.skin === "theme" ? "theme" : ""} ${this._config.invert_modes === true ? "inv-modes" : ""} ${this._config.invert_history === true ? "inv-hist" : ""} ${this._config.mode_field_width === "wide" ? "fw-wide" : ""}" style="--inv: ${this._invBrightness()}" role="group" aria-label="${esc(t.next)}">
@@ -576,6 +576,7 @@ mixin(BodyScaleCard, {
       if (!this._placeLater) this._placeLater = requestAnimationFrame(() => { this._placeLater = null; this._placeDetail(); });
       return;
     }
+    this._fitBars(pop);
     const card = this.shadowRoot.querySelector("ha-card")?.getBoundingClientRect() || g;
     const gap = 10;
     const h = pop.offsetHeight;

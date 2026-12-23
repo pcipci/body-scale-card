@@ -84,6 +84,13 @@ const TILE_ORDER = [
   "metabolic_age", "basal_metabolic_rate", "impedance",
 ];
 // One symbol per body value (tiles under the graph).
+// The card's own choice "baby/pet" beside the choice_ids of interface S.
+const HOLD_CHOICE = "card:baby-pet";
+// The scale's entity may be unavailable this long (the integration reloads) before
+// the card says that there is no scale; until then it shows the last state.
+const UNAVAILABLE_MS = 120000;
+// Pause before a call that failed is tried again.
+const RETRY_MS = 10000;
 // How long a person key is held to open the person's view.
 const HOLD_MS = 800;
 // Height of the band above the plot that holds the graph's title and toggles.

@@ -15,14 +15,30 @@ mixin(BodyScaleCard, {
     const hass = this._hass;
     const ok = (st) => st && st.attributes && st.attributes.scale?.scale_interface === 1 && Array.isArray(st.attributes.people);
     const named = this._config.directory || this._config.scale;
-    if (named && ok(hass.states[named])) return hass.states[named];
-    if (this._dirId && ok(hass.states[this._dirId])) return hass.states[this._dirId];
-    this._dirId = null;
-    if (Date.now() - (this._dirScan || 0) < 30000) return null;
+    const id = named && hass.states[named] ? named : this._dirId && hass.states[this._dirId] ? this._dirId : null;
+    if (id && ok(hass.states[id])) return this._directoryFound(hass.states[id]);
+    // Known, but without its data: unavailable while the integration reloads. The last
+    // state stays for a while, and the entity is the scale's as long as it exists.
+    if (id && this._dirLast?.entity_id === id) {
+      this._dirGone = this._dirGone || Date.now();
+      const left = this._dirGone + UNAVAILABLE_MS - Date.now();
+      if (left > 0) {
+        clearTimeout(this._dirTimer);
+        this._dirTimer = setTimeout(() => this._render?.(), left + 50);
+        return this._dirLast;
+      }
+    }
+    if (Date.now() - (this._dirScan || 0) < 3000) return null;
     this._dirScan = Date.now();
     const st = Object.values(hass.states).find(ok);
-    if (st) this._dirId = st.entity_id;
-    return st || null;
+    if (!st) return null;
+    this._dirId = st.entity_id;
+    return this._directoryFound(st);
+  },
+  _directoryFound(st) {
+    clearTimeout(this._dirTimer);
+    this._dirGone = this._dirScan = 0;
+    return (this._dirLast = st);
   },
   _discover() {
     const dir = this._directoryState();
@@ -35,10 +51,11 @@ mixin(BodyScaleCard, {
     const caps = new Set(String(scale.capabilities || "").split(",").map((c) => c.trim()).filter(Boolean));
     const heightsOf = (id) => (a.heights || []).filter((h) => h.person_id === id).map((h) => [h.at, h.cm]);
     this._src = { domain, deviceId: reg.device_id || null };
+    const names = uniqueNames(a.people.map((u) => u.name || u.person_id));
     const people = a.people
-      .map((u) => ({
+      .map((u, i) => ({
         id: u.person_id,
-        name: u.name || u.person_id,
+        name: names[i],
         rows: this._entries?.[u.person_id]?.rows || [],
         private: !!u.private,
         loginUserId: u.owner || null,
@@ -70,24 +87,42 @@ mixin(BodyScaleCard, {
       revision: scale.revision,
       pending,
       guest,
-      next: caps.has("next_user") ? this._nextFromState(a) : null,
+      next: caps.has("next_user") ? this._nextFromState(a, dir) : null,
       people,
     };
   },
-  // The choices of interface S as the card works with them: the order auto,
-  // guest, people (labels), and the selected one by its label.
-  _nextFromState(a) {
+  // The choices of interface S as the card works with them, all by their choice_id
+  // (a person's is the person_id; names may occur twice).
+  _nextFromState(a, dir) {
     const nx = a.next, choices = a.next_choices;
     if (!nx || !Array.isArray(choices)) return null;
-    const label = (c) => c.label || c.choice_id;
     const auto = choices.find((c) => c.kind === "auto"), guest = choices.find((c) => c.kind === "guest");
     if (!auto || !guest) return null;
     const people = choices.filter((c) => c.kind === "person");
-    const selected = choices.find((c) => c.choice_id === nx.selected) || auto;
+    const selected = (choices.find((c) => c.choice_id === nx.selected) || auto).choice_id;
     return {
-      state: label(selected),
-      attributes: { options: [label(auto), label(guest), ...people.map(label)], valid_until: nx.valid_until, auto_selected_at: nx.auto_selected_at, timeout_minutes: nx.timeout_minutes },
+      state: selected,
+      auto: auto.choice_id, guest: guest.choice_id, people: people.map((c) => c.choice_id),
+      chosenAt: this._chosenAt(selected === auto.choice_id ? null : selected, nx, dir),
+      attributes: { valid_until: nx.valid_until, auto_selected_at: nx.auto_selected_at, timeout_minutes: nx.timeout_minutes },
     };
+  },
+  // When the choice in force was made, on any device (ms, 0 = none). The interface only
+  // says when it ends: a choice this page saw coming began with that update; one that
+  // was already there (page just loaded) began its usual duration before the end.
+  _chosenAt(selected, nx, dir) {
+    const end = Date.parse(nx.valid_until || "");
+    const key = selected && !Number.isNaN(end) ? `${selected}|${end}` : "";
+    const seen = this._chosen;
+    if (seen?.key === key) return seen.at;
+    let at = 0;
+    if (key) {
+      const updated = Math.min(Date.parse(dir.last_updated) || Date.now(), end);
+      const minutes = Number(this._config.choice_minutes) > 0 ? Number(this._config.choice_minutes) : Number(nx.timeout_minutes) || 5;
+      at = seen ? updated : Math.min(end - minutes * 60000, updated);
+    }
+    this._chosen = { key, at };
+    return at;
   },
   // Interface H: a call of the history with an answer. The same integration
   // serves it (the card has no other source yet).
@@ -104,12 +139,18 @@ mixin(BodyScaleCard, {
   },
   // What the history offers (once per card): entries, series, variants, write.
   _loadHistoryInfo() {
-    if (this._hcaps !== undefined || this._hcapsLoading || !this._src?.domain || !this._hass.services?.[this._src.domain]?.get_info) return;
+    if (this._hcaps !== undefined || this._hcapsLoading || Date.now() < (this._hcapsRetry || 0) || !this._src?.domain || !this._hass.services?.[this._src.domain]?.get_info) return;
     this._hcapsLoading = true;
     this._service("get_info")
       .then((res) => { this._hcaps = new Set(String(res.history?.capabilities || "").split(",").map((c) => c.trim()).filter(Boolean)); })
-      .catch(() => { this._hcaps = new Set(); })
+      // No answer: nothing is known about the parts, so none is hidden; asked again.
+      .catch(() => { this._hcapsRetry = Date.now() + RETRY_MS; this._retryLater(); })
       .finally(() => { this._hcapsLoading = false; this._render(); });
+  },
+  // Draws once more after the pause, which asks again for what failed.
+  _retryLater() {
+    if (this._retryTimer || !this.isConnected) return;
+    this._retryTimer = setTimeout(() => { this._retryTimer = null; this._render(); }, RETRY_MS + 50);
   },
   // The newest entries of every person, again whenever the scale's `revision`
   // changes (a new weighing, a deleted entry, a changed profile).
@@ -120,20 +161,29 @@ mixin(BodyScaleCard, {
     for (const p of people) {
       if (!p.visible) continue;
       const cached = this._entries[p.id];
-      if (cached && (cached.revision === revision || cached.loading)) continue;
-      this._entries[p.id] = { revision: cached?.revision ?? null, rows: cached?.rows || [], loading: true };
+      if (cached && (cached.revision === revision || cached.loading || Date.now() < (cached.retryAt || 0))) continue;
+      this._entries[p.id] = { revision: cached?.revision ?? null, rows: cached?.rows || [], fails: cached?.fails || 0, loading: true };
       this._fetchEntries(p.id, revision);
     }
   },
   async _fetchEntries(id, revision) {
-    let rows = this._entries[id]?.rows || [];
+    const before = this._entries[id];
+    let rows = before?.rows || [];
     try {
       const res = await this._service("get_entries", { person_id: id, limit: 100, variants: true });
       rows = (res.entries || []).map(entryRow);
       const methods = variantMethods(res.entry_variants);
       if (rows[0] && methods) rows[0].methods = methods;
     } catch (err) {
-      // Kept as they were; asked again at the next change.
+      // Kept as they were; asked again a few times (the integration may be starting),
+      // then at the next change.
+      const fails = (before?.fails || 0) + 1;
+      if (fails <= 5) {
+        this._entries[id] = { ...before, fails, retryAt: Date.now() + RETRY_MS, loading: false };
+        this._retryLater();
+        this._render();
+        return;
+      }
     }
     this._entries[id] = { revision, rows, loading: false };
     this._render();
@@ -161,9 +211,9 @@ mixin(BodyScaleCard, {
     }
     return a.name.localeCompare(b.name, this._lang);
   },
-  _ordered(names, data) {
-    const rank = new Map(data.people.map((p, i) => [p.name, i]));
-    return names.slice().sort((a, b) => (rank.get(a) ?? 1e9) - (rank.get(b) ?? 1e9));
+  _ordered(ids, data) {
+    const rank = new Map(data.people.map((p, i) => [p.id, i]));
+    return ids.slice().sort((a, b) => (rank.get(a) ?? 1e9) - (rank.get(b) ?? 1e9));
   },
   // ---------------------------------------------------------- history
 
@@ -181,10 +231,16 @@ mixin(BodyScaleCard, {
     const f = this._filter || {};
     return { clothed: f.clothed || "any", impedance: f.impedance || "any" };
   },
-  // The chart view in use for a person.
+  // The chart view in use for a person: the one picked, else the first with something to
+  // show. Without any body values (weighed without impedance) the composition is empty:
+  // then weight + percentile or the BMI, unless it was picked for this very person.
   _viewOf(person) {
     const views = this._chartViews(person);
-    return views.includes(this._chartView) ? this._chartView : views[0];
+    const filled = this._hasMetric(person, "fat_free_mass") || this._hasMetric(person, "body_fat_percentage");
+    const picked = this._chartView;
+    if (views.includes(picked) && (picked !== "composition" || filled || this._chartViewFor === person.id)) return picked;
+    if (filled) return views[0];
+    return views.includes("percentile") ? "percentile" : this._hasMetric(person, "body_mass_index") ? "bmi" : views[0];
   },
   // What the filters can mean in the view shown: the height depends on neither;
   // weight and BMI do not depend on the impedance (only on the clothes); the body

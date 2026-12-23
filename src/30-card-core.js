@@ -14,6 +14,10 @@ class BodyScaleCard extends HTMLElement {
     return GLOBAL_KEYS.includes(name) ? globalOptions.values[name] : undefined;
   }
 
+  // For a second copy of the card loaded on the same page (see 90-register).
+  static version = VERSION;
+  static canTakeOver = true;
+
   static getStubConfig() {
     return {};
   }
@@ -23,6 +27,7 @@ class BodyScaleCard extends HTMLElement {
   }
 
   setConfig(config) {
+    this.constructor.used = true;
     this._config = {
       rows: 10,
       pending: true,
@@ -32,11 +37,25 @@ class BodyScaleCard extends HTMLElement {
     this._expanded = false;
     this._signature = null;
     this._armRefresh();
-    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    if (!this.shadowRoot) {
+      this.attachShadow({ mode: "open" });
+      // The dialog is outside of what _render() draws anew: typing in it goes on.
+      this.shadowRoot.innerHTML = `<div class="card-root"></div><div class="dialog-host"></div>`;
+    }
     if (this._hass) this._render();
   }
 
+  // The browser keeps the two callbacks of the class that was registered first, so they
+  // only pass on to methods that a newer copy of the card can replace.
   connectedCallback() {
+    this._connected();
+  }
+
+  disconnectedCallback() {
+    this._disconnected();
+  }
+
+  _connected() {
     globalOptions.cards.add(this);
     if (this._popClose) return;
     this._popClose = (ev) => {
@@ -60,9 +79,12 @@ class BodyScaleCard extends HTMLElement {
     window.addEventListener("focus", this._wake);
     window.addEventListener("pageshow", this._wake);
     this._armRefresh();
+    // Back after another view was shown: the timers of the display stopped meanwhile.
+    if (this._left && this._hass && this._config) this._render();
+    this._left = false;
   }
 
-  disconnectedCallback() {
+  _disconnected() {
     globalOptions.cards.delete(this);
     if (!this._popClose) return;
     window.removeEventListener("click", this._popClose, true);
@@ -74,9 +96,14 @@ class BodyScaleCard extends HTMLElement {
     clearTimeout(this._keyEnd);
     clearTimeout(this._optTimer);
     clearTimeout(this._histTimer);
+    clearTimeout(this._dirTimer);
+    clearTimeout(this._retryTimer);
     clearInterval(this._refresh);
     this._keyRO?.disconnect();
     this._popClose = null;
+    this._retryTimer = null;
+    this._hist = null;
+    this._left = true;
   }
 
   // Optional fixed refresh (refresh_seconds, 0 = off): the card draws itself again
@@ -128,10 +155,13 @@ class BodyScaleCard extends HTMLElement {
   _render() {
     if (!this.shadowRoot || !this._hass || !this._config) return;
     const t = this._t;
+    const root = this.shadowRoot.querySelector(".card-root");
     const data = this._discover();
     this._data = data;
     if (!data) {
-      this.shadowRoot.innerHTML = `${this._styles()}<ha-card><div class="msg">${esc(t.notFound)}</div></ha-card>`;
+      // Whatever comes back is drawn, also the state shown before.
+      this._signature = null;
+      root.innerHTML = `${this._styles()}<ha-card><div class="msg">${esc(t.notFound)}</div></ha-card>`;
       return;
     }
     let people = data.people.filter((p) => p.visible);
@@ -165,20 +195,46 @@ class BodyScaleCard extends HTMLElement {
     // Who weighs next and the guest / baby-pet results belong together (overview only).
     if (this._config.next_user !== false) {
       const dev = this._renderNext(data, t);
-      html += dev + (dev ? this._renderLegend(t) + this._renderHow(t) + (this._config.info !== false ? this._renderScaleInfo(t) : "") : "");
+      html += dev + (dev ? `<section class="scale-help">${this._renderLegend(t)}${this._renderHow(t)}${this._config.info !== false ? this._renderScaleInfo(t) : ""}</section>` : "");
     } else {
       this._shownPending = null;
     }
     if (this._config.pending !== false) html += this._renderPending(data, t);
     html += this._renderPeople(people, t, !only, glanceInHeader);
-    html += `</ha-card><div class="dialog-host"></div>`;
+    html += `</ha-card>`;
     this.classList.toggle("skin-theme", this._config.skin === "theme");
-    this.shadowRoot.innerHTML = html;
+    const ui = this._uiState();
+    root.innerHTML = html;
     this._bind();
+    this._uiRestore(ui);
     this._fitKeys();
     this._armKeyTimer();
     this._runGlide();
-    if (this._dialog) this._renderDialog();
+  }
+
+  // What the reader was doing and a redraw would lose: the sideways position of the
+  // table and the tabs, and the cursor in the height being typed.
+  _uiState() {
+    const root = this.shadowRoot;
+    const field = root.activeElement?.matches?.(".hval input") ? root.activeElement : null;
+    return {
+      table: this._tableId, left: root.querySelector(".table-wrap")?.scrollLeft || 0,
+      tabs: root.querySelector(".tabs")?.scrollLeft || 0,
+      cursor: field && [field.selectionStart, field.selectionEnd],
+    };
+  }
+
+  _uiRestore(ui) {
+    const root = this.shadowRoot;
+    const wrap = root.querySelector(".table-wrap"), tabs = root.querySelector(".tabs");
+    this._tableId = wrap ? `${this._selected}|${wrap.className}` : null;
+    if (wrap && ui.left && this._tableId === ui.table) wrap.scrollLeft = ui.left;
+    if (tabs && ui.tabs) tabs.scrollLeft = ui.tabs;
+    const field = ui.cursor && root.querySelector(".hval input");
+    if (field) {
+      field.focus({ preventScroll: true });
+      field.setSelectionRange(...ui.cursor);
+    }
   }
 }
 

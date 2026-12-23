@@ -17,7 +17,7 @@
       ["fi", "Filtro impedenza: qualsiasi, solo con o solo senza impedenza. Vale solo per la composizione corporea (grasso, acqua, muscoli), gli unici valori che richiedono l’impedenza. Peso, IMC e altezza non ne dipendono."],
       ["fnote", "Con un filtro contano solo le voci singole salvate (per quanto indietro le conserva l’integrazione), non le statistiche a lungo termine; una nota sotto il grafico indica l’inizio. Se nessuna voce corrisponde, il grafico resta vuoto. L’altezza non ha filtri."],
       ["grid", "Griglia sì/no."],
-      ["curves", "Curve sì/no. Adulti: intervalli IMC. Bambini: due pulsanti WHO e DE (Kromeyer-Hauschild); un tocco sceglie il riferimento, un secondo nasconde le curve."],
+      ["curves", "Curve sì/no (solo bambini): due pulsanti WHO e DE (Kromeyer-Hauschild); un tocco sceglie il riferimento, un altro nasconde le curve. Gli adulti vedono le fasce BMI senza pulsante."],
       ["_", "Tabella sotto il grafico (una riga per misurazione)"],
       ["tshirt", "Maglietta: pesato con vestiti (pieno) o senza (contorno). Un tocco lo cambia; la misurazione viene salvata di nuovo con la stessa ora e sostituisce la vecchia."],
       ["move", "Sposta: assegna la misurazione a un’altra persona (il suo profilo ricalcola i valori corporei), dopo conferma."],
@@ -37,7 +37,7 @@
       ["open", "Non chiaro", "Se non corrisponde nessuno o più persone, la misurazione resta aperta. Le persone senza valori e la più vicina lampeggiano a turno con il tasto ospite. Toccare una persona = assegnare, tasto ospite = tenere come ospite, non salvata."],
       ["guest", "Ospite", "Solo il peso, non viene salvato nulla."],
       ["baby", "Bebè/animale", "Due passi: prima da solo, poi con il bebè/animale in braccio. Il display mostra la differenza. Se un bebè (sotto i 2 anni) esiste come persona, il suo tasto lampeggia a turno con il tasto ospite: toccare il bebè = salvare solo il peso, tasto ospite = non salvare."],
-      ["timer", "Tempo che scade", "Il tempo di una persona si vede sul suo tasto acceso: la cornice si assottiglia (predefinito, `key_timer`), in alternativa un contorno torna indietro o il tasto si scurisce. Ospite e bebè/animale mostrano il tempo sul loro simbolo nel display: la cornice lampeggia nell’ultimo minuto. L’automatico non lampeggia mai. I tre tasti di modalità non si accendono mai. Ci sono quattro tempi: preselezione (tempo di attesa, impostato con `choice_minutes`), poi Automatico attivo (lo stesso tempo), il risultato (`display_hold`) e lo storico (`history_hold`)."],
+      ["timer", "Tempo che scade", "Il tempo di una persona si vede sul suo tasto acceso: la cornice si assottiglia (predefinito, key_timer), in alternativa un contorno torna indietro o il tasto si scurisce. Ospite e bebè/animale mostrano il tempo sul loro simbolo nel display: la cornice lampeggia nell’ultimo minuto. L’automatico non lampeggia mai. I tre tasti di modalità non si accendono mai. Ci sono quattro tempi: preselezione (tempo di attesa, impostato con choice_minutes), poi Automatico attivo (lo stesso tempo), il risultato (display_hold) e lo storico (history_hold)."],
       ["sync", "Pesare di nuovo", "Salire di nuovo poco dopo sostituisce la misurazione precedente."],
       ["hist", "Misurazioni precedenti", "I numeri 1–10 in alto nel display le richiamano. Un secondo tocco, o history_hold secondi dopo (predefinito 30), torna allo stato precedente."],
       ["fat", "Grasso corporeo", "Metodo 1 (standard), 2 (alternativo) o atleta. Senza impedenza (calzini, scarpe) solo peso."],
@@ -85,7 +85,7 @@
       "dim": "Impostato, a riposo: il simbolo della modalità (es. Automatico a riposo) ha sfondo attenuato, altrimenti si vede solo il simbolo attenuato.",
       "lit": "Attivo: il simbolo nel display ha sfondo chiaro finché la modalità attende una misurazione o appartiene al risultato. Il tasto della persona si accende. I tasti di modalità restano scuri."
     },
-    "howInv": {"timer": "Il tempo di una persona si vede sul suo tasto acceso (cornice, contorno o scurimento, `key_timer`). Ospite e bebè/animale mostrano il tempo sul loro simbolo nel display: nell’ultimo minuto il campo pieno pulsa lentamente (chiaro e attenuato). L’automatico non lampeggia mai. Ci sono quattro tempi: preselezione (`choice_minutes`), poi Automatico attivo (lo stesso tempo), il risultato (`display_hold`) e lo storico (`history_hold`)."},
+    "howInv": {"timer": "Il tempo di una persona si vede sul suo tasto acceso (cornice, contorno o scurimento, key_timer). Ospite e bebè/animale mostrano il tempo sul loro simbolo nel display: nell’ultimo minuto il campo pieno pulsa lentamente (chiaro e attenuato). L’automatico non lampeggia mai. Ci sono quattro tempi: preselezione (choice_minutes), poi Automatico attivo (lo stesso tempo), il risultato (display_hold) e lo storico (history_hold)."},
     "carriedFrom": "Al {when} (ultima misurazione con questo valore)",
     "holdSame": "Le due misurazioni sono quasi uguali: c’era il bebè/animale sulla bilancia? Niente da salvare.",
     "replaced": "sostituisce la misurazione di un attimo fa",
@@ -126,6 +126,9 @@
     "pickTarget": "Sposta la misurazione del {m} a:",
     "notFound": "Nessuna bilancia trovata. L’integrazione offre l’interfaccia della bilancia (S) e Home Assistant è stato riavviato?",
     "failed": "Non ha funzionato:",
+    "errors": {
+      "private_person": "Questa persona è privata: solo il suo utente e gli amministratori possono farlo."
+    },
     "cols": {"weight": "Peso", "body_mass_index": "IMC", "body_fat_percentage": "Grasso", "muscle_mass": "Muscoli", "body_water_percentage": "Acqua", "skeletal_muscle_percentage": "Musc. schel.", "bone_mass": "Ossa", "protein_percentage": "Proteine", "basal_metabolic_rate": "Met. basale", "fat_free_mass": "Senza grasso", "visceral_fat": "Viscerale", "subcutaneous_fat_percentage": "Sottocut.", "metabolic_age": "Età met.", "impedance": "Impedenza"}
   },
   "info": {
@@ -200,6 +203,9 @@
     "percentileOther": " Secondo {name}: percentile {p}."
   },
   "editor": {
+    "globalNote": "Vale per tutte le schede della bilancia {who} su tutti i dispositivi. Salvato nei dati utente di Home Assistant, non nello YAML della scheda. Se l’opzione è nello YAML di una scheda, lì vale lo YAML.",
+    "globalNoteUser": "dell’utente «{name}»",
+    "globalNoteThisUser": "di questo utente",
     "groups": {"basic": "Generale", "look": "Aspetto", "sections": "Sezioni", "times": "Tempi", "timer": "Comportamento dei tasti", "global": "Per tutte le schede (bambini, riconoscimento)", "scale": "Bilancia", "view": "Aspetto"},
     "labels": {
       "title": "Titolo", "person": "Solo questa persona", "rows": "Righe prima di «mostra di più»", "values_max_age_days": "Riportare valori senza impedenza (giorni)", "language": "Lingua", "sort": "Ordine delle persone", "skin": "Aspetto della bilancia", "mode_field_width": "Larghezza di cornice e campo della modalità", "invert_brightness": "Luminosità della modalità attiva (invertita)", "invert_modes": "Modalità invertite (in basso nel display)", "invert_history": "Numero dello storico invertito (in alto nel display)", "overview": "Panoramica invece di schede", "list": "Righe nella panoramica", "hide_empty_pending": "Nascondere misurazioni aperte vuote", "pending": "Misurazioni aperte", "next_user": "Mostrare la bilancia", "chart": "Grafico", "profile": "Riga del profilo", "info": "Valori e spiegazioni", "grid": "Griglia del grafico", "curves": "Curve dei bambini", "display_hold": "Mostrare il risultato (minuti)", "history_hold": "Mostrare lo storico (secondi)", "choice_minutes": "Durata di una preselezione (minuti)", "refresh_seconds": "Ridisegnare ogni (secondi)", "key_timer": "Tempo rimanente sul tasto della persona", "key_blink": "Il tasto della persona lampeggia nell’ultimo minuto", "blink_tolerance_kg": "Lampeggiare per misurazione aperta entro (kg)", "baby_max_months": "Bebè/animale fino all’età di (mesi)", "reference": "Riferimento per i bambini", "compare_references": "Confrontare entrambi i riferimenti", "growth_who": "Usa i dati di crescita OMS", "growth_kh": "Usa i dati Kromeyer-Hauschild", "directory": "Entità directory"
@@ -217,12 +223,12 @@
       "invert_modes": "Spento (attuale): il simbolo della modalità attiva si accende, la modalità impostata ha una cornice, nell’ultimo minuto la cornice lampeggia. Acceso: il simbolo è scuro su un campo pieno (attivo chiaro, impostato e a riposo attenuato), nell’ultimo minuto il campo pulsa lentamente. La legenda si adatta.",
       "invert_history": "Spento (attuale): il numero 1–10 richiamato ha una cornice. Acceso: il numero è scuro su un campo chiaro. Sfuma nel tempo. La legenda si adatta.",
       "overview": "Una riga per persona con l’ultimo peso invece di schede e grafico.",
-      "list": "Nella panoramica: spento = solo la bilancia, i tasti persona portano alle viste (link in YAML: `links`).",
+      "list": "Nella panoramica: spento = solo la bilancia, i tasti persona portano alle viste (link in YAML: links).",
       "hide_empty_pending": "Nascondere la sezione delle misurazioni aperte finché non ce ne sono.",
       "pending": "Sezione con misurazioni aperte, non ancora assegnate.",
       "next_user": "Spento = l’intera bilancia (display, tasti modalità, tasti persona) è nascosta. Senza di essa non si può preselezionare nulla.",
       "key_blink": "Oltre al tipo scelto il tasto lampeggia nell’ultimo minuto. Predefinito spento.",
-      "chart": "Grafico dello storico sotto la tabella.",
+      "chart": "Grafico dell’andamento sopra la tabella.",
       "profile": "Riga con età, altezza e metodo del grasso sotto il nome.",
       "info": "Tessere dei valori con valutazione e la sezione comprimibile «Come calcola la bilancia».",
       "grid": "Spento = grafico senza griglia e senza il pulsante della griglia.",

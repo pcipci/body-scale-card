@@ -13,12 +13,12 @@ mixin(BodyScaleCard, {
     if (!pending.length) return "";
     const items = pending
       .map((p) => {
-        const hasImp = p.resistance_1 !== null && p.resistance_1 !== undefined && Number(p.resistance_1) > 0;
+        const hasImp = Number(p.impedance) > 0;
         const candidates = new Set(p.candidates || []);
-        const buttons = data.people
+        // Nothing can be given to a private person this viewer cannot see.
+        const buttons = data.people.filter((person) => person.visible)
           .map((person) => {
-            // No hint towards a private person this viewer cannot see.
-            const hint = candidates.has(person.id) && person.visible;
+            const hint = candidates.has(person.id);
             return `<button class="chip ${hint ? "hint" : ""}" data-action="assign" data-mid="${esc(p.measurement_id)}" data-user="${esc(person.id)}" title="${hint ? esc(t.suggested) : ""}">${esc(person.name)}</button>`;
           })
           .join("");
@@ -67,8 +67,7 @@ mixin(BodyScaleCard, {
     if (this._config.chart !== false && person.rows.length) html += this._renderChart(person, t);
     if (this._config.info !== false && person.rows.length) html += this._renderValues(person, t);
     // In the height view the table lists the heights instead of the weigh-ins.
-    const views = this._chartViews(person);
-    const view = views.includes(this._chartView) ? this._chartView : views[0];
+    const view = this._viewOf(person);
     html += this._config.chart !== false && view === "height" && this._heightHistory(person).length
       ? this._renderHeightTable(person, t)
       : this._renderTable(person, t);
@@ -94,7 +93,7 @@ mixin(BodyScaleCard, {
     const edit = (when) => `<tr class="draft"><td class="when">${esc(when)}</td>
       <td class="num" colspan="${pct.size ? 3 : 2}"><span class="stepper">
         <button class="icon" data-action="hstep" data-d="-0.5" aria-label="−0,5 cm"><ha-icon icon="mdi:minus"></ha-icon></button>
-        <label class="hval"><input type="number" inputmode="decimal" min="40" max="250" step="0.5" value="${esc(String(draft.v))}"><span>cm</span></label>
+        <label class="hval"><input type="text" inputmode="decimal" autocomplete="off" value="${esc(this._heightText(draft.v))}" aria-label="${esc(t.chartLabels.height)}"><span>cm</span></label>
         <button class="icon" data-action="hstep" data-d="0.5" aria-label="+0,5 cm"><ha-icon icon="mdi:plus"></ha-icon></button></span>
         ${draft.error ? `<div class="error">${esc(draft.error)}</div>` : ""}</td>
       <td class="actions"><button class="icon ok" data-action="hsave" title="${esc(t.save)}" aria-label="${esc(t.save)}" ${draft.busy ? "disabled" : ""}><ha-icon icon="mdi:check"></ha-icon></button><button class="icon" data-action="hcancel" title="${esc(t.cancel)}" aria-label="${esc(t.cancel)}"><ha-icon icon="mdi:close"></ha-icon></button></td></tr>`;
@@ -147,13 +146,13 @@ mixin(BodyScaleCard, {
           })
           .join("");
         const mid = esc(row.measurement_id);
-        const others = this._data.people.length > 1 && this._can("set_entry") && this._can("write");
+        const others = this._data.people.filter((p) => p.visible).length > 1 && this._can("set_entry") && this._can("write");
         const canDelete = this._can("write");
         const dressed = !!row.clothed;
         const clothes = this._can("set_entry") && row.weight != null
           ? `<button class="icon ${dressed ? "on" : ""}" data-action="clothed" data-mid="${mid}" data-user="${esc(person.id)}" title="${esc(dressed ? t.clothedOn : t.clothedOff)}" aria-label="${esc(dressed ? t.clothedOn : t.clothedOff)}" aria-pressed="${dressed}"><ha-icon icon="${dressed ? "mdi:tshirt-crew" : "mdi:tshirt-crew-outline"}"></ha-icon></button>`
           : "";
-        return `<tr><td class="when">${esc(this._when(row))}</td>${cells}
+        return `<tr><td class="when">${esc(this._when(row)).replace(/^(\S+)\s(.+)$/, "<span>$1</span> <span>$2</span>")}</td>${cells}
           <td class="actions">
             ${clothes}
             ${others ? `<button class="icon" data-action="move" data-mid="${mid}" data-user="${esc(person.id)}" title="${esc(t.move)}" aria-label="${esc(t.move)}"><ha-icon icon="mdi:account-switch-outline"></ha-icon></button>` : ""}
@@ -219,7 +218,7 @@ mixin(BodyScaleCard, {
           if (this._dialog === dlg) this._closeDialog();
         } catch (err) {
           dlg.busy = false;
-          dlg.error = err?.message || String(err);
+          dlg.error = this._errorText(err);
           if (this._dialog === dlg) this._renderDialog();
         }
       });

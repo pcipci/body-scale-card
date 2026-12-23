@@ -206,10 +206,8 @@ mixin(BodyScaleCard, {
         return g ? { t: r.t, v: g.p } : null;
       })
       .filter(Boolean);
-    const points = all.filter((p) => p.t >= from);
-    // Held like the height itself: to the period start and to now.
-    const before = all.filter((p) => p.t < from).pop();
-    if (before) points.unshift({ t: from, v: before.v, synthetic: true });
+    // Cut and held like the height itself.
+    const points = clipLine(all, from);
     const last = points[points.length - 1];
     if (last && Date.now() - last.t > 60000) points.push({ t: Date.now(), v: last.v, synthetic: true });
     return points;

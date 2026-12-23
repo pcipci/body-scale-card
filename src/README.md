@@ -29,7 +29,7 @@ commit both (a test checks that `dist/` is what the modules give).
 | `54-card-styles` | the stylesheet |
 | `60-strategy` | dashboard strategy `custom:body-scale-card-dashboard` |
 | `70-editor` | the visual editor |
-| `90-register` | registers the elements, card picker entry, version log |
+| `90-register` | registers the elements, a second copy of the card, card picker entry, version log |
 
 ## How the card class is put together
 

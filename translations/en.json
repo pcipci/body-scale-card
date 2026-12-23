@@ -55,7 +55,7 @@
       ],
       [
         "curves",
-        "Curves on/off. Adults: BMI ranges. Children: two buttons WHO and DE (Kromeyer-Hauschild); a tap picks the reference, a second tap hides the curves."
+        "Curves on/off (children only): two buttons WHO and DE (Kromeyer-Hauschild); a tap picks the reference, a second tap hides the curves. Adults see the BMI ranges without a button."
       ],
       [
         "_",
@@ -133,7 +133,7 @@
       [
         "timer",
         "Time running out",
-        "A person's time shows on their lit key: its frame gets thinner (default, `key_timer`), optionally an outline runs back or the key darkens. Guest and baby/pet show their time on their symbol in the display: its frame blinks in the last minute. Automatic never blinks. The three mode keys themselves never light up. There are four times: preselect (waiting time, set with `choice_minutes`), then Automatic active (the same time), the result (`display_hold`) and the history (`history_hold`)."
+        "A person's time shows on their lit key: its frame gets thinner (default, key_timer), optionally an outline runs back or the key darkens. Guest and baby/pet show their time on their symbol in the display: its frame blinks in the last minute. Automatic never blinks. The three mode keys themselves never light up. There are four times: preselect (waiting time, set with choice_minutes), then Automatic active (the same time), the result (display_hold) and the history (history_hold)."
       ],
       [
         "sync",
@@ -286,7 +286,7 @@
       "lit": "Active: the symbol in the display has a light background while the mode waits for a reading or belongs to the result. The person key lights up. The mode keys stay dark."
     },
     "howInv": {
-      "timer": "A person's time shows on their lit key (frame, ring or darkening, `key_timer`). Guest and baby/pet show their time on their symbol in the display: in the last minute the filled field pulses slowly (bright and dim). Automatic never blinks. There are four times: preselect (`choice_minutes`), then Automatic active (the same time), the result (`display_hold`) and the history (`history_hold`)."
+      "timer": "A person's time shows on their lit key (frame, ring or darkening, key_timer). Guest and baby/pet show their time on their symbol in the display: in the last minute the filled field pulses slowly (bright and dim). Automatic never blinks. There are four times: preselect (choice_minutes), then Automatic active (the same time), the result (display_hold) and the history (history_hold)."
     },
     "carriedFrom": "As of {when} (last reading with this value)",
     "holdSame": "Both readings almost equal: was the baby/pet on the scale? Nothing to store.",
@@ -412,6 +412,9 @@
       "subcutaneous_fat_percentage": "Subcut.",
       "metabolic_age": "Met. age",
       "impedance": "Impedance"
+    },
+    "errors": {
+      "private_person": "This person is private: only their own login and administrators may do this."
     }
   },
   "info": {
@@ -627,7 +630,9 @@
       "blink_tolerance_kg": "Blink for an open reading within (kg)",
       "baby_max_months": "Baby/pet up to age (months)",
       "reference": "Reference for children",
-      "compare_references": "Compare both references", "growth_who": "Use WHO growth data", "growth_kh": "Use Kromeyer-Hauschild data",
+      "compare_references": "Compare both references",
+      "growth_who": "Use WHO growth data",
+      "growth_kh": "Use Kromeyer-Hauschild data",
       "directory": "Directory entity"
     },
     "helpers": {
@@ -643,12 +648,12 @@
       "invert_modes": "Off (today): the symbol of the active mode lights up, the set mode has a frame, in the last minute the frame blinks. On: the symbol is dark on a filled field (active bright, set and resting dim), in the last minute the field pulses slowly. The legend adapts.",
       "invert_history": "Off (today): the number 1–10 called up has a frame. On: the number is dark on a light field. It fades over time. The legend adapts.",
       "overview": "One row per person with the latest weight instead of tabs and graph.",
-      "list": "In the overview: off = only the scale, the person keys lead to the views (links in YAML: `links`).",
+      "list": "In the overview: off = only the scale, the person keys lead to the views (links in YAML: links).",
       "hide_empty_pending": "Hide the open-measurements section while nothing is open.",
       "pending": "Section with open, not yet assigned readings.",
       "next_user": "Off = the whole scale (display, mode keys, person keys) is hidden. Without it nothing can be preselected.",
       "key_blink": "In addition to the chosen kind the key blinks in the last minute. Default off.",
-      "chart": "History graph under the table.",
+      "chart": "History graph above the table.",
       "profile": "Line with age, height and fat method under the name.",
       "info": "Value tiles with a rating and the collapsible “How the scale calculates” section.",
       "grid": "Off = graph without grid and without the grid button.",
@@ -661,7 +666,9 @@
       "blink_tolerance_kg": "For an open reading the suggestions and everybody whose last weight is at most this far off blink.",
       "baby_max_months": "People younger than this are offered the baby/pet result to store.",
       "reference": "WHO 2007: international reference, 5–19 years. Kromeyer-Hauschild: German reference, 0–18 years. It decides percentiles, rating and curves.",
-      "compare_references": "Show both references side by side (graph, BMI explanation).", "growth_who": "Loads the WHO 2007 table (de Onis et al., licence CC BY-NC-SA 3.0 IGO: attribution, non-commercial, share-alike) from the file next to the card. Needed for children's percentiles and curves. Loaded only when enabled here.", "growth_kh": "Loads the Kromeyer-Hauschild 2001 table (licence GPL-3.0-or-later, as in the R package childsds) from the file next to the card. Needed for percentiles and curves after the German reference. Loaded only when enabled here.",
+      "compare_references": "Show both references side by side (graph, BMI explanation).",
+      "growth_who": "Loads the WHO 2007 table (de Onis et al., licence CC BY-NC-SA 3.0 IGO: attribution, non-commercial, share-alike) from the file next to the card. Needed for children's percentiles and curves. Loaded only when enabled here.",
+      "growth_kh": "Loads the Kromeyer-Hauschild 2001 table (licence GPL-3.0-or-later, as in the R package childsds) from the file next to the card. Needed for percentiles and curves after the German reference. Loaded only when enabled here.",
       "directory": "Only needed if the card does not find the directory itself."
     },
     "options": {
@@ -691,6 +698,9 @@
         "who": "WHO 2007",
         "kh": "Kromeyer-Hauschild"
       }
-    }
+    },
+    "globalNote": "Applies to all scale cards of {who} on all devices. Stored in Home Assistant's user data, not in the card's YAML. If the option is in a card's YAML, the YAML wins there.",
+    "globalNoteUser": "user “{name}”",
+    "globalNoteThisUser": "this user"
   }
 }

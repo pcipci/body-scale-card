@@ -60,10 +60,15 @@ mixin(BodyScaleCard, {
       .map((r) => ({ t: new Date(r.timestamp).getTime(), v: Number(r.weight) }))
       .filter((p) => !Number.isNaN(p.t) && !Number.isNaN(p.v))
       .sort((a, b) => a.t - b.t);
-    const stats = this._stats?.[`${person.id}|weight|year`]?.points || this._stats?.[`${person.id}|weight|month`]?.points || [];
+    const line = (period) => this._stats?.[`${person.id}|weight|${period}|any|any`]?.points;
+    const stats = [line("year"), line("month")].find((p) => p?.length) || [];
     const ms = Date.now() - days * 86400000;
     const ref = this._valueAt(history, ms) || this._valueAt(stats, ms);
     return ref ? Number(latest.weight) - ref.v : null;
+  },
+  // Why a call failed, readable for the person at the card.
+  _errorText(err) {
+    return this._t.errors[err?.translation_key] || String(err?.message || err).replace(/^Validation error: /, "");
   },
   _valueAt(points, ms) {
     let found = null;

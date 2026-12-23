@@ -12,14 +12,31 @@ function averageBone(sex, weight) {
   return weight < 65 ? 2.66 : weight <= 95 ? 3.29 : 3.69;
 }
 
-// Shortest distinct start of each name: one letter, more where names share it.
-const initials = (names) =>
-  names.map((name) => {
-    const others = names.filter((o) => o !== name).map((o) => o.toLowerCase());
-    let k = 1;
-    while (k < name.length && others.some((o) => o.startsWith(name.slice(0, k).toLowerCase()))) k += 1;
-    return name.slice(0, k);
+// Two people with the same name: "Anna" and "Anna (2)", as the integration's own lists do.
+function uniqueNames(names) {
+  const used = new Set();
+  return names.map((name) => {
+    let label = name;
+    for (let n = 2; used.has(label); n++) label = `${name} (${n})`;
+    used.add(label);
+    return label;
   });
+}
+
+// Shortest distinct start of each name: one letter, more where names share it.
+// People with the same name share the start and keep their number: A, A2.
+function initials(names) {
+  const split = names.map((name) => {
+    const twin = name.match(/^(.+) \((\d+)\)$/);
+    return twin && names.includes(twin[1]) ? { base: twin[1], no: twin[2] } : { base: name, no: "" };
+  });
+  return split.map(({ base, no }) => {
+    const others = split.filter((o) => o.base !== base).map((o) => o.base.toLowerCase());
+    let k = 1;
+    while (k < base.length && others.some((o) => o.startsWith(base.slice(0, k).toLowerCase()))) k += 1;
+    return base.slice(0, k) + no;
+  });
+}
 
 // Person symbol from the profile: child under 18, otherwise by sex.
 const personIcon = (profile) =>

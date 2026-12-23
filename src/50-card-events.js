@@ -87,12 +87,14 @@ mixin(BodyScaleCard, {
       const row = d.at ? this._heightHistory(person || {}).find((r) => r.at === d.at) : null;
       this._heightRow = { user: d.user, at: d.at || null, v: row ? row.v : this._profileOf(person).heightCm ?? "" };
       this._render();
-      this.shadowRoot.querySelector(".htable .hval input")?.focus();
+      const field = this.shadowRoot.querySelector(".htable .hval input");
+      field?.focus();
+      field?.setSelectionRange(field.value.length, field.value.length);
     } else if (d.action === "hstep") {
       const v = this._heightInput() ?? Number(this._heightRow.v) ?? 0;
       this._heightRow.v = Math.min(250, Math.max(40, Math.round((v + Number(d.d)) * 2) / 2));
       const field = this.shadowRoot.querySelector(".htable .hval input");
-      if (field) field.value = this._heightRow.v;
+      if (field) field.value = this._heightText(this._heightRow.v);
     } else if (d.action === "hcancel") {
       this._heightRow = null;
       this._render();
@@ -100,8 +102,7 @@ mixin(BodyScaleCard, {
       this._saveHeightRow();
     } else if (d.action === "curves") {
       const person = this._person(this._selected);
-      const views = person ? this._chartViews(person) : [];
-      const view = views.includes(this._chartView) ? this._chartView : views[0];
+      const view = person ? this._viewOf(person) : null;
       // Curves fade in and out and morph between WHO and DE; the scales stay.
       const fxBefore = this._fxCapture();
       if (d.ref && person) {
@@ -133,7 +134,7 @@ mixin(BodyScaleCard, {
       this._render();
     } else if (d.action === "growthon") {
       // Consent to load a growth table, kept per user.
-      saveGlobalOptions(this._hass, { ...globalOptions.values, [`growth_${d.ref}`]: true }).catch((e) => console.warn("body-scale-card: saving failed", e));
+      saveGlobalOptions(this._hass, { [`growth_${d.ref}`]: true }).catch((err) => this._openDialog({ text: `${t.failed} ${this._errorText(err)}` }));
     } else if (d.action === "comppct") {
       this._compPct = !this._compPctOn();
       this._saveFlag("comp-pct", this._compPct);
@@ -144,6 +145,7 @@ mixin(BodyScaleCard, {
       }
     } else if (d.action === "chartview") {
       this._chartView = d.view;
+      this._chartViewFor = this._selected;
       this._render();
     } else if (d.action === "period") {
       this._period = d.period;
@@ -164,7 +166,7 @@ mixin(BodyScaleCard, {
         Promise.resolve(this._call("set_entry", {
           person_id: d.user, at: row.at, weight: Number(row.weight),
           ...(row.impedance ? { impedance: Number(row.impedance) } : {}), clothed: !row.clothed,
-        })).catch((err) => this._openDialog({ text: `${t.failed} ${err?.message || err}` }));
+        })).catch((err) => this._openDialog({ text: `${t.failed} ${this._errorText(err)}` }));
       }
     } else if (d.action === "legend") {
       this._legendOpen = !this._legendOpen;
@@ -222,27 +224,25 @@ mixin(BodyScaleCard, {
       clearTimeout(this._histTimer);
       // Whatever a key was showing ends with the tap; the new choice starts from zero.
       this._clickAt = Date.now();
-      this._autoWake = this._data.next && d.option === this._data.next.attributes.options[0] ? this._clickAt : 0;
+      this._autoWake = d.option === this._data.next?.auto ? this._clickAt : 0;
       this._lastChoice = null;
-      const isHold = d.option === t.hold;
+      const isHold = d.option === HOLD_CHOICE;
       this._hold = null;
       this._holdResult = null;
       if (this._data.next) {
         // A key switches to its mode; pressing the lit one again changes nothing
         // (automatic has a key of its own).
         const nx = this._data.next, cm = Number(this._config.choice_minutes);
-        const person = this._data.people.find((x) => x.name === d.option);
-        const kind = d.option === nx.attributes.options[0] ? "auto" : d.option === nx.attributes.options[1] || isHold ? "guest" : person?.id;
-        const option = isHold ? nx.attributes.options[1] : d.option;
+        const option = isHold ? nx.guest : d.option;
         this._choice = { option, at: Date.now() };
         if (isHold) this._holdStart(this._data);
         // With choice_minutes the card hands the duration of the choice to the integration.
-        const send = this._setNext(nx, kind, option, cm);
+        const send = this._setNext(option, cm);
         Promise.resolve(send)
           .catch((err) => {
             this._choice = null;
             this._render();
-            this._openDialog({ text: `${t.failed} ${err?.message || err}` });
+            this._openDialog({ text: `${t.failed} ${this._errorText(err)}` });
           });
       }
       this._render();
@@ -271,7 +271,7 @@ mixin(BodyScaleCard, {
       const label = this._rowLabel(d.user, d.mid);
       this._openDialog({
         text: t.pickTarget(label),
-        targets: this._data.people.filter((p) => p.id !== d.user),
+        targets: this._data.people.filter((p) => p.id !== d.user && p.visible),
         pick: (target) => {
           this._openDialog({
             text: t.confirmMove(label, this._person(d.user)?.name, target.name),
@@ -316,6 +316,10 @@ mixin(BodyScaleCard, {
       },
     });
   },
+  // A height in the field: with the language's decimal mark; what is being typed stays.
+  _heightText(v) {
+    return typeof v === "number" ? v.toLocaleString(this._lang, { maximumFractionDigits: 2, useGrouping: false }) : String(v ?? "");
+  },
   _heightInput() {
     const field = this.shadowRoot.querySelector(".htable .hval input");
     const v = field ? Number(String(field.value).replace(",", ".")) : NaN;
@@ -338,7 +342,7 @@ mixin(BodyScaleCard, {
       if (this._heightRow === row) this._heightRow = null;
     } catch (err) {
       row.busy = false;
-      row.error = `${this._t.failed} ${err?.message || err}`;
+      row.error = `${this._t.failed} ${this._errorText(err)}`;
     }
     this._render();
   },

@@ -26,6 +26,8 @@ class BodyScaleDashboardStrategy extends HTMLElement {
     const probe = Object.create(BodyScaleCard.prototype);
     probe._config = { language: config.language, sort: config.sort, reference: config.reference, compare_references: config.compare_references, baby_max_months: config.baby_max_months };
     probe._hass = hass;
+    // It is not in the page: nothing to draw, now or later.
+    Object.defineProperties(probe, { isConnected: { value: false }, _render: { value: () => {} } });
     const data = probe._discover();
     const lang = (config.language || hass.locale?.language || hass.language || "en").slice(0, 2);
     const t = uiText(lang);

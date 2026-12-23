@@ -14,7 +14,7 @@ mixin(BodyScaleCard, {
       .map((label, i) => {
         const width = pct(edges[i + 1]) - pct(edges[i]);
         // Narrow bands stay unlabelled; the tooltip still names them.
-        return `<span class="band ${classes[i]}" style="width:${width.toFixed(2)}%" title="${esc(label)}">${width >= 22 ? esc(label) : ""}</span>`;
+        return `<span class="band ${classes[i]}" style="width:${width.toFixed(2)}%" title="${esc(label)}">${width >= 22 ? `<span class="band-t">${esc(label)}</span>` : ""}</span>`;
       })
       .join("");
     const ticks = stops
@@ -22,6 +22,27 @@ mixin(BodyScaleCard, {
       .join("");
     const marker = value == null ? "" : `<span class="marker" style="left:${pct(Number(value)).toFixed(2)}%"></span>`;
     return `<div class="bar"><div class="bands">${segs}${marker}</div><div class="ticks">${ticks}</div></div>`;
+  },
+  // Names in the bands: beside the pointer where it covers them, left out where they do
+  // not fit (never cut off).
+  _fitBars(box) {
+    box.querySelectorAll(".bands").forEach((bands) => {
+      const pointer = bands.querySelector(".marker")?.getBoundingClientRect();
+      bands.querySelectorAll(".band-t").forEach((name) => {
+        const band = name.parentElement;
+        band.style.paddingLeft = band.style.paddingRight = "0px";
+        name.hidden = false;
+        const b = band.getBoundingClientRect(), w = name.getBoundingClientRect().width, gap = 4;
+        const mid = (b.left + b.right) / 2;
+        let room = b.width;
+        if (pointer && pointer.right + gap > mid - w / 2 && pointer.left - gap < mid + w / 2) {
+          const left = pointer.left - b.left, right = b.right - pointer.right;
+          room = Math.max(left, right);
+          band.style[left > right ? "paddingRight" : "paddingLeft"] = `${(b.width - room).toFixed(1)}px`;
+        }
+        name.hidden = w + (room < b.width ? 2 * gap : 2) > room;
+      });
+    });
   },
   _metricStatus(m, v, prof) {
     // low / ok / high / veryHigh where a range is established, else null.

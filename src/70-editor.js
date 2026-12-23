@@ -77,12 +77,9 @@ class BodyScaleCardEditor extends HTMLElement {
     this._draw();
   }
 
-  _globalNote() {
-    const de = (this._hass?.locale?.language || this._hass?.language || "de").startsWith("de");
-    const who = this._hass?.user?.name || "";
-    return de
-      ? ` Gilt für alle Waagen-Karten von ${who ? `Benutzer „${who}“` : "diesem Benutzer"} auf allen Geräten. Gespeichert in den Benutzerdaten von Home Assistant, nicht im YAML der Karte. Steht die Option im YAML einer Karte, gilt dort das YAML.`
-      : ` Applies to all scale cards of ${who ? `user “${who}”` : "this user"} on all devices. Stored in Home Assistant's user data, not in the card's YAML. If the option is in a card's YAML, the YAML wins there.`;
+  _globalNote(tx) {
+    const name = this._hass?.user?.name;
+    return ` ${i18nFill(tx.globalNote, { who: name ? i18nFill(tx.globalNoteUser, { name }) : tx.globalNoteThisUser })}`;
   }
 
   _draw() {
@@ -100,13 +97,12 @@ class BodyScaleCardEditor extends HTMLElement {
     this._form.data = this._data();
     this._form.schema = this._schema(tx);
     this._form.computeLabel = (item) => tx.labels[item.name] || item.name;
-    this._form.computeHelper = (item) => (tx.helpers[item.name] || "") + (GLOBAL_KEYS.includes(item.name) ? this._globalNote() : "");
+    this._form.computeHelper = (item) => (tx.helpers[item.name] || "") + (GLOBAL_KEYS.includes(item.name) ? this._globalNote(tx) : "");
   }
 
   _changed(value) {
     const next = { ...this._config };
-    const globals = { ...globalOptions.values };
-    let globalChanged = false;
+    const globals = {};
     for (const [key, val] of Object.entries(value || {})) {
       if (key === "key_timer" && val === "custom") continue;
       if (GLOBAL_KEYS.includes(key)) {
@@ -114,9 +110,7 @@ class BodyScaleCardEditor extends HTMLElement {
         const current = this._config[key] ?? globalOptions.values[key] ?? EDITOR_DEFAULTS[key];
         if (val !== current) {
           const dflt = EDITOR_DEFAULTS[key] !== undefined && EDITOR_DEFAULTS[key] === val;
-          if (dflt || val === undefined || val === null || val === "") delete globals[key];
-          else globals[key] = val;
-          globalChanged = true;
+          globals[key] = dflt || val === null || val === "" ? undefined : val;
           delete next[key];
         }
         continue;
@@ -126,7 +120,7 @@ class BodyScaleCardEditor extends HTMLElement {
       if (empty || isDefault) delete next[key];
       else next[key] = val;
     }
-    if (globalChanged && this._hass) {
+    if (Object.keys(globals).length && this._hass) {
       saveGlobalOptions(this._hass, globals).catch((err) => console.warn("body-scale-card: saving user-wide options failed", err));
     }
     this._config = next;

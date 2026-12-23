@@ -32,7 +32,7 @@
  *   columns: [weight, body_mass_index, body_fat_percentage, muscle_mass]
  */
 
-const VERSION = "0.1.0";
+const VERSION = "0.1.2";
 
 /*
  * Module i18n: texts and languages
@@ -46,7 +46,7 @@ const VERSION = "0.1.0";
 // German and English are embedded (the card always works). Every other language is
 // loaded from body-scale-card.i18n.<code>.json next to this file; see translations/README.md.
 const I18N_FN = {"ui":{"until":["t"],"confirmDiscard":["m"],"confirmBaby":["w","n"],"carriedFrom":["when"],"days":["n"],"years":["n"],"filterHint":["date"],"growthHint":["ref","licence"],"heightOld":["n"],"heightAsk":["name"],"confirmDelHeight":["h","p"],"allGood":["n"],"confirmAssign":["m","p"],"confirmMove":["m","f","t"],"confirmRemove":["m","p"],"pickTarget":["m"]},"info":{"avgForWeight":["v"],"realAge":["n"],"mifflin":["v"],"percentile":["p","c","ref","other"],"heightPct":["p","ref"]}};
-const I18N_EMBEDDED = {"de":{"_meta":{"language":"Deutsch","machine_translated":false},"ui":{"title":"Waage","overview":"Waage","holdOpen":"lange drücken: Ansicht öffnen","pending":"Offene Messungen","noPending":"Keine offenen Messungen.","assignTo":"Zuordnen an","assign":"Zuordnen","next":"Als Nächstes wiegt sich","auto":"Automatisch","guest":"Gast","until":"bis {t}","discard":"Gast / verwerfen","discardShort":"Verwerfen","confirmDiscard":"Messung vom {m} verwerfen? Sie wird niemandem zugeordnet und nicht gespeichert.","guestResult":"Gast","chartLegendTitle":"Diagramm und Tabelle: Bedienung und Markierungen","chartLegend":[["_","Diagramm bedienen"],["views","Ansicht: Zusammensetzung, BMI, Größe; bei Kindern zusätzlich Gewicht + Perzentile."],["comppct","%: in der Zusammensetzung zwischen kg und Prozent (Gewicht + Fett in Prozent) umschalten."],["periods","Zeitraum: 30 Tage, 1 Jahr, alles. Ohne Filter kommt die Linie aus der Langzeitstatistik über alle Jahre (Tages-, bei „alles“ Wochenmittel)."],["fc","Filter Kleidung: egal, nur ohne oder nur mit Kleidung gewogen. Gilt bei Gewicht, BMI und Zusammensetzung."],["fi","Filter Impedanz: egal, nur mit oder nur ohne Impedanz. Gilt nur bei der Zusammensetzung (Fett, Wasser, Muskeln), denn nur dort braucht es die Impedanz. Gewicht, BMI und Größe hängen nicht davon ab."],["fnote","Mit einem Filter zählen nur die gespeicherten Einzelmessungen (so weit, wie die Integration sie aufbewahrt), nicht die Langzeitstatistik; ein Hinweis unter dem Diagramm nennt den Beginn. Gibt es keine passenden Einträge, bleibt das Diagramm leer. Die Größe hat keine Filter."],["grid","Raster ein/aus."],["curves","Kurven ein/aus. Erwachsene: BMI-Bereiche. Kinder: zwei Knöpfe WHO und DE (Kromeyer-Hauschild), Antippen wählt die Referenz, nochmal Antippen blendet die Kurven aus."],["_","Tabelle unter dem Diagramm (eine Zeile je Messung)"],["tshirt","T-Shirt: mit Kleidung gewogen (gefüllt) oder ohne (Umriss). Antippen schaltet um; die Messung wird dabei noch einmal mit derselben Zeit gespeichert und ersetzt die alte."],["move","Verschieben: gibt die Messung einer anderen Person (deren Profil rechnet die Körperwerte neu), nach Rückfrage."],["delete","Löschen: entfernt die Messung endgültig, nach Rückfrage. Löschen entfernt sie auch aus den Einzelmessungen, nicht aus der Langzeitstatistik der Sensoren."],["hight","Größe: In der Ansicht Größe steht eine eigene Tabelle. Stift = Eintrag korrigieren, Mülleimer = Eintrag löschen, Plus = neue Größe eintragen."],["_","Markierungen"],["est","Blass bzw. gepunktet: geschätzt. Für diese Zeit gibt es keinen gemessenen Wert, es gilt der letzte bzw. nächste bekannte, dazwischen wird überbrückt."],["old","Blasse Linie vor einem Methodenwechsel: Werte nach der früheren Berechnungsart des Körperfetts."],["switch","Methodenwechsel: 1 = Standard, 2 = Alternativ, + = Athlet. Hier von 1 auf 2."],["pct","Orange gepunktet: Perzentil-Kurven P3, P10, P50, P90 und P97 der gewählten Referenz (WHO oder DE)."]],"howTitle":"So funktioniert die Waage","how":[["auto","Automatik","Einfach draufstellen: Die Waage erkennt die Person am Gewicht, im Vergleich mit dem bisherigen Verlauf."],["tap","Vorwählen","Vorher eine Person, Gast oder Baby/Tier antippen. Die Taste leuchtet, die Wahl gilt wenige Minuten (bei Personen Rahmen dünner, bei Gast und Baby/Tier blinkt in der letzten Minute der Rahmen ihres Symbols im Display, Automatik nie). Läuft sie ab, wechselt die Waage in Automatik (aktiv, 00.00) für dieselbe Zeit, danach in Ruhe."],["done","Erkannt","Passt genau eine Person, bekommt sie die Messung. Ihre Taste leuchtet, das Ergebnis bleibt einige Minuten stehen (display_hold, Standard 5)."],["open","Unklar","Passt niemand oder mehrere, bleibt die Messung offen. Personen ohne Werte und die nächstliegende Person blinken im Wechsel mit der Gast-Taste. Person tippen = zuordnen, Gast-Taste = als Gast behalten, nicht speichern."],["guest","Gast","Nur Gewicht, nichts wird gespeichert."],["baby","Baby/Tier","Zwei Schritte: erst allein, dann mit Baby/Tier. Das Display zeigt die Differenz. Gibt es ein Baby (unter 2 Jahren) als Person, blinkt seine Taste im Wechsel mit der Gast-Taste: Baby tippen = nur das Gewicht speichern, Gast-Taste = nicht speichern."],["timer","Zeitablauf","Die Zeit einer Person zeigt ihre leuchtende Taste: der Rahmen wird dünner (Standard, `key_timer`), optional läuft ein Rand zurück oder die Taste dunkelt ab. Gast und Baby/Tier zeigen die Zeit am Symbol im Display: in der letzten Minute blinkt sein Rahmen. Automatik blinkt nie. Die drei Modustasten selbst leuchten nie. Es gibt vier Zeiten: Vorwahl (Wartezeit, einstellbar mit `choice_minutes`), danach Automatik aktiv (dieselbe Zeit), das Ergebnis (`display_hold`) und die Historie (`history_hold`)."],["sync","Nochmal wiegen","Kurz danach erneut draufstellen ersetzt die vorige Messung."],["hist","Ältere Messungen","Die Zahlen 1–10 oben im Display rufen sie auf. Ein zweiter Tipp oder nach history_hold Sekunden (Standard 30) geht es zurück in den vorherigen Zustand."],["fat","Körperfett","Methode 1 (Standard), 2 (Alternativ) oder Athlet. Ohne Impedanz (Socken, Schuhe) nur Gewicht."],["bmi","Kinder","BMI als Perzentil (WHO oder DE), Kurven im Diagramm."],["pending","Offene Messungen","Unter der Waage zuordnen, verschieben oder verwerfen. Die Benachrichtigung geht an die vorgeschlagenen Personen."]],"flowTitle":"Ablauf","flow":{"idle":"Ruhe","pre":"Vorwahl","weigh":"Wiegen","known":"Erkannt","gb":"Gast / Baby/Tier","open":"Unklar","result":"Ergebnis","hist":"Historie","auto":"Automatik","back":"Zurück","step":"wiegen","tap":"tippen","person":"Person tippen"},"flowNote":"Ruhe ist der Zustand ohne Anzeige. Wer auf die Waage steigt, wiegt in Automatik. Bei „Unklar“ geht es mit der Gast-Taste zurück in Ruhe (nicht gespeichert); Gast und Baby/Tier werden nur gezeigt.","timesTitle":"Zeiten","times":{"pre":"{T} Min.","auto":"{T} Min.","res":"{H} Min.","hist":"{Y} s"},"timesNote":"Alle Zeiten stellst du in der Karte ein: Vorwahl und Automatik mit choice_minutes (die Integration setzt nur die Vorwahl nach dieser Zeit zurück), das Ergebnis mit display_hold, die Historie mit history_hold. Ohne choice_minutes gilt die Wartezeit der Integration.","confirmBaby":"Das Baby-Ergebnis ({w} kg) für {n} speichern? Es wird nur das Gewicht gespeichert.","babySave":"Speichern","babyDismiss":"Nicht speichern","growthHint":"Perzentile und Kurven brauchen die Wachstumsdaten {ref} (eigene Datei, Lizenz {licence}).","growthEnable":"Aktivieren","legendTitle":"Symbole der Waage","legend":[["hist","Frühere Messung ansehen (1 = neueste), nochmal tippen = zurück"],["ohm","Impedanz in Ohm, daneben kg mit Änderung zur Messung davor"],["arrow","▲ gestiegen, ▼ gesunken, ▬ gleich (zur Messung davor)"],["bmi","BMI, bei Kindern die Perzentile (P)"],["fat","Körperfett in Prozent, nur mit Impedanz"],["shoe","Ohne Impedanz gemessen (Socken, Schuhe, trockene Füße): nur Gewicht"],["sync","Ersetzt die Messung von eben"],["lift","Athleten-Kurve"],["m1","Fett-Methode 1: Standard"],["m2","Fett-Methode 2: Alternativ"],["nosave","Nicht gespeichert (Gast, Baby/Tier)"],["auto","Automatik-Taste: die Waage erkennt die Person am Gewicht"],["guest","Gast-Taste (ein Tipp schaltet um, nicht gespeichert)"],["baby","Baby/Tier-Taste (zuerst allein, dann mit Baby/Tier)"],["dim","Gedimmt: aus. Ein gedimmter Rahmen um das Automatik-Symbol zeigt in Ruhe, dass Automatik vorgewählt ist."],["lit","Leuchtend: jetzt aktiv. Die Personentaste oder das Symbol im Display wartet auf eine Messung oder gehört zum gezeigten Ergebnis (Person, Gast, Baby/Tier). Die Modustasten bleiben dunkel."],["frame","Restzeit (Standard) der Personentaste: Der Rahmen ist erst dick und wird bis zum Ablauf dünner, bis er so dünn ist wie bei jeder Taste. Bei Gast und Baby/Tier blinkt stattdessen in der letzten Minute der Rahmen des Symbols im Display (Automatik nie)."],["ring","Optional (key_timer: ring): Der Rand läuft an der Personentaste zurück wie ein Zeiger."],["fade","Optional (key_timer: fade): Die Taste dunkelt ab. Blinken in der letzten Minute ist eine eigene Option (key_blink)."],["blink","Blinkend: Messung offen. Die vorgeschlagenen Personen und die Gast-Taste (mit Symbol) blinken im Wechsel."]],"guestNote":"nicht gespeichert","sincePrevious":"Änderung zur Messung davor","holdSteps":["1/2 allein","2/2 mit Baby/Tier"],"legendInv":{"hist":"Frühere Messung ansehen (1 = neueste): die aufgerufene Zahl ist hell hinterlegt. Nochmal tippen = zurück.","dim":"Eingestellt, ruhend: Das Symbol des Modus (z. B. Automatik in Ruhe) ist gedimmt hinterlegt, sonst zeigt es nur das gedimmte Symbol.","lit":"Aktiv: Das Symbol im Display ist hell hinterlegt, wenn der Modus auf eine Messung wartet oder zum Ergebnis gehört. Die Personentaste leuchtet. Die Modustasten bleiben dunkel."},"howInv":{"timer":"Die Zeit einer Person zeigt ihre leuchtende Taste (Rahmen, Ring oder Abdunkeln, `key_timer`). Gast und Baby/Tier zeigen die Zeit am Symbol im Display: In der letzten Minute pulsiert das gefüllte Feld langsam (hell und gedimmt). Automatik blinkt nie. Es gibt vier Zeiten: Vorwahl (`choice_minutes`), danach Automatik aktiv (dieselbe Zeit), das Ergebnis (`display_hold`) und die Historie (`history_hold`)."},"carriedFrom":"Stand {when} (letzte Messung mit diesem Wert)","holdSame":"Beide Messungen fast gleich: Wurde das Baby/Tier mitgewogen? Nichts zu speichern.","replaced":"ersetzt die Messung von eben","whoWasIt":"Wer war das? Taste antippen","hold":"Baby/Tier","latest":"Zuletzt","days":"{n} Tage","years":"{n} Jahre","noChart":"Noch kein Verlauf.","filterClothed":{"any":"Kleidung: egal","yes":"Nur mit Kleidung gewogen","no":"Nur ohne Kleidung gewogen"},"filterImpedance":{"any":"Impedanz: egal","with":"Nur Messungen mit Impedanz","without":"Nur Messungen ohne Impedanz"},"filterHint":"Mit Filter zählen nur die gespeicherten Einzelmessungen, ab {date}.","filterNone":"Mit Filter zählen nur gespeicherte Einzelmessungen, es gibt noch keine.","filterEmpty":"Mit diesem Filter gibt es keine Einträge mit diesen Werten. Körperwerte gibt es nur bei Messungen mit Impedanz.","clothedOn":"Mit Kleidung gewogen (tippen: ohne)","clothedOff":"Ohne Kleidung gewogen (tippen: mit Kleidung)","periods":{"month":"30 Tage","year":"1 Jahr","all":"Alles"},"chartViews":{"fat":"Gewicht + Fett","composition":"Zusammensetzung","percentile":"Gewicht + Perzentile","height":"Größe","bmi":"BMI"},"comp":{"ffm":"Fettfrei","tissue":"Gewebe","substances":"Stoffe","fat":"Fett","subcut":"Unterhautfett","restFat":"Übriges Fett (u. a. viszeral)","muscle":"Muskeln und Organe","bone":"Knochen","water":"Wasser","protein":"Protein","rest":"Übriges","visceral":"Viszeralfett","total":"Gewicht","pct":"Gewicht + Fett in Prozent","kg":"Zusammensetzung in kg"},"chartLabels":{"weight":"Gewicht","body_fat_percentage":"Fett","fat_mass":"Fettmasse","fat_free_mass":"Fettfreie Masse","bmi_percentile":"BMI-Perzentile","height":"Größe","height_percentile":"Größen-Perzentile","body_mass_index":"BMI"},"heightOld":"Größe vor {n} Monaten eingetragen","heightAsk":"Wie groß ist {name} jetzt?","heightEdit":"Größe ändern","heightAdd":"Größe eintragen","change":"Veränderung","confirmDelHeight":"Größe vom {h} bei {p} löschen?","private":"Nur für diese Person und Admins sichtbar","newMeasurement":"neue Messung","heightNow":"jetzt eintragen","heightRange":"Bitte eine Größe zwischen 40 und 250 cm eingeben.","save":"Speichern","grid":"Raster","bandsFor":{"male":"Jungen","female":"Mädchen"},"sexes":{"male":"männlich","female":"weiblich"},"curvesToggle":"Kurven ein/aus","zonesValue":"WHO · normal 18,5–25","zoneShort":["unter","normal","über","adipös"],"measurements":"Messungen","allGood":"{n} Werte im grünen Bereich","noMeasurements":"Noch keine Messungen.","date":"Datum","more":"Mehr anzeigen","less":"Weniger anzeigen","move":"Verschieben","remove":"Löschen","cancel":"Abbrechen","impedance":"mit Impedanz","noImpedance":"nur Gewicht","suggested":"passt zum Gewicht","confirmAssign":"Messung vom {m} {p} zuordnen?","confirmMove":"Messung vom {m} von {f} nach {t} verschieben? Die Körperwerte werden für {t} neu berechnet.","confirmRemove":"Messung vom {m} bei {p} endgültig löschen?","pickTarget":"Messung vom {m} verschieben an:","notFound":"Keine Waage gefunden. Bietet die Integration die Waagen-Schnittstelle (S) an, und ist Home Assistant neu gestartet?","failed":"Das hat nicht geklappt:","cols":{"weight":"Gewicht","body_mass_index":"BMI","body_fat_percentage":"Fett","muscle_mass":"Muskel","body_water_percentage":"Wasser","skeletal_muscle_percentage":"Skelettm.","bone_mass":"Knochen","protein_percentage":"Protein","basal_metabolic_rate":"Grundums.","fat_free_mass":"Fettfrei","visceral_fat":"Viszeral","subcutaneous_fat_percentage":"Unterhaut","metabolic_age":"Stoffw.-Alter","impedance":"Impedanz"}},"info":{"title":"Werte verstehen","bands":{"low":"niedrig","ok":"normal","high":"erhöht","veryHigh":"hoch"},"bmiBands":["Unter-","Normal-","Über-","Adipositas"],"howTitle":"So rechnet die Waage","how":["Die Waage misst nur zwei Dinge: das <b>Gewicht</b> und die <b>Impedanz</b>, also wie gut ein schwacher Strom von Fuß zu Fuß durch den Körper fließt.","Daraus wird mit einer Formel das <b>Körperfett</b> geschätzt. Alle anderen Werte (Wasser, Muskeln, Protein, Knochen, Grundumsatz) werden danach mit festen Faktoren aus Körperfett und Gewicht abgeleitet. Sie bewegen sich deshalb immer gemeinsam und sind keine eigenen Messungen.","Am verlässlichsten ist der <b>Trend</b> über Wochen, nicht der einzelne Wert."],"algoTitle":"Berechnungsarten","algos":{"standard":["Standard","Vor allem BMI, Alter und Geschlecht. Die Impedanz verschiebt das Ergebnis nur um etwa 1 Prozentpunkt. Sehr stabil, reagiert aber kaum auf Training."],"alternative":["Alternativ","Rechnet zuerst die fettfreie Masse aus Größe, Gewicht, Alter und Impedanz, der Rest ist Fett. Auch hier spielt die Impedanz nur eine kleine Rolle. Liegt meist 4–6 Prozentpunkte über Standard. Nimm die Variante, die zur App des Herstellers passt."],"athlete":["Athlet","Flachere Kurve ohne Impedanz. Für Menschen mit viel Muskulatur, bei denen ein hoher BMI nicht von Fett kommt. Ergibt durchweg deutlich weniger Fett, oft 5–8 Prozentpunkte."]},"yourValues":"Mit der letzten Messung ergäbe sich","active":"aktiv","activeNote":"Umrahmt: die eingestellte Methode.","normal":"normal","athleteCol":"Athlet","setHint":"Umstellen in den Einstellungen der Waagen-Integration (Einstellungen → Geräte & Dienste), beim Benutzer.","child":"Unter 18 gelten die Formeln und Bereiche für Erwachsene nicht. Bei Kindern und Jugendlichen zählt die BMI-Perzentile für Alter und Geschlecht, sie steht beim BMI. Die Berechnungsart ist fest auf Standard. Körperfett und abgeleitete Werte sind nur grobe Schätzungen.","avgForWeight":"Durchschnitt bei diesem Gewicht etwa {v} kg","realAge":"Tatsächliches Alter: {n} Jahre","ageBands":{"ok":"jünger","high":"älter"},"visceralBands":["gesund","erhöht","hoch"],"percentile":"BMI-Perzentile {p} ({ref}): {c}. Von 100 Kindern gleichen Alters und Geschlechts haben {p} einen niedrigeren BMI.{other}","categories":{"thinness":"Untergewicht","normal":"normal","overweight":"Übergewicht","obesity":"Adipositas"},"kidBmi":{"who":"Kinder und Jugendliche (WHO, 5–19 Jahre): unter Perzentile 2,3 Untergewicht, bis 84 normal, bis 97,7 Übergewicht, darüber Adipositas.","kh":"Kinder und Jugendliche (Kromeyer-Hauschild, 0–18 Jahre): unter Perzentile 10 Untergewicht, bis 90 normal, bis 97 Übergewicht, darüber Adipositas."},"kidRanges":{"body_fat_percentage":"Für Kinder gibt es keine verlässlichen Bereiche aus der Waage. Nur den eigenen Verlauf betrachten.","body_water_percentage":"Kinder haben anteilig mehr Wasser als Erwachsene. Die Bereiche für Erwachsene gelten nicht."},"mifflin":"Zum Vergleich nach Mifflin-St-Jeor (ohne Körperfett): {v} kcal","heightBands":["klein","normal","groß"],"heightCuts":"Üblicher Bereich: Perzentile 3 bis 97 (WHO: 2,3 bis 97,7). Außerhalb lohnt ein Gespräch mit der Kinderärztin oder dem Kinderarzt, wenn sich die Größe plötzlich verändert.","heightPct":"Größen-Perzentile {p} ({ref}): Von 100 Kindern gleichen Alters und Geschlechts sind {p} kleiner.","compTitle":"Zusammensetzung","compSub":"Fett / fettfrei","compIntro":"Dasselbe Gewicht in zwei Aufteilungen: nach Gewebe und nach Stoffen. Jeder Balken ergibt das ganze Gewicht, das Fett ist in beiden gleich und nach Tiefe geteilt (zwei Orange-Töne). Alles wird aus Fettanteil und Gewicht abgeleitet, es sind keine einzelnen Messungen.","compKid":"Bei Kindern sind das nur grobe Schätzungen.","compInfo":{"fat":"Anteil des Körperfetts am Gewicht, aus der Impedanz geschätzt. Alles andere ist die fettfreie Masse.","muscle":"Gewicht minus Fett minus Knochen. Enthält auch Organe und das Wasser in den Muskeln, nicht nur Muskeln.","bone":"Aus Fettanteil und Gewicht geschätzt, nicht gemessen.","subcut":"Fett direkt unter der Haut. Der Rest ist übriges Fett, darin steckt auch das viszerale Fett um die Organe.","restFat":"Übriges Fett, darin auch das viszerale Fett um die Organe.","visceral":"Stufenwert für das Fett um die Organe (bis 9 gesund), keine Masse. Es lässt sich nicht aus dem Gesamtfett herausrechnen.","water":"Körperwasser. Muskeln enthalten viel Wasser, Fett wenig.","protein":"Eiweiß, vor allem in den Muskeln.","rest":"Gewicht minus Wasser, Fett und Protein, vor allem Mineralstoffe."},"metrics":{"body_mass_index":["BMI","Gewicht geteilt durch Größe im Quadrat. Einfach und gut vergleichbar, unterscheidet aber nicht zwischen Muskeln und Fett.","Erwachsene (WHO): unter 18,5 Untergewicht, 18,5–24,9 normal, 25–29,9 Übergewicht, ab 30 Adipositas."],"body_fat_percentage":["Körperfett","Anteil des Fetts am Gewicht. Berechnet aus BMI, Alter, Geschlecht und Impedanz (siehe Berechnungsarten).","Gesunde Bereiche steigen mit dem Alter leicht an. Über den Tag schwankt der Wert um mehrere Prozentpunkte (Trinken, Essen, Sport)."],"body_water_percentage":["Körperwasser","Anteil des Wassers am Gewicht. Muskeln enthalten viel Wasser, Fett wenig. Hier aus dem Körperfett abgeleitet: weniger Fett bedeutet mehr Wasser.","Erwachsene etwa 45–60 % (Frauen) bzw. 50–65 % (Männer)."],"skeletal_muscle_percentage":["Skelettmuskel","Anteil der Muskeln, die an den Knochen sitzen und die du bewegen kannst. Aus dem Körperfett abgeleitet.","Steigt, wenn das Körperfett sinkt. Referenzbereiche: Herstellerwerte (Omron) für Haushaltswaagen, nach Geschlecht und Alter."],"muscle_mass":["Muskelmasse","Gewicht minus Fett minus Knochen. Enthält auch Organe und Wasser in den Muskeln, ist also mehr als reine Muskulatur.","Sinnvoll vor allem als eigener Verlauf."],"fat_free_mass":["Fettfreie Masse","Alles außer Fett: Muskeln, Organe, Knochen, Wasser.","Bleibt sie beim Abnehmen gleich, geht vor allem Fett."],"bone_mass":["Knochenmasse","Geschätztes Mineralgewicht der Knochen. Die Waage kann Knochen nicht messen, der Wert folgt aus Gewicht und Körperfett.","Ändert sich in Wirklichkeit nur sehr langsam. Für die Knochengesundheit sagt er nichts aus."],"protein_percentage":["Protein","Geschätzter Eiweißanteil am Gewicht, aus dem Körperfett abgeleitet.","Sinkt das Körperfett, steigt der Wert. Er hat keine eigene Aussagekraft."],"basal_metabolic_rate":["Grundumsatz","Energie, die der Körper in völliger Ruhe pro Tag verbraucht. Hier aus Gewicht und Körperfett geschätzt.","Der Tagesbedarf liegt je nach Bewegung etwa 20–80 % darüber."],"visceral_fat":["Viszeralfett","Schätzung des Fetts im Bauchraum rund um die Organe, als Stufe von 1 bis 30. Aus BMI und Körperfett abgeleitet; die Waage misst es nicht direkt.","Bis 9 gesund, 10–14 erhöht, ab 15 hoch. Schätzung, weicht von der App des Herstellers ab."],"subcutaneous_fat_percentage":["Unterhautfett","Schätzung des Fetts direkt unter der Haut, als Anteil am Gewicht: Körperfett ohne den Anteil im Bauchraum.","Folgt dem Körperfett. Schätzung, weicht von der App des Herstellers ab."],"metabolic_age":["Stoffwechselalter","Schätzung, zu welchem Alter Gewicht, BMI und Körperfett im Durchschnitt passen.","Unter dem tatsächlichen Alter ist gut. Schätzung, weicht von der App des Herstellers ab."],"impedance":["Impedanz","Widerstand des Körpers gegen einen schwachen Strom von Fuß zu Fuß, in Ohm. Mehr Wasser und Muskeln senken ihn.","Hängt stark von feuchten oder trockenen Füßen, Trinken und Uhrzeit ab. Typisch sind einige hundert Ohm."]},"tipsTitle":"Vergleichbar messen","tips":"Immer zur gleichen Zeit wiegen, am besten morgens nach dem Aufstehen und dem Toilettengang, barfuß, mit trockenen Füßen und vor dem Frühstück. Nach Sport, Sauna oder viel Trinken weichen die Körperwerte ab.","disclaimer":"Keine medizinische Beratung. Haushaltswaagen schätzen die Körperzusammensetzung nur. Bei Fragen zu den eigenen Werten bitte ärztlich abklären.","refNames":{"kh":"Kromeyer-Hauschild, Deutschland","who":"WHO, international"},"refShort":{"kh":"Kromeyer-Hauschild","who":"WHO"},"percentileOther":" Nach {name}: Perzentile {p}."},"editor":{"groups":{"basic":"Allgemein","look":"Darstellung","sections":"Bereiche","times":"Zeiten","timer":"Verhalten der Tasten","global":"Für alle Karten (Kinder, Erkennung)","scale":"Waage","view":"Darstellung"},"labels":{"title":"Titel","person":"Nur diese Person","rows":"Zeilen vor „mehr anzeigen“","values_max_age_days":"Werte ohne Impedanz übernehmen (Tage)","language":"Sprache","sort":"Reihenfolge der Personen","skin":"Aussehen der Waage","mode_field_width":"Breite von Rahmen und Feld der Modi","invert_brightness":"Helligkeit des aktiven Modus (invertiert)","invert_modes":"Modi invertiert (unten im Display)","invert_history":"Historienzahl invertiert (oben im Display)","overview":"Übersicht statt Reitern","list":"Zeilen in der Übersicht","hide_empty_pending":"Leere offene Messungen verstecken","pending":"Offene Messungen","next_user":"Waage anzeigen","chart":"Diagramm","profile":"Profilzeile","info":"Werte und Erklärungen","grid":"Raster im Diagramm","curves":"Kinder-Kurven","display_hold":"Ergebnis anzeigen (Minuten)","history_hold":"Historie anzeigen (Sekunden)","choice_minutes":"Dauer einer Vorwahl (Minuten)","refresh_seconds":"Neu zeichnen alle (Sekunden)","key_timer":"Restzeit an der Personentaste","key_blink":"Personentaste blinkt in der letzten Minute","blink_tolerance_kg":"Blinken bei offener Messung ab Abweichung (kg)","baby_max_months":"Baby/Tier bis Alter (Monate)","reference":"Referenz für Kinder","compare_references":"Beide Referenzen vergleichen","growth_who":"WHO-Wachstumsdaten verwenden","growth_kh":"Kromeyer-Hauschild-Daten verwenden","directory":"Verzeichnis-Entität"},"helpers":{"title":"Ohne Titel zeigt die Karte ein Waagen-Symbol.","person":"Name oder Kennung einer Person. Leer = alle.","rows":"Wie viele Messungen die Tabelle zuerst zeigt.","values_max_age_days":"Fehlt dem neuesten Eintrag ein Körperwert (Messung ohne Impedanz), zeigt die Kachel den Wert der letzten Messung damit, wenn sie höchstens so alt ist, blass mit Zeitangabe. 0 = aus.","language":"Automatisch: die Sprache deines Home-Assistant-Profils. Jede andere Wahl: immer diese Sprache.","sort":"Nach Alter: Älteste zuerst, Personen ohne Geburtsdatum zuletzt. Nach Name: alphabetisch.","skin":"Gerät: schwarze Waage mit rotem Display, wie ein echtes Gerät. Theme: Waage und alle Anzeigen (auch das Gewicht) in der Primärfarbe deines Dashboard-Themes, Fläche in Themefarben.","mode_field_width":"Schmal: Rahmen oder Feld sitzt eng um das Symbol (Standard). Breit: so breit wie die Taste darunter. Gilt für die Darstellung mit Rahmen und für die invertierte gleichermaßen, beide haben dieselbe Größe.","invert_brightness":"Nur bei invertierten Modi: Helligkeit des aktiven Feldes in Prozent der Display-Farbe (Standard 65). Niedriger = dezenter. Das eingestellte, ruhende Feld und die Pulsphase in der letzten Minute sind 40 % davon.","invert_modes":"Aus (heute): Das Symbol des aktiven Modus leuchtet, der eingestellte Modus hat einen Rahmen, in der letzten Minute blinkt der Rahmen. An: Das Symbol steht dunkel auf gefülltem Feld (aktiv hell, eingestellt ruhend gedimmt), in der letzten Minute pulsiert das Feld langsam. Die Legende passt sich an.","invert_history":"Aus (heute): Die aufgerufene Zahl 1–10 hat einen Rahmen. An: Die Zahl steht dunkel auf hellem Feld. Sie wird über die Zeit blasser. Die Legende passt sich an.","overview":"Eine Zeile je Person mit letztem Gewicht statt Reiter und Diagramm.","list":"In der Übersicht: aus = nur die Waage, die Personentasten führen zu den Ansichten (Verknüpfungen im YAML: `links`).","hide_empty_pending":"Den Bereich „Offene Messungen“ ausblenden, solange nichts offen ist.","pending":"Bereich mit offenen, noch nicht zugeordneten Messungen.","next_user":"Aus = die ganze Waage (Display, Modustasten, Personentasten) wird ausgeblendet. Ohne sie lässt sich nicht vorwählen.","key_blink":"Zusätzlich zur gewählten Art blinkt die Taste in der letzten Minute. Standard aus.","chart":"Verlaufsdiagramm unter der Tabelle.","profile":"Zeile mit Alter, Größe und Fett-Methode unter dem Namen.","info":"Wertekacheln mit Bewertung und der einklappbare Abschnitt „So rechnet die Waage“.","grid":"Aus = Diagramm ohne Raster und ohne Raster-Knopf.","curves":"Aus = nie Perzentil-Kurven der Kinder zeichnen.","display_hold":"So lange bleibt ein Ergebnis im Display, danach geht es in Ruhe.","history_hold":"So lange bleibt eine aufgerufene ältere Messung (1–10) stehen. Die Wahl bleibt erhalten.","choice_minutes":"Dauer von Vorwahl und anschließender Automatik. 0 = Wartezeit der Integration.","refresh_seconds":"0 = aus. Empfohlen 10, wenn mehrere Ansichten gleichzeitig offen sind.","key_timer":"Wie die leuchtende Personentaste die Restzeit zeigt, eine Art schließt die anderen aus. Rahmen wird dünner: dick am Anfang, am Ende wie jede Taste. Rand läuft zurück: ein Rand um die Taste schrumpft wie ein Zeiger. Taste dunkelt ab: sie wird bis zum Ablauf dunkler. Keine: nichts. Gast und Baby/Tier zeigen ihre Zeit am Symbol im Display (Rahmen blinkt in der letzten Minute), Automatik blinkt nie.","blink_tolerance_kg":"Bei einer offenen Messung blinken die Vorschläge und jede Person, deren letztes Gewicht höchstens so weit abweicht.","baby_max_months":"Personen unter diesem Alter bekommen das Baby/Tier-Ergebnis zum Speichern angeboten.","reference":"WHO 2007: internationale Referenz, 5–19 Jahre. Kromeyer-Hauschild: deutsche Referenz, 0–18 Jahre. Sie bestimmt Perzentile, Bewertung und Kurven.","compare_references":"Beide Referenzen nebeneinander zeigen (Diagramm, BMI-Erklärung).","growth_who":"Lädt die WHO-Tabelle 2007 (de Onis et al., Lizenz CC BY-NC-SA 3.0 IGO: Namensnennung, nicht kommerziell, gleiche Bedingungen) aus der Datei neben der Karte. Nötig für Perzentile und Kurven bei Kindern. Wird nur geladen, wenn hier aktiviert.","growth_kh":"Lädt die Tabelle von Kromeyer-Hauschild 2001 (Lizenz GPL-3.0-or-later, wie im R-Paket childsds) aus der Datei neben der Karte. Nötig für Perzentile und Kurven nach der deutschen Referenz. Wird nur geladen, wenn hier aktiviert.","directory":"Nur nötig, wenn die Karte das Verzeichnis nicht selbst findet."},"options":{"language":{"auto":"Automatisch"},"sort":{"age":"Nach Alter","name":"Nach Name"},"skin":{"device":"Gerät (schwarz/rot)","theme":"Theme"},"mode_field_width":{"narrow":"Schmal (um das Symbol)","wide":"Breit (Tastenbreite)"},"key_timer":{"frame":"Rahmen wird dünner","ring":"Rand läuft zurück","fade":"Taste dunkelt ab","none":"Keine","custom":"Benutzerdefiniert (YAML)"},"reference":{"who":"WHO 2007","kh":"Kromeyer-Hauschild"}}}},"en":{"_meta":{"language":"English","machine_translated":false},"ui":{"title":"Scale","overview":"Scale","holdOpen":"hold to open their view","pending":"Open measurements","noPending":"No open measurements.","assignTo":"Assign to","assign":"Assign","next":"Next on the scale","auto":"Automatic","guest":"Guest","until":"until {t}","discard":"Guest / discard","discardShort":"Discard","confirmDiscard":"Discard the measurement from {m}? It is not assigned to anyone and not stored.","guestResult":"Guest","chartLegendTitle":"Chart and table: controls and markings","chartLegend":[["_","Using the chart"],["views","View: composition, BMI, height; for children also weight + percentile."],["comppct","%: in the composition view, switch between kg and percent (weight + fat in percent)."],["periods","Period: 30 days, 1 year, all. Without a filter the line comes from the long-term statistics over all years (daily means, weekly for \"all\")."],["fc","Clothes filter: any, only weighed without or only with clothes. Applies to weight, BMI and composition."],["fi","Impedance filter: any, only with or only without impedance. Applies to the body composition only (fat, water, muscle), the only values that need impedance. Weight, BMI and height do not depend on it."],["fnote","With a filter only the stored single entries count (as far back as the integration keeps them), not the long-term statistics; a note under the chart gives the start. If no entry fits, the chart stays empty. Height has no filters."],["grid","Grid on/off."],["curves","Curves on/off. Adults: BMI ranges. Children: two buttons WHO and DE (Kromeyer-Hauschild); a tap picks the reference, a second tap hides the curves."],["_","Table under the chart (one row per reading)"],["tshirt","T-shirt: weighed with clothes (filled) or without (outline). A tap switches it; the reading is stored again with the same time and replaces the old one."],["move","Move: gives the reading to another person (their profile recalculates the body values), after confirmation."],["delete","Delete: removes the reading for good, after confirmation. It disappears from the single entries, not from the sensors' long-term statistics."],["hight","Height: the Height view has a table of its own. Pencil = correct an entry, bin = delete an entry, plus = add a new height."],["_","Markings"],["est","Faded or dotted: estimated. There is no measured value for that time, the last or next known one applies, with a bridge in between."],["old","Faded line before a method change: values from the earlier body-fat calculation."],["switch","Method change: 1 = standard, 2 = alternative, + = athlete. Here from 1 to 2."],["pct","Orange dotted: percentile curves P3, P10, P50, P90 and P97 of the chosen reference (WHO or DE)."]],"howTitle":"How the scale works","how":[["auto","Automatic","Just step on: the scale recognises the person by weight, compared with the history so far."],["tap","Preselect","Tap a person, guest or baby/pet first. The key lights up and the choice lasts a few minutes (a person's frame gets thinner; for guest and baby/pet the frame of their symbol in the display blinks in the last minute, automatic never). When it runs out the scale switches to Automatic (active, 00.00) for the same time, then to rest."],["done","Recognised","If exactly one person fits, they get the reading. Their key lights up and the result stays for a few minutes (display_hold, default 5)."],["open","Unclear","If nobody or several fit, the reading stays open. People without readings and the nearest person blink in turn with the guest key. Tap a person = assign, guest key = keep as a guest, not stored."],["guest","Guest","Weight only, nothing is stored."],["baby","Baby/pet","Two steps: alone first, then holding the baby/pet. The display shows the difference. If a baby (under 2 years) is a person, their key blinks in turn with the guest key: tap the baby = store the weight only, guest key = do not store."],["timer","Time running out","A person's time shows on their lit key: its frame gets thinner (default, `key_timer`), optionally an outline runs back or the key darkens. Guest and baby/pet show their time on their symbol in the display: its frame blinks in the last minute. Automatic never blinks. The three mode keys themselves never light up. There are four times: preselect (waiting time, set with `choice_minutes`), then Automatic active (the same time), the result (`display_hold`) and the history (`history_hold`)."],["sync","Weigh again","Stepping on again soon after replaces the previous reading."],["hist","Earlier readings","The numbers 1–10 at the top of the display call them up. A second tap, or history_hold seconds later (default 30), goes back to the previous state."],["fat","Body fat","Method 1 (standard), 2 (alternative) or athlete. Without impedance (socks, shoes) weight only."],["bmi","Children","BMI as a percentile (WHO or DE), curves in the chart."],["pending","Open readings","Assign, move or discard them below the scale. The notification goes to the suggested people."]],"flowTitle":"Flow","flow":{"idle":"Rest","pre":"Preselect","weigh":"Weigh","known":"Recognised","gb":"Guest / Baby/pet","open":"Unclear","result":"Result","hist":"History","auto":"Automatic","back":"Back","step":"weigh","tap":"tap","person":"tap a person"},"flowNote":"Rest is the state with nothing displayed. Whoever steps on the scale is weighed in Automatic. For “Unclear” the guest key returns to rest (not stored); guest and baby/pet are only shown.","timesTitle":"Times","times":{"pre":"{T} min","auto":"{T} min","res":"{H} min","hist":"{Y} s"},"timesNote":"You set all times in the card: preselect and automatic with choice_minutes (the integration only resets the preselection after that time), the result with display_hold, the history with history_hold. Without choice_minutes the integration's waiting time applies.","confirmBaby":"Store the baby result ({w} kg) for {n}? Only the weight is stored.","babySave":"Store","babyDismiss":"Do not store","growthHint":"Percentiles and curves need the growth data {ref} (separate file, licence {licence}).","growthEnable":"Enable","legendTitle":"Scale symbols","legend":[["hist","Look at an earlier reading (1 = newest), tap again = back"],["ohm","Impedance in ohms, beside it kg with the change since the reading before"],["arrow","▲ up, ▼ down, ▬ same (since the reading before)"],["bmi","BMI, for children the percentile (P)"],["fat","Body fat in percent, only with impedance"],["shoe","Measured without impedance (socks, shoes, dry feet): weight only"],["sync","Replaces the reading from a moment ago"],["lift","Athlete curve"],["m1","Body-fat method 1: standard"],["m2","Body-fat method 2: alternative"],["nosave","Not stored (guest, baby/pet)"],["auto","Automatic key: the scale recognises the person by weight"],["guest","Guest key (one tap switches, not stored)"],["baby","Baby/pet key (alone first, then holding the baby/pet)"],["dim","Dim: off. A dim frame around the Automatic symbol shows in rest that Automatic is preselected."],["lit","Lit: active now. The person key or the symbol in the display waits for a reading or belongs to the result shown (person, guest, baby/pet). The mode keys stay dark."],["frame","Time left (default) on a person key: the frame starts thick and thins out until it is as thin as on any key. For Guest and baby/pet the frame of the symbol in the display blinks instead, in the last minute (Automatic never)."],["ring","Optional (key_timer: ring): the outline of a person key runs back like a hand."],["fade","Optional (key_timer: fade): the key darkens. Blinking in the last minute is an option of its own (key_blink)."],["blink","Blinking: reading open. The suggested people and the guest key (with its symbol) blink in turn."]],"guestNote":"not stored","sincePrevious":"Change since the reading before","holdSteps":["1/2 alone","2/2 with baby/pet"],"legendInv":{"hist":"Look at an earlier reading (1 = newest): the number called up has a light background. Tap again to go back.","dim":"Set, resting: the mode's symbol (e.g. Automatic at rest) has a dim background, otherwise it only shows the dimmed symbol.","lit":"Active: the symbol in the display has a light background while the mode waits for a reading or belongs to the result. The person key lights up. The mode keys stay dark."},"howInv":{"timer":"A person's time shows on their lit key (frame, ring or darkening, `key_timer`). Guest and baby/pet show their time on their symbol in the display: in the last minute the filled field pulses slowly (bright and dim). Automatic never blinks. There are four times: preselect (`choice_minutes`), then Automatic active (the same time), the result (`display_hold`) and the history (`history_hold`)."},"carriedFrom":"As of {when} (last reading with this value)","holdSame":"Both readings almost equal: was the baby/pet on the scale? Nothing to store.","replaced":"replaces the reading from a moment ago","whoWasIt":"Who was it? Tap a key","hold":"Baby/pet","latest":"Latest","days":"{n} days","years":"{n} years","noChart":"No history yet.","filterClothed":{"any":"Clothes: any","yes":"Only weighed with clothes","no":"Only weighed without clothes"},"filterImpedance":{"any":"Impedance: any","with":"Only readings with impedance","without":"Only readings without impedance"},"filterHint":"With a filter only the stored single entries count, from {date}.","filterNone":"With a filter only stored single entries count; there are none yet.","filterEmpty":"With this filter there are no entries with these values. Body values exist only for readings with impedance.","clothedOn":"Weighed with clothes (tap: without)","clothedOff":"Weighed without clothes (tap: with clothes)","periods":{"month":"30 days","year":"1 year","all":"All"},"chartViews":{"fat":"Weight + fat","composition":"Composition","percentile":"Weight + percentile","height":"Height","bmi":"BMI"},"comp":{"ffm":"Fat-free","tissue":"Tissue","substances":"Substances","fat":"Fat","subcut":"Subcutaneous fat","restFat":"Remaining fat (incl. visceral)","muscle":"Muscle and organs","bone":"Bone","water":"Water","protein":"Protein","rest":"Remainder","visceral":"Visceral fat","total":"Weight","pct":"Weight + fat in percent","kg":"Composition in kg"},"chartLabels":{"weight":"Weight","body_fat_percentage":"Fat","fat_mass":"Fat mass","fat_free_mass":"Fat-free mass","bmi_percentile":"BMI percentile","height":"Height","height_percentile":"Height percentile","body_mass_index":"BMI"},"heightOld":"height entered {n} months ago","heightAsk":"How tall is {name} now?","heightEdit":"Change height","heightAdd":"Enter height","change":"Change","confirmDelHeight":"Delete the height from {h} for {p}?","private":"Only visible to this person and admins","newMeasurement":"new measurement","heightNow":"update now","heightRange":"Please enter a height between 40 and 250 cm.","save":"Save","grid":"Grid","bandsFor":{"male":"boys","female":"girls"},"sexes":{"male":"male","female":"female"},"curvesToggle":"Curves on/off","zonesValue":"WHO · normal 18.5–25","zoneShort":["under","normal","over","obese"],"measurements":"Measurements","allGood":"{n} values in range","noMeasurements":"No measurements yet.","date":"Date","more":"Show more","less":"Show less","move":"Move","remove":"Delete","cancel":"Cancel","impedance":"with impedance","noImpedance":"weight only","suggested":"matches the weight","confirmAssign":"Assign the measurement from {m} to {p}?","confirmMove":"Move the measurement from {m} from {f} to {t}? Body values are recalculated for {t}.","confirmRemove":"Permanently delete the measurement from {m} of {p}?","pickTarget":"Move the measurement from {m} to:","notFound":"No scale found. Does the integration offer the scale interface (S), and is Home Assistant restarted?","failed":"That did not work:","cols":{"weight":"Weight","body_mass_index":"BMI","body_fat_percentage":"Fat","muscle_mass":"Muscle","body_water_percentage":"Water","skeletal_muscle_percentage":"Skel. m.","bone_mass":"Bone","protein_percentage":"Protein","basal_metabolic_rate":"BMR","fat_free_mass":"Fat-free","visceral_fat":"Visceral","subcutaneous_fat_percentage":"Subcut.","metabolic_age":"Met. age","impedance":"Impedance"}},"info":{"title":"Understanding the values","bands":{"low":"low","ok":"normal","high":"elevated","veryHigh":"high"},"bmiBands":["Under","Normal","Over","Obese"],"howTitle":"How the scale calculates","how":["The scale measures only two things: <b>weight</b> and <b>impedance</b>, i.e. how well a weak current flows through the body from foot to foot.","A formula estimates <b>body fat</b> from these. All other values (water, muscle, protein, bone, metabolic rate) are then derived from body fat and weight with fixed factors. They therefore always move together and are not separate measurements.","The <b>trend</b> over weeks is more reliable than a single reading."],"algoTitle":"Calculation methods","algos":{"standard":["Standard","Mostly BMI, age and sex. Impedance shifts the result by only about 1 percentage point. Very stable, but barely reacts to training."],"alternative":["Alternative","First calculates fat-free mass from height, weight, age and impedance, the rest is fat. Impedance plays only a small part here too. Usually 4–6 percentage points above standard. Use whichever matches the manufacturer's app."],"athlete":["Athlete","Flatter curve without impedance. For people with a lot of muscle whose high BMI does not come from fat. Gives clearly less fat throughout, often 5–8 percentage points."]},"yourValues":"With the latest reading this would give","active":"active","activeNote":"Framed: the method in use.","normal":"normal","athleteCol":"Athlete","setHint":"Change it in the scale integration's settings (Settings → Devices & services), at the user.","child":"Under 18 the adult formulas and ranges do not apply. For children and teenagers the BMI percentile for age and sex is what counts; it is shown with the BMI. The calculation is fixed to standard. Body fat and the derived values are only rough estimates.","avgForWeight":"Average at this weight about {v} kg","realAge":"Actual age: {n} years","ageBands":{"ok":"younger","high":"older"},"visceralBands":["healthy","high","very high"],"percentile":"BMI percentile {p} ({ref}): {c}. Of 100 children of the same age and sex, {p} have a lower BMI.{other}","categories":{"thinness":"thinness","normal":"normal","overweight":"overweight","obesity":"obesity"},"kidBmi":{"who":"Children and teenagers (WHO, 5–19 years): below percentile 2.3 thinness, up to 84 normal, up to 97.7 overweight, above that obesity.","kh":"Children and teenagers (Kromeyer-Hauschild, 0–18 years): below percentile 10 thinness, up to 90 normal, up to 97 overweight, above that obesity."},"kidRanges":{"body_fat_percentage":"There are no reliable ranges from the scale for children. Only look at the trend.","body_water_percentage":"Children have a higher share of water than adults. The adult ranges do not apply."},"mifflin":"For comparison, Mifflin-St Jeor (without body fat): {v} kcal","heightBands":["short","normal","tall"],"heightCuts":"Usual range: percentiles 3 to 97 (WHO: 2.3 to 97.7). Outside it, talk to a paediatrician if the height changes suddenly.","heightPct":"Height percentile {p} ({ref}): of 100 children of the same age and sex, {p} are shorter.","compTitle":"Composition","compSub":"Fat / fat-free","compIntro":"The same weight in two splits: by tissue and by substance. Each bar adds up to the whole weight; the fat is the same in both and split by depth (two shades of orange). Everything is derived from body fat and weight; these are not separate measurements.","compKid":"For children these are only rough estimates.","compInfo":{"fat":"Share of body fat in weight, estimated from the impedance. Everything else is the fat-free mass.","muscle":"Weight minus fat minus bone. Includes organs and the water in muscle, not muscle alone.","bone":"Estimated from body fat and weight, not measured.","subcut":"Fat directly under the skin. The rest is remaining fat, which includes the visceral fat around the organs.","restFat":"Remaining fat, including the visceral fat around the organs.","visceral":"A level for the fat around the organs (up to 9 healthy), not a mass. It cannot be separated out of the total fat.","water":"Body water. Muscle holds a lot of water, fat little.","protein":"Protein, mostly in muscle.","rest":"Weight minus water, fat and protein, mostly minerals."},"metrics":{"body_mass_index":["BMI","Weight divided by height squared. Simple and comparable, but does not distinguish muscle from fat.","Adults (WHO): below 18.5 underweight, 18.5–24.9 normal, 25–29.9 overweight, 30 and above obese."],"body_fat_percentage":["Body fat","Share of fat in body weight. Calculated from BMI, age, sex and impedance (see calculation methods).","Healthy ranges rise slightly with age. During the day the value varies by several percentage points (drinking, eating, exercise)."],"body_water_percentage":["Body water","Share of water in body weight. Muscle holds a lot of water, fat little. Derived from body fat here: less fat means more water.","Adults about 45–60 % (women) or 50–65 % (men)."],"skeletal_muscle_percentage":["Skeletal muscle","Share of the muscles attached to the bones that you can move. Derived from body fat.","Rises when body fat falls. Reference ranges: manufacturer values (Omron) for home scales, by sex and age."],"muscle_mass":["Muscle mass","Weight minus fat minus bone. Also includes organs and the water in muscle, so it is more than muscle alone.","Most useful as your own trend."],"fat_free_mass":["Fat-free mass","Everything except fat: muscle, organs, bone, water.","If it stays the same while you lose weight, you are mainly losing fat."],"bone_mass":["Bone mass","Estimated mineral weight of the bones. The scale cannot measure bone; the value follows from weight and body fat.","In reality it changes only very slowly. It says nothing about bone health."],"protein_percentage":["Protein","Estimated share of protein in body weight, derived from body fat.","Rises when body fat falls. It has no meaning of its own."],"basal_metabolic_rate":["Basal metabolic rate","Energy the body uses per day at complete rest. Estimated from weight and body fat here.","Daily needs are about 20–80 % higher, depending on activity."],"visceral_fat":["Visceral fat","Estimate of the fat inside the abdomen around the organs, as a level from 1 to 30. Derived from BMI and body fat; the scale does not measure it directly.","Up to 9 healthy, 10–14 high, 15 and above very high. An estimate; differs from the manufacturer's app."],"subcutaneous_fat_percentage":["Subcutaneous fat","Estimate of the fat directly under the skin, as a share of body weight: body fat without the part inside the abdomen.","Follows body fat. An estimate; differs from the manufacturer's app."],"metabolic_age":["Metabolic age","Estimate of the age that weight, BMI and body fat match on average.","Below the actual age is good. An estimate; differs from the manufacturer's app."],"impedance":["Impedance","The body's resistance to a weak current from foot to foot, in ohms. More water and muscle lower it.","Depends strongly on damp or dry feet, drinking and time of day. A few hundred ohms are typical."]},"tipsTitle":"Measuring comparably","tips":"Weigh at the same time every day, ideally in the morning after getting up and using the toilet, barefoot, with dry feet and before breakfast. After exercise, sauna or drinking a lot the body values differ.","disclaimer":"Not medical advice. Bathroom scales only estimate body composition. Please ask a doctor about your own values.","refNames":{"kh":"Kromeyer-Hauschild, Germany","who":"WHO, international"},"refShort":{"kh":"Kromeyer-Hauschild","who":"WHO"},"percentileOther":" By {name}: percentile {p}."},"editor":{"groups":{"basic":"General","look":"Appearance","sections":"Sections","times":"Times","timer":"Key behaviour","global":"For all cards (children, recognition)","scale":"Scale","view":"Appearance"},"labels":{"title":"Title","person":"Only this person","rows":"Rows before “show more”","values_max_age_days":"Carry over values without impedance (days)","language":"Language","sort":"Order of people","skin":"Look of the scale","mode_field_width":"Width of the mode frame and field","invert_brightness":"Brightness of the active mode (inverted)","invert_modes":"Modes inverted (bottom of the display)","invert_history":"History number inverted (top of the display)","overview":"Overview instead of tabs","list":"Rows in the overview","hide_empty_pending":"Hide empty open measurements","pending":"Open measurements","next_user":"Show the scale","chart":"Graph","profile":"Profile line","info":"Values and explanations","grid":"Graph grid","curves":"Children's curves","display_hold":"Show result (minutes)","history_hold":"Show history (seconds)","choice_minutes":"Preselect duration (minutes)","refresh_seconds":"Redraw every (seconds)","key_timer":"Time left on the person key","key_blink":"Person key blinks in the last minute","blink_tolerance_kg":"Blink for an open reading within (kg)","baby_max_months":"Baby/pet up to age (months)","reference":"Reference for children","compare_references":"Compare both references","growth_who":"Use WHO growth data","growth_kh":"Use Kromeyer-Hauschild data","directory":"Directory entity"},"helpers":{"title":"Without a title the card shows a scale symbol.","person":"Name or id of one person. Empty = everybody.","rows":"How many readings the table shows first.","values_max_age_days":"If the newest reading lacks a body value (no impedance), the tile shows the value of the last reading that has it if that is at most this old, dimmed with its time. 0 = off.","language":"Automatic: the language of your Home Assistant profile. Any other choice: always that language.","sort":"By age: oldest first, people without a birth date last. By name: alphabetical.","skin":"Device: black scale with a red display, like a real device. Theme: scale and all displays (the weight too) in your dashboard theme's primary colour, surface in theme colours.","mode_field_width":"Narrow: the frame or field sits tight around the symbol (default). Wide: as wide as the key below. Applies to the frame style and the inverted one alike, both have the same size.","invert_brightness":"Only for inverted modes: brightness of the active field in percent of the display colour (default 65). Lower = more subtle. The set, resting field and the pulse phase in the last minute are 40 % of it.","invert_modes":"Off (today): the symbol of the active mode lights up, the set mode has a frame, in the last minute the frame blinks. On: the symbol is dark on a filled field (active bright, set and resting dim), in the last minute the field pulses slowly. The legend adapts.","invert_history":"Off (today): the number 1–10 called up has a frame. On: the number is dark on a light field. It fades over time. The legend adapts.","overview":"One row per person with the latest weight instead of tabs and graph.","list":"In the overview: off = only the scale, the person keys lead to the views (links in YAML: `links`).","hide_empty_pending":"Hide the open-measurements section while nothing is open.","pending":"Section with open, not yet assigned readings.","next_user":"Off = the whole scale (display, mode keys, person keys) is hidden. Without it nothing can be preselected.","key_blink":"In addition to the chosen kind the key blinks in the last minute. Default off.","chart":"History graph under the table.","profile":"Line with age, height and fat method under the name.","info":"Value tiles with a rating and the collapsible “How the scale calculates” section.","grid":"Off = graph without grid and without the grid button.","curves":"Off = never draw the children's percentile curves.","display_hold":"How long a result stays in the display before it goes idle.","history_hold":"How long an older reading (1–10) stays. The choice is kept.","choice_minutes":"Duration of a preselect and of the Automatic phase after it. 0 = the integration's waiting time.","refresh_seconds":"0 = off. 10 is recommended when several views are open at once.","key_timer":"How the lit person key shows the time left, one kind excludes the others. Frame gets thinner: thick at first, like any key at the end. Outline runs back: an outline around the key shrinks like a hand. Key darkens: it gets darker until the end. None: nothing. Guest and baby/pet show their time on their symbol in the display (frame blinks in the last minute), Automatic never blinks.","blink_tolerance_kg":"For an open reading the suggestions and everybody whose last weight is at most this far off blink.","baby_max_months":"People younger than this are offered the baby/pet result to store.","reference":"WHO 2007: international reference, 5–19 years. Kromeyer-Hauschild: German reference, 0–18 years. It decides percentiles, rating and curves.","compare_references":"Show both references side by side (graph, BMI explanation).","growth_who":"Loads the WHO 2007 table (de Onis et al., licence CC BY-NC-SA 3.0 IGO: attribution, non-commercial, share-alike) from the file next to the card. Needed for children's percentiles and curves. Loaded only when enabled here.","growth_kh":"Loads the Kromeyer-Hauschild 2001 table (licence GPL-3.0-or-later, as in the R package childsds) from the file next to the card. Needed for percentiles and curves after the German reference. Loaded only when enabled here.","directory":"Only needed if the card does not find the directory itself."},"options":{"language":{"auto":"Automatic"},"sort":{"age":"By age","name":"By name"},"skin":{"device":"Device (black/red)","theme":"Theme"},"mode_field_width":{"narrow":"Narrow (around the symbol)","wide":"Wide (key width)"},"key_timer":{"frame":"Frame gets thinner","ring":"Outline runs back","fade":"Key darkens","none":"None","custom":"Custom (YAML)"},"reference":{"who":"WHO 2007","kh":"Kromeyer-Hauschild"}}}}};
+const I18N_EMBEDDED = {"de":{"_meta":{"language":"Deutsch","machine_translated":false},"ui":{"title":"Waage","overview":"Waage","holdOpen":"lange drücken: Ansicht öffnen","pending":"Offene Messungen","noPending":"Keine offenen Messungen.","assignTo":"Zuordnen an","assign":"Zuordnen","next":"Als Nächstes wiegt sich","auto":"Automatisch","guest":"Gast","until":"bis {t}","discard":"Gast / verwerfen","discardShort":"Verwerfen","confirmDiscard":"Messung vom {m} verwerfen? Sie wird niemandem zugeordnet und nicht gespeichert.","guestResult":"Gast","chartLegendTitle":"Diagramm und Tabelle: Bedienung und Markierungen","chartLegend":[["_","Diagramm bedienen"],["views","Ansicht: Zusammensetzung, BMI, Größe; bei Kindern zusätzlich Gewicht + Perzentile."],["comppct","%: in der Zusammensetzung zwischen kg und Prozent (Gewicht + Fett in Prozent) umschalten."],["periods","Zeitraum: 30 Tage, 1 Jahr, alles. Ohne Filter kommt die Linie aus der Langzeitstatistik über alle Jahre (Tages-, bei „alles“ Wochenmittel)."],["fc","Filter Kleidung: egal, nur ohne oder nur mit Kleidung gewogen. Gilt bei Gewicht, BMI und Zusammensetzung."],["fi","Filter Impedanz: egal, nur mit oder nur ohne Impedanz. Gilt nur bei der Zusammensetzung (Fett, Wasser, Muskeln), denn nur dort braucht es die Impedanz. Gewicht, BMI und Größe hängen nicht davon ab."],["fnote","Mit einem Filter zählen nur die gespeicherten Einzelmessungen (so weit, wie die Integration sie aufbewahrt), nicht die Langzeitstatistik; ein Hinweis unter dem Diagramm nennt den Beginn. Gibt es keine passenden Einträge, bleibt das Diagramm leer. Die Größe hat keine Filter."],["grid","Raster ein/aus."],["curves","Kurven ein/aus (nur bei Kindern): zwei Knöpfe WHO und DE (Kromeyer-Hauschild), Antippen wählt die Referenz, nochmal Antippen blendet die Kurven aus. Erwachsene sehen die BMI-Bereiche ohne Knopf."],["_","Tabelle unter dem Diagramm (eine Zeile je Messung)"],["tshirt","T-Shirt: mit Kleidung gewogen (gefüllt) oder ohne (Umriss). Antippen schaltet um; die Messung wird dabei noch einmal mit derselben Zeit gespeichert und ersetzt die alte."],["move","Verschieben: gibt die Messung einer anderen Person (deren Profil rechnet die Körperwerte neu), nach Rückfrage."],["delete","Löschen: entfernt die Messung endgültig, nach Rückfrage. Löschen entfernt sie auch aus den Einzelmessungen, nicht aus der Langzeitstatistik der Sensoren."],["hight","Größe: In der Ansicht Größe steht eine eigene Tabelle. Stift = Eintrag korrigieren, Mülleimer = Eintrag löschen, Plus = neue Größe eintragen."],["_","Markierungen"],["est","Blass bzw. gepunktet: geschätzt. Für diese Zeit gibt es keinen gemessenen Wert, es gilt der letzte bzw. nächste bekannte, dazwischen wird überbrückt."],["old","Blasse Linie vor einem Methodenwechsel: Werte nach der früheren Berechnungsart des Körperfetts."],["switch","Methodenwechsel: 1 = Standard, 2 = Alternativ, + = Athlet. Hier von 1 auf 2."],["pct","Orange gepunktet: Perzentil-Kurven P3, P10, P50, P90 und P97 der gewählten Referenz (WHO oder DE)."]],"howTitle":"So funktioniert die Waage","how":[["auto","Automatik","Einfach draufstellen: Die Waage erkennt die Person am Gewicht, im Vergleich mit dem bisherigen Verlauf."],["tap","Vorwählen","Vorher eine Person, Gast oder Baby/Tier antippen. Die Taste leuchtet, die Wahl gilt wenige Minuten (bei Personen Rahmen dünner, bei Gast und Baby/Tier blinkt in der letzten Minute der Rahmen ihres Symbols im Display, Automatik nie). Läuft sie ab, wechselt die Waage in Automatik (aktiv, 00.00) für dieselbe Zeit, danach in Ruhe."],["done","Erkannt","Passt genau eine Person, bekommt sie die Messung. Ihre Taste leuchtet, das Ergebnis bleibt einige Minuten stehen (display_hold, Standard 5)."],["open","Unklar","Passt niemand oder mehrere, bleibt die Messung offen. Personen ohne Werte und die nächstliegende Person blinken im Wechsel mit der Gast-Taste. Person tippen = zuordnen, Gast-Taste = als Gast behalten, nicht speichern."],["guest","Gast","Nur Gewicht, nichts wird gespeichert."],["baby","Baby/Tier","Zwei Schritte: erst allein, dann mit Baby/Tier. Das Display zeigt die Differenz. Gibt es ein Baby (unter 2 Jahren) als Person, blinkt seine Taste im Wechsel mit der Gast-Taste: Baby tippen = nur das Gewicht speichern, Gast-Taste = nicht speichern."],["timer","Zeitablauf","Die Zeit einer Person zeigt ihre leuchtende Taste: der Rahmen wird dünner (Standard, key_timer), optional läuft ein Rand zurück oder die Taste dunkelt ab. Gast und Baby/Tier zeigen die Zeit am Symbol im Display: in der letzten Minute blinkt sein Rahmen. Automatik blinkt nie. Die drei Modustasten selbst leuchten nie. Es gibt vier Zeiten: Vorwahl (Wartezeit, einstellbar mit choice_minutes), danach Automatik aktiv (dieselbe Zeit), das Ergebnis (display_hold) und die Historie (history_hold)."],["sync","Nochmal wiegen","Kurz danach erneut draufstellen ersetzt die vorige Messung."],["hist","Ältere Messungen","Die Zahlen 1–10 oben im Display rufen sie auf. Ein zweiter Tipp oder nach history_hold Sekunden (Standard 30) geht es zurück in den vorherigen Zustand."],["fat","Körperfett","Methode 1 (Standard), 2 (Alternativ) oder Athlet. Ohne Impedanz (Socken, Schuhe) nur Gewicht."],["bmi","Kinder","BMI als Perzentil (WHO oder DE), Kurven im Diagramm."],["pending","Offene Messungen","Unter der Waage zuordnen, verschieben oder verwerfen. Die Benachrichtigung geht an die vorgeschlagenen Personen."]],"flowTitle":"Ablauf","flow":{"idle":"Ruhe","pre":"Vorwahl","weigh":"Wiegen","known":"Erkannt","gb":"Gast / Baby/Tier","open":"Unklar","result":"Ergebnis","hist":"Historie","auto":"Automatik","back":"Zurück","step":"wiegen","tap":"tippen","person":"Person tippen"},"flowNote":"Ruhe ist der Zustand ohne Anzeige. Wer auf die Waage steigt, wiegt in Automatik. Bei „Unklar“ geht es mit der Gast-Taste zurück in Ruhe (nicht gespeichert); Gast und Baby/Tier werden nur gezeigt.","timesTitle":"Zeiten","times":{"pre":"{T} Min.","auto":"{T} Min.","res":"{H} Min.","hist":"{Y} s"},"timesNote":"Alle Zeiten stellst du in der Karte ein: Vorwahl und Automatik mit choice_minutes (die Integration setzt nur die Vorwahl nach dieser Zeit zurück), das Ergebnis mit display_hold, die Historie mit history_hold. Ohne choice_minutes gilt die Wartezeit der Integration.","confirmBaby":"Das Baby-Ergebnis ({w} kg) für {n} speichern? Es wird nur das Gewicht gespeichert.","babySave":"Speichern","babyDismiss":"Nicht speichern","growthHint":"Perzentile und Kurven brauchen die Wachstumsdaten {ref} (eigene Datei, Lizenz {licence}).","growthEnable":"Aktivieren","legendTitle":"Symbole der Waage","legend":[["hist","Frühere Messung ansehen (1 = neueste), nochmal tippen = zurück"],["ohm","Impedanz in Ohm, daneben kg mit Änderung zur Messung davor"],["arrow","▲ gestiegen, ▼ gesunken, ▬ gleich (zur Messung davor)"],["bmi","BMI, bei Kindern die Perzentile (P)"],["fat","Körperfett in Prozent, nur mit Impedanz"],["shoe","Ohne Impedanz gemessen (Socken, Schuhe, trockene Füße): nur Gewicht"],["sync","Ersetzt die Messung von eben"],["lift","Athleten-Kurve"],["m1","Fett-Methode 1: Standard"],["m2","Fett-Methode 2: Alternativ"],["nosave","Nicht gespeichert (Gast, Baby/Tier)"],["auto","Automatik-Taste: die Waage erkennt die Person am Gewicht"],["guest","Gast-Taste (ein Tipp schaltet um, nicht gespeichert)"],["baby","Baby/Tier-Taste (zuerst allein, dann mit Baby/Tier)"],["dim","Gedimmt: aus. Ein gedimmter Rahmen um das Automatik-Symbol zeigt in Ruhe, dass Automatik vorgewählt ist."],["lit","Leuchtend: jetzt aktiv. Die Personentaste oder das Symbol im Display wartet auf eine Messung oder gehört zum gezeigten Ergebnis (Person, Gast, Baby/Tier). Die Modustasten bleiben dunkel."],["frame","Restzeit (Standard) der Personentaste: Der Rahmen ist erst dick und wird bis zum Ablauf dünner, bis er so dünn ist wie bei jeder Taste. Bei Gast und Baby/Tier blinkt stattdessen in der letzten Minute der Rahmen des Symbols im Display (Automatik nie)."],["ring","Optional (key_timer: ring): Der Rand läuft an der Personentaste zurück wie ein Zeiger."],["fade","Optional (key_timer: fade): Die Taste dunkelt ab. Blinken in der letzten Minute ist eine eigene Option (key_blink)."],["blink","Blinkend: Messung offen. Die vorgeschlagenen Personen und die Gast-Taste (mit Symbol) blinken im Wechsel."]],"guestNote":"nicht gespeichert","sincePrevious":"Änderung zur Messung davor","holdSteps":["1/2 allein","2/2 mit Baby/Tier"],"legendInv":{"hist":"Frühere Messung ansehen (1 = neueste): die aufgerufene Zahl ist hell hinterlegt. Nochmal tippen = zurück.","dim":"Eingestellt, ruhend: Das Symbol des Modus (z. B. Automatik in Ruhe) ist gedimmt hinterlegt, sonst zeigt es nur das gedimmte Symbol.","lit":"Aktiv: Das Symbol im Display ist hell hinterlegt, wenn der Modus auf eine Messung wartet oder zum Ergebnis gehört. Die Personentaste leuchtet. Die Modustasten bleiben dunkel."},"howInv":{"timer":"Die Zeit einer Person zeigt ihre leuchtende Taste (Rahmen, Ring oder Abdunkeln, key_timer). Gast und Baby/Tier zeigen die Zeit am Symbol im Display: In der letzten Minute pulsiert das gefüllte Feld langsam (hell und gedimmt). Automatik blinkt nie. Es gibt vier Zeiten: Vorwahl (choice_minutes), danach Automatik aktiv (dieselbe Zeit), das Ergebnis (display_hold) und die Historie (history_hold)."},"carriedFrom":"Stand {when} (letzte Messung mit diesem Wert)","holdSame":"Beide Messungen fast gleich: Wurde das Baby/Tier mitgewogen? Nichts zu speichern.","replaced":"ersetzt die Messung von eben","whoWasIt":"Wer war das? Taste antippen","hold":"Baby/Tier","latest":"Zuletzt","days":"{n} Tage","years":"{n} Jahre","noChart":"Noch kein Verlauf.","filterClothed":{"any":"Kleidung: egal","yes":"Nur mit Kleidung gewogen","no":"Nur ohne Kleidung gewogen"},"filterImpedance":{"any":"Impedanz: egal","with":"Nur Messungen mit Impedanz","without":"Nur Messungen ohne Impedanz"},"filterHint":"Mit Filter zählen nur die gespeicherten Einzelmessungen, ab {date}.","filterNone":"Mit Filter zählen nur gespeicherte Einzelmessungen, es gibt noch keine.","filterEmpty":"Mit diesem Filter gibt es keine Einträge mit diesen Werten. Körperwerte gibt es nur bei Messungen mit Impedanz.","clothedOn":"Mit Kleidung gewogen (tippen: ohne)","clothedOff":"Ohne Kleidung gewogen (tippen: mit Kleidung)","periods":{"month":"30 Tage","year":"1 Jahr","all":"Alles"},"chartViews":{"fat":"Gewicht + Fett","composition":"Zusammensetzung","percentile":"Gewicht + Perzentile","height":"Größe","bmi":"BMI"},"comp":{"ffm":"Fettfrei","tissue":"Gewebe","substances":"Stoffe","fat":"Fett","subcut":"Unterhautfett","restFat":"Übriges Fett (u. a. viszeral)","muscle":"Muskeln und Organe","bone":"Knochen","water":"Wasser","protein":"Protein","rest":"Übriges","visceral":"Viszeralfett","total":"Gewicht","pct":"Gewicht + Fett in Prozent","kg":"Zusammensetzung in kg"},"chartLabels":{"weight":"Gewicht","body_fat_percentage":"Fett","fat_mass":"Fettmasse","fat_free_mass":"Fettfreie Masse","bmi_percentile":"BMI-Perzentile","height":"Größe","height_percentile":"Größen-Perzentile","body_mass_index":"BMI"},"heightOld":"Größe vor {n} Monaten eingetragen","heightAsk":"Wie groß ist {name} jetzt?","heightEdit":"Größe ändern","heightAdd":"Größe eintragen","change":"Veränderung","confirmDelHeight":"Größe vom {h} bei {p} löschen?","private":"Nur für diese Person und Admins sichtbar","newMeasurement":"neue Messung","heightNow":"jetzt eintragen","heightRange":"Bitte eine Größe zwischen 40 und 250 cm eingeben.","save":"Speichern","grid":"Raster","bandsFor":{"male":"Jungen","female":"Mädchen"},"sexes":{"male":"männlich","female":"weiblich"},"curvesToggle":"Kurven ein/aus","zonesValue":"WHO · normal 18,5–25","zoneShort":["unter","normal","über","adipös"],"measurements":"Messungen","allGood":"{n} Werte im grünen Bereich","noMeasurements":"Noch keine Messungen.","date":"Datum","more":"Mehr anzeigen","less":"Weniger anzeigen","move":"Verschieben","remove":"Löschen","cancel":"Abbrechen","impedance":"mit Impedanz","noImpedance":"nur Gewicht","suggested":"passt zum Gewicht","confirmAssign":"Messung vom {m} {p} zuordnen?","confirmMove":"Messung vom {m} von {f} nach {t} verschieben? Die Körperwerte werden für {t} neu berechnet.","confirmRemove":"Messung vom {m} bei {p} endgültig löschen?","pickTarget":"Messung vom {m} verschieben an:","notFound":"Keine Waage gefunden. Bietet die Integration die Waagen-Schnittstelle (S) an, und ist Home Assistant neu gestartet?","failed":"Das hat nicht geklappt:","cols":{"weight":"Gewicht","body_mass_index":"BMI","body_fat_percentage":"Fett","muscle_mass":"Muskel","body_water_percentage":"Wasser","skeletal_muscle_percentage":"Skelettm.","bone_mass":"Knochen","protein_percentage":"Protein","basal_metabolic_rate":"Grundums.","fat_free_mass":"Fettfrei","visceral_fat":"Viszeral","subcutaneous_fat_percentage":"Unterhaut","metabolic_age":"Stoffw.-Alter","impedance":"Impedanz"},"errors":{"private_person":"Diese Person ist privat: Nur ihr eigener Benutzer und Administratoren dürfen das."}},"info":{"title":"Werte verstehen","bands":{"low":"niedrig","ok":"normal","high":"erhöht","veryHigh":"hoch"},"bmiBands":["Untergewicht","Normalgewicht","Übergewicht","Adipositas"],"howTitle":"So rechnet die Waage","how":["Die Waage misst nur zwei Dinge: das <b>Gewicht</b> und die <b>Impedanz</b>, also wie gut ein schwacher Strom von Fuß zu Fuß durch den Körper fließt.","Daraus wird mit einer Formel das <b>Körperfett</b> geschätzt. Alle anderen Werte (Wasser, Muskeln, Protein, Knochen, Grundumsatz) werden danach mit festen Faktoren aus Körperfett und Gewicht abgeleitet. Sie bewegen sich deshalb immer gemeinsam und sind keine eigenen Messungen.","Am verlässlichsten ist der <b>Trend</b> über Wochen, nicht der einzelne Wert."],"algoTitle":"Berechnungsarten","algos":{"standard":["Standard","Vor allem BMI, Alter und Geschlecht. Die Impedanz verschiebt das Ergebnis nur um etwa 1 Prozentpunkt. Sehr stabil, reagiert aber kaum auf Training."],"alternative":["Alternativ","Rechnet zuerst die fettfreie Masse aus Größe, Gewicht, Alter und Impedanz, der Rest ist Fett. Auch hier spielt die Impedanz nur eine kleine Rolle. Liegt meist 4–6 Prozentpunkte über Standard. Nimm die Variante, die zur App des Herstellers passt."],"athlete":["Athlet","Flachere Kurve ohne Impedanz. Für Menschen mit viel Muskulatur, bei denen ein hoher BMI nicht von Fett kommt. Ergibt durchweg deutlich weniger Fett, oft 5–8 Prozentpunkte."]},"yourValues":"Mit der letzten Messung ergäbe sich","active":"aktiv","activeNote":"Umrahmt: die eingestellte Methode.","normal":"normal","athleteCol":"Athlet","setHint":"Umstellen in den Einstellungen der Waagen-Integration (Einstellungen → Geräte & Dienste), beim Benutzer.","child":"Unter 18 gelten die Formeln und Bereiche für Erwachsene nicht. Bei Kindern und Jugendlichen zählt die BMI-Perzentile für Alter und Geschlecht, sie steht beim BMI. Die Berechnungsart ist fest auf Standard. Körperfett und abgeleitete Werte sind nur grobe Schätzungen.","avgForWeight":"Durchschnitt bei diesem Gewicht etwa {v} kg","realAge":"Tatsächliches Alter: {n} Jahre","ageBands":{"ok":"jünger","high":"älter"},"visceralBands":["gesund","erhöht","hoch"],"percentile":"BMI-Perzentile {p} ({ref}): {c}. Von 100 Kindern gleichen Alters und Geschlechts haben {p} einen niedrigeren BMI.{other}","categories":{"thinness":"Untergewicht","normal":"normal","overweight":"Übergewicht","obesity":"Adipositas"},"kidBmi":{"who":"Kinder und Jugendliche (WHO, 5–19 Jahre): unter Perzentile 2,3 Untergewicht, bis 84 normal, bis 97,7 Übergewicht, darüber Adipositas.","kh":"Kinder und Jugendliche (Kromeyer-Hauschild, 0–18 Jahre): unter Perzentile 10 Untergewicht, bis 90 normal, bis 97 Übergewicht, darüber Adipositas."},"kidRanges":{"body_fat_percentage":"Für Kinder gibt es keine verlässlichen Bereiche aus der Waage. Nur den eigenen Verlauf betrachten.","body_water_percentage":"Kinder haben anteilig mehr Wasser als Erwachsene. Die Bereiche für Erwachsene gelten nicht."},"mifflin":"Zum Vergleich nach Mifflin-St-Jeor (ohne Körperfett): {v} kcal","heightBands":["klein","normal","groß"],"heightCuts":"Üblicher Bereich: Perzentile 3 bis 97 (WHO: 2,3 bis 97,7). Außerhalb lohnt ein Gespräch mit der Kinderärztin oder dem Kinderarzt, wenn sich die Größe plötzlich verändert.","heightPct":"Größen-Perzentile {p} ({ref}): Von 100 Kindern gleichen Alters und Geschlechts sind {p} kleiner.","compTitle":"Zusammensetzung","compSub":"Fett / fettfrei","compIntro":"Dasselbe Gewicht in zwei Aufteilungen: nach Gewebe und nach Stoffen. Jeder Balken ergibt das ganze Gewicht, das Fett ist in beiden gleich und nach Tiefe geteilt (zwei Orange-Töne). Alles wird aus Fettanteil und Gewicht abgeleitet, es sind keine einzelnen Messungen.","compKid":"Bei Kindern sind das nur grobe Schätzungen.","compInfo":{"fat":"Anteil des Körperfetts am Gewicht, aus der Impedanz geschätzt. Alles andere ist die fettfreie Masse.","muscle":"Gewicht minus Fett minus Knochen. Enthält auch Organe und das Wasser in den Muskeln, nicht nur Muskeln.","bone":"Aus Fettanteil und Gewicht geschätzt, nicht gemessen.","subcut":"Fett direkt unter der Haut. Der Rest ist übriges Fett, darin steckt auch das viszerale Fett um die Organe.","restFat":"Übriges Fett, darin auch das viszerale Fett um die Organe.","visceral":"Stufenwert für das Fett um die Organe (bis 9 gesund), keine Masse. Es lässt sich nicht aus dem Gesamtfett herausrechnen.","water":"Körperwasser. Muskeln enthalten viel Wasser, Fett wenig.","protein":"Eiweiß, vor allem in den Muskeln.","rest":"Gewicht minus Wasser, Fett und Protein, vor allem Mineralstoffe."},"metrics":{"body_mass_index":["BMI","Gewicht geteilt durch Größe im Quadrat. Einfach und gut vergleichbar, unterscheidet aber nicht zwischen Muskeln und Fett.","Erwachsene (WHO): unter 18,5 Untergewicht, 18,5–24,9 normal, 25–29,9 Übergewicht, ab 30 Adipositas."],"body_fat_percentage":["Körperfett","Anteil des Fetts am Gewicht. Berechnet aus BMI, Alter, Geschlecht und Impedanz (siehe Berechnungsarten).","Gesunde Bereiche steigen mit dem Alter leicht an. Über den Tag schwankt der Wert um mehrere Prozentpunkte (Trinken, Essen, Sport)."],"body_water_percentage":["Körperwasser","Anteil des Wassers am Gewicht. Muskeln enthalten viel Wasser, Fett wenig. Hier aus dem Körperfett abgeleitet: weniger Fett bedeutet mehr Wasser.","Erwachsene etwa 45–60 % (Frauen) bzw. 50–65 % (Männer)."],"skeletal_muscle_percentage":["Skelettmuskel","Anteil der Muskeln, die an den Knochen sitzen und die du bewegen kannst. Aus dem Körperfett abgeleitet.","Steigt, wenn das Körperfett sinkt. Referenzbereiche: Herstellerwerte (Omron) für Haushaltswaagen, nach Geschlecht und Alter."],"muscle_mass":["Muskelmasse","Gewicht minus Fett minus Knochen. Enthält auch Organe und Wasser in den Muskeln, ist also mehr als reine Muskulatur.","Sinnvoll vor allem als eigener Verlauf."],"fat_free_mass":["Fettfreie Masse","Alles außer Fett: Muskeln, Organe, Knochen, Wasser.","Bleibt sie beim Abnehmen gleich, geht vor allem Fett."],"bone_mass":["Knochenmasse","Geschätztes Mineralgewicht der Knochen. Die Waage kann Knochen nicht messen, der Wert folgt aus Gewicht und Körperfett.","Ändert sich in Wirklichkeit nur sehr langsam. Für die Knochengesundheit sagt er nichts aus."],"protein_percentage":["Protein","Geschätzter Eiweißanteil am Gewicht, aus dem Körperfett abgeleitet.","Sinkt das Körperfett, steigt der Wert. Er hat keine eigene Aussagekraft."],"basal_metabolic_rate":["Grundumsatz","Energie, die der Körper in völliger Ruhe pro Tag verbraucht. Hier aus Gewicht und Körperfett geschätzt.","Der Tagesbedarf liegt je nach Bewegung etwa 20–80 % darüber."],"visceral_fat":["Viszeralfett","Schätzung des Fetts im Bauchraum rund um die Organe, als Stufe von 1 bis 30. Aus BMI und Körperfett abgeleitet; die Waage misst es nicht direkt.","Bis 9 gesund, 10–14 erhöht, ab 15 hoch. Schätzung, weicht von der App des Herstellers ab."],"subcutaneous_fat_percentage":["Unterhautfett","Schätzung des Fetts direkt unter der Haut, als Anteil am Gewicht: Körperfett ohne den Anteil im Bauchraum.","Folgt dem Körperfett. Schätzung, weicht von der App des Herstellers ab."],"metabolic_age":["Stoffwechselalter","Schätzung, zu welchem Alter Gewicht, BMI und Körperfett im Durchschnitt passen.","Unter dem tatsächlichen Alter ist gut. Schätzung, weicht von der App des Herstellers ab."],"impedance":["Impedanz","Widerstand des Körpers gegen einen schwachen Strom von Fuß zu Fuß, in Ohm. Mehr Wasser und Muskeln senken ihn.","Hängt stark von feuchten oder trockenen Füßen, Trinken und Uhrzeit ab. Typisch sind einige hundert Ohm."]},"tipsTitle":"Vergleichbar messen","tips":"Immer zur gleichen Zeit wiegen, am besten morgens nach dem Aufstehen und dem Toilettengang, barfuß, mit trockenen Füßen und vor dem Frühstück. Nach Sport, Sauna oder viel Trinken weichen die Körperwerte ab.","disclaimer":"Keine medizinische Beratung. Haushaltswaagen schätzen die Körperzusammensetzung nur. Bei Fragen zu den eigenen Werten bitte ärztlich abklären.","refNames":{"kh":"Kromeyer-Hauschild, Deutschland","who":"WHO, international"},"refShort":{"kh":"Kromeyer-Hauschild","who":"WHO"},"percentileOther":" Nach {name}: Perzentile {p}."},"editor":{"groups":{"basic":"Allgemein","look":"Darstellung","sections":"Bereiche","times":"Zeiten","timer":"Verhalten der Tasten","global":"Für alle Karten (Kinder, Erkennung)","scale":"Waage","view":"Darstellung"},"labels":{"title":"Titel","person":"Nur diese Person","rows":"Zeilen vor „mehr anzeigen“","values_max_age_days":"Werte ohne Impedanz übernehmen (Tage)","language":"Sprache","sort":"Reihenfolge der Personen","skin":"Aussehen der Waage","mode_field_width":"Breite von Rahmen und Feld der Modi","invert_brightness":"Helligkeit des aktiven Modus (invertiert)","invert_modes":"Modi invertiert (unten im Display)","invert_history":"Historienzahl invertiert (oben im Display)","overview":"Übersicht statt Reitern","list":"Zeilen in der Übersicht","hide_empty_pending":"Leere offene Messungen verstecken","pending":"Offene Messungen","next_user":"Waage anzeigen","chart":"Diagramm","profile":"Profilzeile","info":"Werte und Erklärungen","grid":"Raster im Diagramm","curves":"Kinder-Kurven","display_hold":"Ergebnis anzeigen (Minuten)","history_hold":"Historie anzeigen (Sekunden)","choice_minutes":"Dauer einer Vorwahl (Minuten)","refresh_seconds":"Neu zeichnen alle (Sekunden)","key_timer":"Restzeit an der Personentaste","key_blink":"Personentaste blinkt in der letzten Minute","blink_tolerance_kg":"Blinken bei offener Messung ab Abweichung (kg)","baby_max_months":"Baby/Tier bis Alter (Monate)","reference":"Referenz für Kinder","compare_references":"Beide Referenzen vergleichen","growth_who":"WHO-Wachstumsdaten verwenden","growth_kh":"Kromeyer-Hauschild-Daten verwenden","directory":"Verzeichnis-Entität"},"helpers":{"title":"Ohne Titel zeigt die Karte ein Waagen-Symbol.","person":"Name oder Kennung einer Person. Leer = alle.","rows":"Wie viele Messungen die Tabelle zuerst zeigt.","values_max_age_days":"Fehlt dem neuesten Eintrag ein Körperwert (Messung ohne Impedanz), zeigt die Kachel den Wert der letzten Messung damit, wenn sie höchstens so alt ist, blass mit Zeitangabe. 0 = aus.","language":"Automatisch: die Sprache deines Home-Assistant-Profils. Jede andere Wahl: immer diese Sprache.","sort":"Nach Alter: Älteste zuerst, Personen ohne Geburtsdatum zuletzt. Nach Name: alphabetisch.","skin":"Gerät: schwarze Waage mit rotem Display, wie ein echtes Gerät. Theme: Waage und alle Anzeigen (auch das Gewicht) in der Primärfarbe deines Dashboard-Themes, Fläche in Themefarben.","mode_field_width":"Schmal: Rahmen oder Feld sitzt eng um das Symbol (Standard). Breit: so breit wie die Taste darunter. Gilt für die Darstellung mit Rahmen und für die invertierte gleichermaßen, beide haben dieselbe Größe.","invert_brightness":"Nur bei invertierten Modi: Helligkeit des aktiven Feldes in Prozent der Display-Farbe (Standard 65). Niedriger = dezenter. Das eingestellte, ruhende Feld und die Pulsphase in der letzten Minute sind 40 % davon.","invert_modes":"Aus (heute): Das Symbol des aktiven Modus leuchtet, der eingestellte Modus hat einen Rahmen, in der letzten Minute blinkt der Rahmen. An: Das Symbol steht dunkel auf gefülltem Feld (aktiv hell, eingestellt ruhend gedimmt), in der letzten Minute pulsiert das Feld langsam. Die Legende passt sich an.","invert_history":"Aus (heute): Die aufgerufene Zahl 1–10 hat einen Rahmen. An: Die Zahl steht dunkel auf hellem Feld. Sie wird über die Zeit blasser. Die Legende passt sich an.","overview":"Eine Zeile je Person mit letztem Gewicht statt Reiter und Diagramm.","list":"In der Übersicht: aus = nur die Waage, die Personentasten führen zu den Ansichten (Verknüpfungen im YAML: links).","hide_empty_pending":"Den Bereich „Offene Messungen“ ausblenden, solange nichts offen ist.","pending":"Bereich mit offenen, noch nicht zugeordneten Messungen.","next_user":"Aus = die ganze Waage (Display, Modustasten, Personentasten) wird ausgeblendet. Ohne sie lässt sich nicht vorwählen.","key_blink":"Zusätzlich zur gewählten Art blinkt die Taste in der letzten Minute. Standard aus.","chart":"Verlaufsdiagramm über der Tabelle.","profile":"Zeile mit Alter, Größe und Fett-Methode unter dem Namen.","info":"Wertekacheln mit Bewertung und der einklappbare Abschnitt „So rechnet die Waage“.","grid":"Aus = Diagramm ohne Raster und ohne Raster-Knopf.","curves":"Aus = nie Perzentil-Kurven der Kinder zeichnen.","display_hold":"So lange bleibt ein Ergebnis im Display, danach geht es in Ruhe.","history_hold":"So lange bleibt eine aufgerufene ältere Messung (1–10) stehen. Die Wahl bleibt erhalten.","choice_minutes":"Dauer von Vorwahl und anschließender Automatik. 0 = Wartezeit der Integration.","refresh_seconds":"0 = aus. Empfohlen 10, wenn mehrere Ansichten gleichzeitig offen sind.","key_timer":"Wie die leuchtende Personentaste die Restzeit zeigt, eine Art schließt die anderen aus. Rahmen wird dünner: dick am Anfang, am Ende wie jede Taste. Rand läuft zurück: ein Rand um die Taste schrumpft wie ein Zeiger. Taste dunkelt ab: sie wird bis zum Ablauf dunkler. Keine: nichts. Gast und Baby/Tier zeigen ihre Zeit am Symbol im Display (Rahmen blinkt in der letzten Minute), Automatik blinkt nie.","blink_tolerance_kg":"Bei einer offenen Messung blinken die Vorschläge und jede Person, deren letztes Gewicht höchstens so weit abweicht.","baby_max_months":"Personen unter diesem Alter bekommen das Baby/Tier-Ergebnis zum Speichern angeboten.","reference":"WHO 2007: internationale Referenz, 5–19 Jahre. Kromeyer-Hauschild: deutsche Referenz, 0–18 Jahre. Sie bestimmt Perzentile, Bewertung und Kurven.","compare_references":"Beide Referenzen nebeneinander zeigen (Diagramm, BMI-Erklärung).","growth_who":"Lädt die WHO-Tabelle 2007 (de Onis et al., Lizenz CC BY-NC-SA 3.0 IGO: Namensnennung, nicht kommerziell, gleiche Bedingungen) aus der Datei neben der Karte. Nötig für Perzentile und Kurven bei Kindern. Wird nur geladen, wenn hier aktiviert.","growth_kh":"Lädt die Tabelle von Kromeyer-Hauschild 2001 (Lizenz GPL-3.0-or-later, wie im R-Paket childsds) aus der Datei neben der Karte. Nötig für Perzentile und Kurven nach der deutschen Referenz. Wird nur geladen, wenn hier aktiviert.","directory":"Nur nötig, wenn die Karte das Verzeichnis nicht selbst findet."},"options":{"language":{"auto":"Automatisch"},"sort":{"age":"Nach Alter","name":"Nach Name"},"skin":{"device":"Gerät (schwarz/rot)","theme":"Theme"},"mode_field_width":{"narrow":"Schmal (um das Symbol)","wide":"Breit (Tastenbreite)"},"key_timer":{"frame":"Rahmen wird dünner","ring":"Rand läuft zurück","fade":"Taste dunkelt ab","none":"Keine","custom":"Benutzerdefiniert (YAML)"},"reference":{"who":"WHO 2007","kh":"Kromeyer-Hauschild"}},"globalNote":"Gilt für alle Waagen-Karten von {who} auf allen Geräten. Gespeichert in den Benutzerdaten von Home Assistant, nicht im YAML der Karte. Steht die Option im YAML einer Karte, gilt dort das YAML.","globalNoteUser":"Benutzer „{name}“","globalNoteThisUser":"diesem Benutzer"}},"en":{"_meta":{"language":"English","machine_translated":false},"ui":{"title":"Scale","overview":"Scale","holdOpen":"hold to open their view","pending":"Open measurements","noPending":"No open measurements.","assignTo":"Assign to","assign":"Assign","next":"Next on the scale","auto":"Automatic","guest":"Guest","until":"until {t}","discard":"Guest / discard","discardShort":"Discard","confirmDiscard":"Discard the measurement from {m}? It is not assigned to anyone and not stored.","guestResult":"Guest","chartLegendTitle":"Chart and table: controls and markings","chartLegend":[["_","Using the chart"],["views","View: composition, BMI, height; for children also weight + percentile."],["comppct","%: in the composition view, switch between kg and percent (weight + fat in percent)."],["periods","Period: 30 days, 1 year, all. Without a filter the line comes from the long-term statistics over all years (daily means, weekly for \"all\")."],["fc","Clothes filter: any, only weighed without or only with clothes. Applies to weight, BMI and composition."],["fi","Impedance filter: any, only with or only without impedance. Applies to the body composition only (fat, water, muscle), the only values that need impedance. Weight, BMI and height do not depend on it."],["fnote","With a filter only the stored single entries count (as far back as the integration keeps them), not the long-term statistics; a note under the chart gives the start. If no entry fits, the chart stays empty. Height has no filters."],["grid","Grid on/off."],["curves","Curves on/off (children only): two buttons WHO and DE (Kromeyer-Hauschild); a tap picks the reference, a second tap hides the curves. Adults see the BMI ranges without a button."],["_","Table under the chart (one row per reading)"],["tshirt","T-shirt: weighed with clothes (filled) or without (outline). A tap switches it; the reading is stored again with the same time and replaces the old one."],["move","Move: gives the reading to another person (their profile recalculates the body values), after confirmation."],["delete","Delete: removes the reading for good, after confirmation. It disappears from the single entries, not from the sensors' long-term statistics."],["hight","Height: the Height view has a table of its own. Pencil = correct an entry, bin = delete an entry, plus = add a new height."],["_","Markings"],["est","Faded or dotted: estimated. There is no measured value for that time, the last or next known one applies, with a bridge in between."],["old","Faded line before a method change: values from the earlier body-fat calculation."],["switch","Method change: 1 = standard, 2 = alternative, + = athlete. Here from 1 to 2."],["pct","Orange dotted: percentile curves P3, P10, P50, P90 and P97 of the chosen reference (WHO or DE)."]],"howTitle":"How the scale works","how":[["auto","Automatic","Just step on: the scale recognises the person by weight, compared with the history so far."],["tap","Preselect","Tap a person, guest or baby/pet first. The key lights up and the choice lasts a few minutes (a person's frame gets thinner; for guest and baby/pet the frame of their symbol in the display blinks in the last minute, automatic never). When it runs out the scale switches to Automatic (active, 00.00) for the same time, then to rest."],["done","Recognised","If exactly one person fits, they get the reading. Their key lights up and the result stays for a few minutes (display_hold, default 5)."],["open","Unclear","If nobody or several fit, the reading stays open. People without readings and the nearest person blink in turn with the guest key. Tap a person = assign, guest key = keep as a guest, not stored."],["guest","Guest","Weight only, nothing is stored."],["baby","Baby/pet","Two steps: alone first, then holding the baby/pet. The display shows the difference. If a baby (under 2 years) is a person, their key blinks in turn with the guest key: tap the baby = store the weight only, guest key = do not store."],["timer","Time running out","A person's time shows on their lit key: its frame gets thinner (default, key_timer), optionally an outline runs back or the key darkens. Guest and baby/pet show their time on their symbol in the display: its frame blinks in the last minute. Automatic never blinks. The three mode keys themselves never light up. There are four times: preselect (waiting time, set with choice_minutes), then Automatic active (the same time), the result (display_hold) and the history (history_hold)."],["sync","Weigh again","Stepping on again soon after replaces the previous reading."],["hist","Earlier readings","The numbers 1–10 at the top of the display call them up. A second tap, or history_hold seconds later (default 30), goes back to the previous state."],["fat","Body fat","Method 1 (standard), 2 (alternative) or athlete. Without impedance (socks, shoes) weight only."],["bmi","Children","BMI as a percentile (WHO or DE), curves in the chart."],["pending","Open readings","Assign, move or discard them below the scale. The notification goes to the suggested people."]],"flowTitle":"Flow","flow":{"idle":"Rest","pre":"Preselect","weigh":"Weigh","known":"Recognised","gb":"Guest / Baby/pet","open":"Unclear","result":"Result","hist":"History","auto":"Automatic","back":"Back","step":"weigh","tap":"tap","person":"tap a person"},"flowNote":"Rest is the state with nothing displayed. Whoever steps on the scale is weighed in Automatic. For “Unclear” the guest key returns to rest (not stored); guest and baby/pet are only shown.","timesTitle":"Times","times":{"pre":"{T} min","auto":"{T} min","res":"{H} min","hist":"{Y} s"},"timesNote":"You set all times in the card: preselect and automatic with choice_minutes (the integration only resets the preselection after that time), the result with display_hold, the history with history_hold. Without choice_minutes the integration's waiting time applies.","confirmBaby":"Store the baby result ({w} kg) for {n}? Only the weight is stored.","babySave":"Store","babyDismiss":"Do not store","growthHint":"Percentiles and curves need the growth data {ref} (separate file, licence {licence}).","growthEnable":"Enable","legendTitle":"Scale symbols","legend":[["hist","Look at an earlier reading (1 = newest), tap again = back"],["ohm","Impedance in ohms, beside it kg with the change since the reading before"],["arrow","▲ up, ▼ down, ▬ same (since the reading before)"],["bmi","BMI, for children the percentile (P)"],["fat","Body fat in percent, only with impedance"],["shoe","Measured without impedance (socks, shoes, dry feet): weight only"],["sync","Replaces the reading from a moment ago"],["lift","Athlete curve"],["m1","Body-fat method 1: standard"],["m2","Body-fat method 2: alternative"],["nosave","Not stored (guest, baby/pet)"],["auto","Automatic key: the scale recognises the person by weight"],["guest","Guest key (one tap switches, not stored)"],["baby","Baby/pet key (alone first, then holding the baby/pet)"],["dim","Dim: off. A dim frame around the Automatic symbol shows in rest that Automatic is preselected."],["lit","Lit: active now. The person key or the symbol in the display waits for a reading or belongs to the result shown (person, guest, baby/pet). The mode keys stay dark."],["frame","Time left (default) on a person key: the frame starts thick and thins out until it is as thin as on any key. For Guest and baby/pet the frame of the symbol in the display blinks instead, in the last minute (Automatic never)."],["ring","Optional (key_timer: ring): the outline of a person key runs back like a hand."],["fade","Optional (key_timer: fade): the key darkens. Blinking in the last minute is an option of its own (key_blink)."],["blink","Blinking: reading open. The suggested people and the guest key (with its symbol) blink in turn."]],"guestNote":"not stored","sincePrevious":"Change since the reading before","holdSteps":["1/2 alone","2/2 with baby/pet"],"legendInv":{"hist":"Look at an earlier reading (1 = newest): the number called up has a light background. Tap again to go back.","dim":"Set, resting: the mode's symbol (e.g. Automatic at rest) has a dim background, otherwise it only shows the dimmed symbol.","lit":"Active: the symbol in the display has a light background while the mode waits for a reading or belongs to the result. The person key lights up. The mode keys stay dark."},"howInv":{"timer":"A person's time shows on their lit key (frame, ring or darkening, key_timer). Guest and baby/pet show their time on their symbol in the display: in the last minute the filled field pulses slowly (bright and dim). Automatic never blinks. There are four times: preselect (choice_minutes), then Automatic active (the same time), the result (display_hold) and the history (history_hold)."},"carriedFrom":"As of {when} (last reading with this value)","holdSame":"Both readings almost equal: was the baby/pet on the scale? Nothing to store.","replaced":"replaces the reading from a moment ago","whoWasIt":"Who was it? Tap a key","hold":"Baby/pet","latest":"Latest","days":"{n} days","years":"{n} years","noChart":"No history yet.","filterClothed":{"any":"Clothes: any","yes":"Only weighed with clothes","no":"Only weighed without clothes"},"filterImpedance":{"any":"Impedance: any","with":"Only readings with impedance","without":"Only readings without impedance"},"filterHint":"With a filter only the stored single entries count, from {date}.","filterNone":"With a filter only stored single entries count; there are none yet.","filterEmpty":"With this filter there are no entries with these values. Body values exist only for readings with impedance.","clothedOn":"Weighed with clothes (tap: without)","clothedOff":"Weighed without clothes (tap: with clothes)","periods":{"month":"30 days","year":"1 year","all":"All"},"chartViews":{"fat":"Weight + fat","composition":"Composition","percentile":"Weight + percentile","height":"Height","bmi":"BMI"},"comp":{"ffm":"Fat-free","tissue":"Tissue","substances":"Substances","fat":"Fat","subcut":"Subcutaneous fat","restFat":"Remaining fat (incl. visceral)","muscle":"Muscle and organs","bone":"Bone","water":"Water","protein":"Protein","rest":"Remainder","visceral":"Visceral fat","total":"Weight","pct":"Weight + fat in percent","kg":"Composition in kg"},"chartLabels":{"weight":"Weight","body_fat_percentage":"Fat","fat_mass":"Fat mass","fat_free_mass":"Fat-free mass","bmi_percentile":"BMI percentile","height":"Height","height_percentile":"Height percentile","body_mass_index":"BMI"},"heightOld":"height entered {n} months ago","heightAsk":"How tall is {name} now?","heightEdit":"Change height","heightAdd":"Enter height","change":"Change","confirmDelHeight":"Delete the height from {h} for {p}?","private":"Only visible to this person and admins","newMeasurement":"new measurement","heightNow":"update now","heightRange":"Please enter a height between 40 and 250 cm.","save":"Save","grid":"Grid","bandsFor":{"male":"boys","female":"girls"},"sexes":{"male":"male","female":"female"},"curvesToggle":"Curves on/off","zonesValue":"WHO · normal 18.5–25","zoneShort":["under","normal","over","obese"],"measurements":"Measurements","allGood":"{n} values in range","noMeasurements":"No measurements yet.","date":"Date","more":"Show more","less":"Show less","move":"Move","remove":"Delete","cancel":"Cancel","impedance":"with impedance","noImpedance":"weight only","suggested":"matches the weight","confirmAssign":"Assign the measurement from {m} to {p}?","confirmMove":"Move the measurement from {m} from {f} to {t}? Body values are recalculated for {t}.","confirmRemove":"Permanently delete the measurement from {m} of {p}?","pickTarget":"Move the measurement from {m} to:","notFound":"No scale found. Does the integration offer the scale interface (S), and is Home Assistant restarted?","failed":"That did not work:","cols":{"weight":"Weight","body_mass_index":"BMI","body_fat_percentage":"Fat","muscle_mass":"Muscle","body_water_percentage":"Water","skeletal_muscle_percentage":"Skel. m.","bone_mass":"Bone","protein_percentage":"Protein","basal_metabolic_rate":"BMR","fat_free_mass":"Fat-free","visceral_fat":"Visceral","subcutaneous_fat_percentage":"Subcut.","metabolic_age":"Met. age","impedance":"Impedance"},"errors":{"private_person":"This person is private: only their own login and administrators may do this."}},"info":{"title":"Understanding the values","bands":{"low":"low","ok":"normal","high":"elevated","veryHigh":"high"},"bmiBands":["Under","Normal","Over","Obese"],"howTitle":"How the scale calculates","how":["The scale measures only two things: <b>weight</b> and <b>impedance</b>, i.e. how well a weak current flows through the body from foot to foot.","A formula estimates <b>body fat</b> from these. All other values (water, muscle, protein, bone, metabolic rate) are then derived from body fat and weight with fixed factors. They therefore always move together and are not separate measurements.","The <b>trend</b> over weeks is more reliable than a single reading."],"algoTitle":"Calculation methods","algos":{"standard":["Standard","Mostly BMI, age and sex. Impedance shifts the result by only about 1 percentage point. Very stable, but barely reacts to training."],"alternative":["Alternative","First calculates fat-free mass from height, weight, age and impedance, the rest is fat. Impedance plays only a small part here too. Usually 4–6 percentage points above standard. Use whichever matches the manufacturer's app."],"athlete":["Athlete","Flatter curve without impedance. For people with a lot of muscle whose high BMI does not come from fat. Gives clearly less fat throughout, often 5–8 percentage points."]},"yourValues":"With the latest reading this would give","active":"active","activeNote":"Framed: the method in use.","normal":"normal","athleteCol":"Athlete","setHint":"Change it in the scale integration's settings (Settings → Devices & services), at the user.","child":"Under 18 the adult formulas and ranges do not apply. For children and teenagers the BMI percentile for age and sex is what counts; it is shown with the BMI. The calculation is fixed to standard. Body fat and the derived values are only rough estimates.","avgForWeight":"Average at this weight about {v} kg","realAge":"Actual age: {n} years","ageBands":{"ok":"younger","high":"older"},"visceralBands":["healthy","high","very high"],"percentile":"BMI percentile {p} ({ref}): {c}. Of 100 children of the same age and sex, {p} have a lower BMI.{other}","categories":{"thinness":"thinness","normal":"normal","overweight":"overweight","obesity":"obesity"},"kidBmi":{"who":"Children and teenagers (WHO, 5–19 years): below percentile 2.3 thinness, up to 84 normal, up to 97.7 overweight, above that obesity.","kh":"Children and teenagers (Kromeyer-Hauschild, 0–18 years): below percentile 10 thinness, up to 90 normal, up to 97 overweight, above that obesity."},"kidRanges":{"body_fat_percentage":"There are no reliable ranges from the scale for children. Only look at the trend.","body_water_percentage":"Children have a higher share of water than adults. The adult ranges do not apply."},"mifflin":"For comparison, Mifflin-St Jeor (without body fat): {v} kcal","heightBands":["short","normal","tall"],"heightCuts":"Usual range: percentiles 3 to 97 (WHO: 2.3 to 97.7). Outside it, talk to a paediatrician if the height changes suddenly.","heightPct":"Height percentile {p} ({ref}): of 100 children of the same age and sex, {p} are shorter.","compTitle":"Composition","compSub":"Fat / fat-free","compIntro":"The same weight in two splits: by tissue and by substance. Each bar adds up to the whole weight; the fat is the same in both and split by depth (two shades of orange). Everything is derived from body fat and weight; these are not separate measurements.","compKid":"For children these are only rough estimates.","compInfo":{"fat":"Share of body fat in weight, estimated from the impedance. Everything else is the fat-free mass.","muscle":"Weight minus fat minus bone. Includes organs and the water in muscle, not muscle alone.","bone":"Estimated from body fat and weight, not measured.","subcut":"Fat directly under the skin. The rest is remaining fat, which includes the visceral fat around the organs.","restFat":"Remaining fat, including the visceral fat around the organs.","visceral":"A level for the fat around the organs (up to 9 healthy), not a mass. It cannot be separated out of the total fat.","water":"Body water. Muscle holds a lot of water, fat little.","protein":"Protein, mostly in muscle.","rest":"Weight minus water, fat and protein, mostly minerals."},"metrics":{"body_mass_index":["BMI","Weight divided by height squared. Simple and comparable, but does not distinguish muscle from fat.","Adults (WHO): below 18.5 underweight, 18.5–24.9 normal, 25–29.9 overweight, 30 and above obese."],"body_fat_percentage":["Body fat","Share of fat in body weight. Calculated from BMI, age, sex and impedance (see calculation methods).","Healthy ranges rise slightly with age. During the day the value varies by several percentage points (drinking, eating, exercise)."],"body_water_percentage":["Body water","Share of water in body weight. Muscle holds a lot of water, fat little. Derived from body fat here: less fat means more water.","Adults about 45–60 % (women) or 50–65 % (men)."],"skeletal_muscle_percentage":["Skeletal muscle","Share of the muscles attached to the bones that you can move. Derived from body fat.","Rises when body fat falls. Reference ranges: manufacturer values (Omron) for home scales, by sex and age."],"muscle_mass":["Muscle mass","Weight minus fat minus bone. Also includes organs and the water in muscle, so it is more than muscle alone.","Most useful as your own trend."],"fat_free_mass":["Fat-free mass","Everything except fat: muscle, organs, bone, water.","If it stays the same while you lose weight, you are mainly losing fat."],"bone_mass":["Bone mass","Estimated mineral weight of the bones. The scale cannot measure bone; the value follows from weight and body fat.","In reality it changes only very slowly. It says nothing about bone health."],"protein_percentage":["Protein","Estimated share of protein in body weight, derived from body fat.","Rises when body fat falls. It has no meaning of its own."],"basal_metabolic_rate":["Basal metabolic rate","Energy the body uses per day at complete rest. Estimated from weight and body fat here.","Daily needs are about 20–80 % higher, depending on activity."],"visceral_fat":["Visceral fat","Estimate of the fat inside the abdomen around the organs, as a level from 1 to 30. Derived from BMI and body fat; the scale does not measure it directly.","Up to 9 healthy, 10–14 high, 15 and above very high. An estimate; differs from the manufacturer's app."],"subcutaneous_fat_percentage":["Subcutaneous fat","Estimate of the fat directly under the skin, as a share of body weight: body fat without the part inside the abdomen.","Follows body fat. An estimate; differs from the manufacturer's app."],"metabolic_age":["Metabolic age","Estimate of the age that weight, BMI and body fat match on average.","Below the actual age is good. An estimate; differs from the manufacturer's app."],"impedance":["Impedance","The body's resistance to a weak current from foot to foot, in ohms. More water and muscle lower it.","Depends strongly on damp or dry feet, drinking and time of day. A few hundred ohms are typical."]},"tipsTitle":"Measuring comparably","tips":"Weigh at the same time every day, ideally in the morning after getting up and using the toilet, barefoot, with dry feet and before breakfast. After exercise, sauna or drinking a lot the body values differ.","disclaimer":"Not medical advice. Bathroom scales only estimate body composition. Please ask a doctor about your own values.","refNames":{"kh":"Kromeyer-Hauschild, Germany","who":"WHO, international"},"refShort":{"kh":"Kromeyer-Hauschild","who":"WHO"},"percentileOther":" By {name}: percentile {p}."},"editor":{"groups":{"basic":"General","look":"Appearance","sections":"Sections","times":"Times","timer":"Key behaviour","global":"For all cards (children, recognition)","scale":"Scale","view":"Appearance"},"labels":{"title":"Title","person":"Only this person","rows":"Rows before “show more”","values_max_age_days":"Carry over values without impedance (days)","language":"Language","sort":"Order of people","skin":"Look of the scale","mode_field_width":"Width of the mode frame and field","invert_brightness":"Brightness of the active mode (inverted)","invert_modes":"Modes inverted (bottom of the display)","invert_history":"History number inverted (top of the display)","overview":"Overview instead of tabs","list":"Rows in the overview","hide_empty_pending":"Hide empty open measurements","pending":"Open measurements","next_user":"Show the scale","chart":"Graph","profile":"Profile line","info":"Values and explanations","grid":"Graph grid","curves":"Children's curves","display_hold":"Show result (minutes)","history_hold":"Show history (seconds)","choice_minutes":"Preselect duration (minutes)","refresh_seconds":"Redraw every (seconds)","key_timer":"Time left on the person key","key_blink":"Person key blinks in the last minute","blink_tolerance_kg":"Blink for an open reading within (kg)","baby_max_months":"Baby/pet up to age (months)","reference":"Reference for children","compare_references":"Compare both references","growth_who":"Use WHO growth data","growth_kh":"Use Kromeyer-Hauschild data","directory":"Directory entity"},"helpers":{"title":"Without a title the card shows a scale symbol.","person":"Name or id of one person. Empty = everybody.","rows":"How many readings the table shows first.","values_max_age_days":"If the newest reading lacks a body value (no impedance), the tile shows the value of the last reading that has it if that is at most this old, dimmed with its time. 0 = off.","language":"Automatic: the language of your Home Assistant profile. Any other choice: always that language.","sort":"By age: oldest first, people without a birth date last. By name: alphabetical.","skin":"Device: black scale with a red display, like a real device. Theme: scale and all displays (the weight too) in your dashboard theme's primary colour, surface in theme colours.","mode_field_width":"Narrow: the frame or field sits tight around the symbol (default). Wide: as wide as the key below. Applies to the frame style and the inverted one alike, both have the same size.","invert_brightness":"Only for inverted modes: brightness of the active field in percent of the display colour (default 65). Lower = more subtle. The set, resting field and the pulse phase in the last minute are 40 % of it.","invert_modes":"Off (today): the symbol of the active mode lights up, the set mode has a frame, in the last minute the frame blinks. On: the symbol is dark on a filled field (active bright, set and resting dim), in the last minute the field pulses slowly. The legend adapts.","invert_history":"Off (today): the number 1–10 called up has a frame. On: the number is dark on a light field. It fades over time. The legend adapts.","overview":"One row per person with the latest weight instead of tabs and graph.","list":"In the overview: off = only the scale, the person keys lead to the views (links in YAML: links).","hide_empty_pending":"Hide the open-measurements section while nothing is open.","pending":"Section with open, not yet assigned readings.","next_user":"Off = the whole scale (display, mode keys, person keys) is hidden. Without it nothing can be preselected.","key_blink":"In addition to the chosen kind the key blinks in the last minute. Default off.","chart":"History graph above the table.","profile":"Line with age, height and fat method under the name.","info":"Value tiles with a rating and the collapsible “How the scale calculates” section.","grid":"Off = graph without grid and without the grid button.","curves":"Off = never draw the children's percentile curves.","display_hold":"How long a result stays in the display before it goes idle.","history_hold":"How long an older reading (1–10) stays. The choice is kept.","choice_minutes":"Duration of a preselect and of the Automatic phase after it. 0 = the integration's waiting time.","refresh_seconds":"0 = off. 10 is recommended when several views are open at once.","key_timer":"How the lit person key shows the time left, one kind excludes the others. Frame gets thinner: thick at first, like any key at the end. Outline runs back: an outline around the key shrinks like a hand. Key darkens: it gets darker until the end. None: nothing. Guest and baby/pet show their time on their symbol in the display (frame blinks in the last minute), Automatic never blinks.","blink_tolerance_kg":"For an open reading the suggestions and everybody whose last weight is at most this far off blink.","baby_max_months":"People younger than this are offered the baby/pet result to store.","reference":"WHO 2007: international reference, 5–19 years. Kromeyer-Hauschild: German reference, 0–18 years. It decides percentiles, rating and curves.","compare_references":"Show both references side by side (graph, BMI explanation).","growth_who":"Loads the WHO 2007 table (de Onis et al., licence CC BY-NC-SA 3.0 IGO: attribution, non-commercial, share-alike) from the file next to the card. Needed for children's percentiles and curves. Loaded only when enabled here.","growth_kh":"Loads the Kromeyer-Hauschild 2001 table (licence GPL-3.0-or-later, as in the R package childsds) from the file next to the card. Needed for percentiles and curves after the German reference. Loaded only when enabled here.","directory":"Only needed if the card does not find the directory itself."},"options":{"language":{"auto":"Automatic"},"sort":{"age":"By age","name":"By name"},"skin":{"device":"Device (black/red)","theme":"Theme"},"mode_field_width":{"narrow":"Narrow (around the symbol)","wide":"Wide (key width)"},"key_timer":{"frame":"Frame gets thinner","ring":"Outline runs back","fade":"Key darkens","none":"None","custom":"Custom (YAML)"},"reference":{"who":"WHO 2007","kh":"Kromeyer-Hauschild"}},"globalNote":"Applies to all scale cards of {who} on all devices. Stored in Home Assistant's user data, not in the card's YAML. If the option is in a card's YAML, the YAML wins there.","globalNoteUser":"user “{name}”","globalNoteThisUser":"this user"}}};
 const I18N_NAMES = {"de":"Deutsch","en":"English","es":"Español","fr":"Français","it":"Italiano","ru":"Русский"};
 
 const cardFolder = (() => {
@@ -210,6 +210,13 @@ const TILE_ORDER = [
   "metabolic_age", "basal_metabolic_rate", "impedance",
 ];
 // One symbol per body value (tiles under the graph).
+// The card's own choice "baby/pet" beside the choice_ids of interface S.
+const HOLD_CHOICE = "card:baby-pet";
+// The scale's entity may be unavailable this long (the integration reloads) before
+// the card says that there is no scale; until then it shows the last state.
+const UNAVAILABLE_MS = 120000;
+// Pause before a call that failed is tried again.
+const RETRY_MS = 10000;
 // How long a person key is held to open the person's view.
 const HOLD_MS = 800;
 // Height of the band above the plot that holds the graph's title and toggles.
@@ -250,6 +257,20 @@ function niceTicks(v0, v1, count) {
   const out = [];
   for (let v = Math.ceil(v0 / step) * step; v <= v1; v += step) out.push(+v.toFixed(6));
   out.digits = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+  return out;
+}
+
+// The part of a line (oldest first) from `from` on. Its start lies on the way from the
+// entry before to the first one after it, so the slope is the real one; held flat when
+// nothing follows.
+function clipLine(points, from) {
+  const out = points.filter((p) => p.t >= from);
+  const before = points.filter((p) => p.t < from).pop();
+  if (before) {
+    const next = out[0];
+    const v = next ? before.v + ((next.v - before.v) * (from - before.t)) / (next.t - before.t) : before.v;
+    out.unshift({ t: from, v, synthetic: true });
+  }
   return out;
 }
 
@@ -396,14 +417,31 @@ function averageBone(sex, weight) {
   return weight < 65 ? 2.66 : weight <= 95 ? 3.29 : 3.69;
 }
 
-// Shortest distinct start of each name: one letter, more where names share it.
-const initials = (names) =>
-  names.map((name) => {
-    const others = names.filter((o) => o !== name).map((o) => o.toLowerCase());
-    let k = 1;
-    while (k < name.length && others.some((o) => o.startsWith(name.slice(0, k).toLowerCase()))) k += 1;
-    return name.slice(0, k);
+// Two people with the same name: "Anna" and "Anna (2)", as the integration's own lists do.
+function uniqueNames(names) {
+  const used = new Set();
+  return names.map((name) => {
+    let label = name;
+    for (let n = 2; used.has(label); n++) label = `${name} (${n})`;
+    used.add(label);
+    return label;
   });
+}
+
+// Shortest distinct start of each name: one letter, more where names share it.
+// People with the same name share the start and keep their number: A, A2.
+function initials(names) {
+  const split = names.map((name) => {
+    const twin = name.match(/^(.+) \((\d+)\)$/);
+    return twin && names.includes(twin[1]) ? { base: twin[1], no: twin[2] } : { base: name, no: "" };
+  });
+  return split.map(({ base, no }) => {
+    const others = split.filter((o) => o.base !== base).map((o) => o.base.toLowerCase());
+    let k = 1;
+    while (k < base.length && others.some((o) => o.startsWith(base.slice(0, k).toLowerCase()))) k += 1;
+    return base.slice(0, k) + no;
+  });
+}
 
 // Person symbol from the profile: child under 18, otherwise by sex.
 const personIcon = (profile) =>
@@ -574,38 +612,66 @@ const GLOBAL_KEYS = ["reference", "compare_references", "baby_max_months", "blin
 const GLOBAL_STORE_KEY = "body_scale_card";
 // Key of the settings before the card was renamed; taken over once.
 const OLD_STORE_KEY = "renpho_scale_card";
-const globalOptions = { values: {}, loaded: false, loading: false, cards: new Set() };
+const globalOptions = { values: {}, loaded: false, loading: false, retryAt: 0, saving: Promise.resolve(), cards: new Set() };
 // A translation arrived (loaded from its file): draw the open cards again.
 i18nListeners.add(() => globalOptions.cards.forEach((c) => { if (c._config && c._hass) c._render(); }));
 
+// What is stored now; throws when Home Assistant does not answer.
+async function readGlobalOptions(hass) {
+  const get = async (key) => (await hass.callWS({ type: "frontend/get_user_data", key }))?.value;
+  const values = await get(GLOBAL_STORE_KEY);
+  // Saved once, even if everything was set back to its default: that counts.
+  if (values) return values;
+  // Never saved under the new key: take over the old settings once.
+  const old = await get(OLD_STORE_KEY);
+  if (!old || !Object.keys(old).length) return {};
+  hass.callWS({ type: "frontend/set_user_data", key: GLOBAL_STORE_KEY, value: old }).catch(() => {});
+  return old;
+}
+
+const drawGlobalOptions = () => globalOptions.cards.forEach((c) => c._render?.());
+
 function loadGlobalOptions(hass) {
-  if (globalOptions.loaded || globalOptions.loading || !hass?.callWS) return;
+  if (globalOptions.loaded || globalOptions.loading || !hass?.callWS || Date.now() < globalOptions.retryAt) return;
   globalOptions.loading = true;
-  Promise.resolve(hass.callWS({ type: "frontend/get_user_data", key: GLOBAL_STORE_KEY }))
-    .then(async (res) => {
-      let values = (res && res.value) || {};
-      if (!Object.keys(values).length) {
-        // Nothing saved under the new key yet: take over the old settings once.
-        const old = await Promise.resolve(hass.callWS({ type: "frontend/get_user_data", key: OLD_STORE_KEY })).catch(() => null);
-        if (old && old.value && Object.keys(old.value).length) {
-          values = old.value;
-          hass.callWS({ type: "frontend/set_user_data", key: GLOBAL_STORE_KEY, value: values }).catch(() => {});
-        }
-      }
-      globalOptions.values = values;
+  readGlobalOptions(hass)
+    .then((values) => {
+      // A change made meanwhile has already read (and written) the newer ones.
+      if (!globalOptions.loaded) globalOptions.values = values;
       globalOptions.loaded = true;
     })
-    .catch(() => { globalOptions.loaded = true; })
+    // Not loaded: asked again with one of the next updates.
+    .catch(() => { globalOptions.retryAt = Date.now() + RETRY_MS; })
     .finally(() => {
       globalOptions.loading = false;
-      globalOptions.cards.forEach((c) => c._render?.());
+      drawGlobalOptions();
     });
 }
 
-async function saveGlobalOptions(hass, values) {
-  globalOptions.values = { ...values };
-  globalOptions.cards.forEach((c) => c._render?.());
-  await hass.callWS({ type: "frontend/set_user_data", key: GLOBAL_STORE_KEY, value: globalOptions.values });
+// Changes only the options named (undefined = back to the default). The stored ones are
+// read first, so a failed load or another device's change is never overwritten.
+function saveGlobalOptions(hass, changes) {
+  const apply = (values) => Object.fromEntries(Object.entries({ ...values, ...changes }).filter(([, v]) => v !== undefined));
+  const run = async () => {
+    const before = globalOptions.values;
+    globalOptions.values = apply(before);
+    drawGlobalOptions();
+    try {
+      const values = apply(await readGlobalOptions(hass));
+      await hass.callWS({ type: "frontend/set_user_data", key: GLOBAL_STORE_KEY, value: values });
+      globalOptions.values = values;
+      globalOptions.loaded = true;
+    } catch (err) {
+      globalOptions.values = before;
+      throw err;
+    } finally {
+      drawGlobalOptions();
+    }
+  };
+  // One after the other.
+  const job = globalOptions.saving.then(run);
+  globalOptions.saving = job.catch(() => {});
+  return job;
 }
 
 /*
@@ -624,6 +690,10 @@ class BodyScaleCard extends HTMLElement {
     return GLOBAL_KEYS.includes(name) ? globalOptions.values[name] : undefined;
   }
 
+  // For a second copy of the card loaded on the same page (see 90-register).
+  static version = VERSION;
+  static canTakeOver = true;
+
   static getStubConfig() {
     return {};
   }
@@ -633,6 +703,7 @@ class BodyScaleCard extends HTMLElement {
   }
 
   setConfig(config) {
+    this.constructor.used = true;
     this._config = {
       rows: 10,
       pending: true,
@@ -642,11 +713,25 @@ class BodyScaleCard extends HTMLElement {
     this._expanded = false;
     this._signature = null;
     this._armRefresh();
-    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    if (!this.shadowRoot) {
+      this.attachShadow({ mode: "open" });
+      // The dialog is outside of what _render() draws anew: typing in it goes on.
+      this.shadowRoot.innerHTML = `<div class="card-root"></div><div class="dialog-host"></div>`;
+    }
     if (this._hass) this._render();
   }
 
+  // The browser keeps the two callbacks of the class that was registered first, so they
+  // only pass on to methods that a newer copy of the card can replace.
   connectedCallback() {
+    this._connected();
+  }
+
+  disconnectedCallback() {
+    this._disconnected();
+  }
+
+  _connected() {
     globalOptions.cards.add(this);
     if (this._popClose) return;
     this._popClose = (ev) => {
@@ -670,9 +755,12 @@ class BodyScaleCard extends HTMLElement {
     window.addEventListener("focus", this._wake);
     window.addEventListener("pageshow", this._wake);
     this._armRefresh();
+    // Back after another view was shown: the timers of the display stopped meanwhile.
+    if (this._left && this._hass && this._config) this._render();
+    this._left = false;
   }
 
-  disconnectedCallback() {
+  _disconnected() {
     globalOptions.cards.delete(this);
     if (!this._popClose) return;
     window.removeEventListener("click", this._popClose, true);
@@ -684,9 +772,14 @@ class BodyScaleCard extends HTMLElement {
     clearTimeout(this._keyEnd);
     clearTimeout(this._optTimer);
     clearTimeout(this._histTimer);
+    clearTimeout(this._dirTimer);
+    clearTimeout(this._retryTimer);
     clearInterval(this._refresh);
     this._keyRO?.disconnect();
     this._popClose = null;
+    this._retryTimer = null;
+    this._hist = null;
+    this._left = true;
   }
 
   // Optional fixed refresh (refresh_seconds, 0 = off): the card draws itself again
@@ -738,10 +831,13 @@ class BodyScaleCard extends HTMLElement {
   _render() {
     if (!this.shadowRoot || !this._hass || !this._config) return;
     const t = this._t;
+    const root = this.shadowRoot.querySelector(".card-root");
     const data = this._discover();
     this._data = data;
     if (!data) {
-      this.shadowRoot.innerHTML = `${this._styles()}<ha-card><div class="msg">${esc(t.notFound)}</div></ha-card>`;
+      // Whatever comes back is drawn, also the state shown before.
+      this._signature = null;
+      root.innerHTML = `${this._styles()}<ha-card><div class="msg">${esc(t.notFound)}</div></ha-card>`;
       return;
     }
     let people = data.people.filter((p) => p.visible);
@@ -775,20 +871,46 @@ class BodyScaleCard extends HTMLElement {
     // Who weighs next and the guest / baby-pet results belong together (overview only).
     if (this._config.next_user !== false) {
       const dev = this._renderNext(data, t);
-      html += dev + (dev ? this._renderLegend(t) + this._renderHow(t) + (this._config.info !== false ? this._renderScaleInfo(t) : "") : "");
+      html += dev + (dev ? `<section class="scale-help">${this._renderLegend(t)}${this._renderHow(t)}${this._config.info !== false ? this._renderScaleInfo(t) : ""}</section>` : "");
     } else {
       this._shownPending = null;
     }
     if (this._config.pending !== false) html += this._renderPending(data, t);
     html += this._renderPeople(people, t, !only, glanceInHeader);
-    html += `</ha-card><div class="dialog-host"></div>`;
+    html += `</ha-card>`;
     this.classList.toggle("skin-theme", this._config.skin === "theme");
-    this.shadowRoot.innerHTML = html;
+    const ui = this._uiState();
+    root.innerHTML = html;
     this._bind();
+    this._uiRestore(ui);
     this._fitKeys();
     this._armKeyTimer();
     this._runGlide();
-    if (this._dialog) this._renderDialog();
+  }
+
+  // What the reader was doing and a redraw would lose: the sideways position of the
+  // table and the tabs, and the cursor in the height being typed.
+  _uiState() {
+    const root = this.shadowRoot;
+    const field = root.activeElement?.matches?.(".hval input") ? root.activeElement : null;
+    return {
+      table: this._tableId, left: root.querySelector(".table-wrap")?.scrollLeft || 0,
+      tabs: root.querySelector(".tabs")?.scrollLeft || 0,
+      cursor: field && [field.selectionStart, field.selectionEnd],
+    };
+  }
+
+  _uiRestore(ui) {
+    const root = this.shadowRoot;
+    const wrap = root.querySelector(".table-wrap"), tabs = root.querySelector(".tabs");
+    this._tableId = wrap ? `${this._selected}|${wrap.className}` : null;
+    if (wrap && ui.left && this._tableId === ui.table) wrap.scrollLeft = ui.left;
+    if (tabs && ui.tabs) tabs.scrollLeft = ui.tabs;
+    const field = ui.cursor && root.querySelector(".hval input");
+    if (field) {
+      field.focus({ preventScroll: true });
+      field.setSelectionRange(...ui.cursor);
+    }
   }
 }
 
@@ -818,14 +940,30 @@ mixin(BodyScaleCard, {
     const hass = this._hass;
     const ok = (st) => st && st.attributes && st.attributes.scale?.scale_interface === 1 && Array.isArray(st.attributes.people);
     const named = this._config.directory || this._config.scale;
-    if (named && ok(hass.states[named])) return hass.states[named];
-    if (this._dirId && ok(hass.states[this._dirId])) return hass.states[this._dirId];
-    this._dirId = null;
-    if (Date.now() - (this._dirScan || 0) < 30000) return null;
+    const id = named && hass.states[named] ? named : this._dirId && hass.states[this._dirId] ? this._dirId : null;
+    if (id && ok(hass.states[id])) return this._directoryFound(hass.states[id]);
+    // Known, but without its data: unavailable while the integration reloads. The last
+    // state stays for a while, and the entity is the scale's as long as it exists.
+    if (id && this._dirLast?.entity_id === id) {
+      this._dirGone = this._dirGone || Date.now();
+      const left = this._dirGone + UNAVAILABLE_MS - Date.now();
+      if (left > 0) {
+        clearTimeout(this._dirTimer);
+        this._dirTimer = setTimeout(() => this._render?.(), left + 50);
+        return this._dirLast;
+      }
+    }
+    if (Date.now() - (this._dirScan || 0) < 3000) return null;
     this._dirScan = Date.now();
     const st = Object.values(hass.states).find(ok);
-    if (st) this._dirId = st.entity_id;
-    return st || null;
+    if (!st) return null;
+    this._dirId = st.entity_id;
+    return this._directoryFound(st);
+  },
+  _directoryFound(st) {
+    clearTimeout(this._dirTimer);
+    this._dirGone = this._dirScan = 0;
+    return (this._dirLast = st);
   },
   _discover() {
     const dir = this._directoryState();
@@ -838,10 +976,11 @@ mixin(BodyScaleCard, {
     const caps = new Set(String(scale.capabilities || "").split(",").map((c) => c.trim()).filter(Boolean));
     const heightsOf = (id) => (a.heights || []).filter((h) => h.person_id === id).map((h) => [h.at, h.cm]);
     this._src = { domain, deviceId: reg.device_id || null };
+    const names = uniqueNames(a.people.map((u) => u.name || u.person_id));
     const people = a.people
-      .map((u) => ({
+      .map((u, i) => ({
         id: u.person_id,
-        name: u.name || u.person_id,
+        name: names[i],
         rows: this._entries?.[u.person_id]?.rows || [],
         private: !!u.private,
         loginUserId: u.owner || null,
@@ -873,24 +1012,42 @@ mixin(BodyScaleCard, {
       revision: scale.revision,
       pending,
       guest,
-      next: caps.has("next_user") ? this._nextFromState(a) : null,
+      next: caps.has("next_user") ? this._nextFromState(a, dir) : null,
       people,
     };
   },
-  // The choices of interface S as the card works with them: the order auto,
-  // guest, people (labels), and the selected one by its label.
-  _nextFromState(a) {
+  // The choices of interface S as the card works with them, all by their choice_id
+  // (a person's is the person_id; names may occur twice).
+  _nextFromState(a, dir) {
     const nx = a.next, choices = a.next_choices;
     if (!nx || !Array.isArray(choices)) return null;
-    const label = (c) => c.label || c.choice_id;
     const auto = choices.find((c) => c.kind === "auto"), guest = choices.find((c) => c.kind === "guest");
     if (!auto || !guest) return null;
     const people = choices.filter((c) => c.kind === "person");
-    const selected = choices.find((c) => c.choice_id === nx.selected) || auto;
+    const selected = (choices.find((c) => c.choice_id === nx.selected) || auto).choice_id;
     return {
-      state: label(selected),
-      attributes: { options: [label(auto), label(guest), ...people.map(label)], valid_until: nx.valid_until, auto_selected_at: nx.auto_selected_at, timeout_minutes: nx.timeout_minutes },
+      state: selected,
+      auto: auto.choice_id, guest: guest.choice_id, people: people.map((c) => c.choice_id),
+      chosenAt: this._chosenAt(selected === auto.choice_id ? null : selected, nx, dir),
+      attributes: { valid_until: nx.valid_until, auto_selected_at: nx.auto_selected_at, timeout_minutes: nx.timeout_minutes },
     };
+  },
+  // When the choice in force was made, on any device (ms, 0 = none). The interface only
+  // says when it ends: a choice this page saw coming began with that update; one that
+  // was already there (page just loaded) began its usual duration before the end.
+  _chosenAt(selected, nx, dir) {
+    const end = Date.parse(nx.valid_until || "");
+    const key = selected && !Number.isNaN(end) ? `${selected}|${end}` : "";
+    const seen = this._chosen;
+    if (seen?.key === key) return seen.at;
+    let at = 0;
+    if (key) {
+      const updated = Math.min(Date.parse(dir.last_updated) || Date.now(), end);
+      const minutes = Number(this._config.choice_minutes) > 0 ? Number(this._config.choice_minutes) : Number(nx.timeout_minutes) || 5;
+      at = seen ? updated : Math.min(end - minutes * 60000, updated);
+    }
+    this._chosen = { key, at };
+    return at;
   },
   // Interface H: a call of the history with an answer. The same integration
   // serves it (the card has no other source yet).
@@ -907,12 +1064,18 @@ mixin(BodyScaleCard, {
   },
   // What the history offers (once per card): entries, series, variants, write.
   _loadHistoryInfo() {
-    if (this._hcaps !== undefined || this._hcapsLoading || !this._src?.domain || !this._hass.services?.[this._src.domain]?.get_info) return;
+    if (this._hcaps !== undefined || this._hcapsLoading || Date.now() < (this._hcapsRetry || 0) || !this._src?.domain || !this._hass.services?.[this._src.domain]?.get_info) return;
     this._hcapsLoading = true;
     this._service("get_info")
       .then((res) => { this._hcaps = new Set(String(res.history?.capabilities || "").split(",").map((c) => c.trim()).filter(Boolean)); })
-      .catch(() => { this._hcaps = new Set(); })
+      // No answer: nothing is known about the parts, so none is hidden; asked again.
+      .catch(() => { this._hcapsRetry = Date.now() + RETRY_MS; this._retryLater(); })
       .finally(() => { this._hcapsLoading = false; this._render(); });
+  },
+  // Draws once more after the pause, which asks again for what failed.
+  _retryLater() {
+    if (this._retryTimer || !this.isConnected) return;
+    this._retryTimer = setTimeout(() => { this._retryTimer = null; this._render(); }, RETRY_MS + 50);
   },
   // The newest entries of every person, again whenever the scale's `revision`
   // changes (a new weighing, a deleted entry, a changed profile).
@@ -923,20 +1086,29 @@ mixin(BodyScaleCard, {
     for (const p of people) {
       if (!p.visible) continue;
       const cached = this._entries[p.id];
-      if (cached && (cached.revision === revision || cached.loading)) continue;
-      this._entries[p.id] = { revision: cached?.revision ?? null, rows: cached?.rows || [], loading: true };
+      if (cached && (cached.revision === revision || cached.loading || Date.now() < (cached.retryAt || 0))) continue;
+      this._entries[p.id] = { revision: cached?.revision ?? null, rows: cached?.rows || [], fails: cached?.fails || 0, loading: true };
       this._fetchEntries(p.id, revision);
     }
   },
   async _fetchEntries(id, revision) {
-    let rows = this._entries[id]?.rows || [];
+    const before = this._entries[id];
+    let rows = before?.rows || [];
     try {
       const res = await this._service("get_entries", { person_id: id, limit: 100, variants: true });
       rows = (res.entries || []).map(entryRow);
       const methods = variantMethods(res.entry_variants);
       if (rows[0] && methods) rows[0].methods = methods;
     } catch (err) {
-      // Kept as they were; asked again at the next change.
+      // Kept as they were; asked again a few times (the integration may be starting),
+      // then at the next change.
+      const fails = (before?.fails || 0) + 1;
+      if (fails <= 5) {
+        this._entries[id] = { ...before, fails, retryAt: Date.now() + RETRY_MS, loading: false };
+        this._retryLater();
+        this._render();
+        return;
+      }
     }
     this._entries[id] = { revision, rows, loading: false };
     this._render();
@@ -964,9 +1136,9 @@ mixin(BodyScaleCard, {
     }
     return a.name.localeCompare(b.name, this._lang);
   },
-  _ordered(names, data) {
-    const rank = new Map(data.people.map((p, i) => [p.name, i]));
-    return names.slice().sort((a, b) => (rank.get(a) ?? 1e9) - (rank.get(b) ?? 1e9));
+  _ordered(ids, data) {
+    const rank = new Map(data.people.map((p, i) => [p.id, i]));
+    return ids.slice().sort((a, b) => (rank.get(a) ?? 1e9) - (rank.get(b) ?? 1e9));
   },
   // ---------------------------------------------------------- history
 
@@ -984,10 +1156,16 @@ mixin(BodyScaleCard, {
     const f = this._filter || {};
     return { clothed: f.clothed || "any", impedance: f.impedance || "any" };
   },
-  // The chart view in use for a person.
+  // The chart view in use for a person: the one picked, else the first with something to
+  // show. Without any body values (weighed without impedance) the composition is empty:
+  // then weight + percentile or the BMI, unless it was picked for this very person.
   _viewOf(person) {
     const views = this._chartViews(person);
-    return views.includes(this._chartView) ? this._chartView : views[0];
+    const filled = this._hasMetric(person, "fat_free_mass") || this._hasMetric(person, "body_fat_percentage");
+    const picked = this._chartView;
+    if (views.includes(picked) && (picked !== "composition" || filled || this._chartViewFor === person.id)) return picked;
+    if (filled) return views[0];
+    return views.includes("percentile") ? "percentile" : this._hasMetric(person, "body_mass_index") ? "bmi" : views[0];
   },
   // What the filters can mean in the view shown: the height depends on neither;
   // weight and BMI do not depend on the impedance (only on the clothes); the body
@@ -1138,10 +1316,15 @@ mixin(BodyScaleCard, {
       .map((r) => ({ t: new Date(r.timestamp).getTime(), v: Number(r.weight) }))
       .filter((p) => !Number.isNaN(p.t) && !Number.isNaN(p.v))
       .sort((a, b) => a.t - b.t);
-    const stats = this._stats?.[`${person.id}|weight|year`]?.points || this._stats?.[`${person.id}|weight|month`]?.points || [];
+    const line = (period) => this._stats?.[`${person.id}|weight|${period}|any|any`]?.points;
+    const stats = [line("year"), line("month")].find((p) => p?.length) || [];
     const ms = Date.now() - days * 86400000;
     const ref = this._valueAt(history, ms) || this._valueAt(stats, ms);
     return ref ? Number(latest.weight) - ref.v : null;
+  },
+  // Why a call failed, readable for the person at the card.
+  _errorText(err) {
+    return this._t.errors[err?.translation_key] || String(err?.message || err).replace(/^Validation error: /, "");
   },
   _valueAt(points, ms) {
     let found = null;
@@ -1380,10 +1563,8 @@ mixin(BodyScaleCard, {
         return g ? { t: r.t, v: g.p } : null;
       })
       .filter(Boolean);
-    const points = all.filter((p) => p.t >= from);
-    // Held like the height itself: to the period start and to now.
-    const before = all.filter((p) => p.t < from).pop();
-    if (before) points.unshift({ t: from, v: before.v, synthetic: true });
+    // Cut and held like the height itself.
+    const points = clipLine(all, from);
     const last = points[points.length - 1];
     if (last && Date.now() - last.t > 60000) points.push({ t: Date.now(), v: last.v, synthetic: true });
     return points;
@@ -1403,9 +1584,9 @@ mixin(BodyScaleCard, {
     const v = Number(this._config?.invert_brightness);
     return v >= 20 && v <= 100 ? v : 65;
   },
-  // Choose who steps on next (`kind` is auto, guest or a person_id).
-  _setNext(nx, kind, option, minutes) {
-    return this._call("set_next_user", { choice: kind, ...(minutes > 0 ? { minutes } : {}) });
+  // Choose who steps on next (a choice_id: auto, guest or a person_id).
+  _setNext(choice, minutes) {
+    return this._call("set_next_user", { choice, ...(minutes > 0 ? { minutes } : {}) });
   },
   _runGlide() {
     // Move each series from its old scale into the new one; curves fade in.
@@ -1456,7 +1637,7 @@ mixin(BodyScaleCard, {
         hh.at = Date.now();
         // Arm the guest again for the second weighing.
         const cm = Number(this._config.choice_minutes);
-        Promise.resolve(this._setNext(next, "guest", guest, cm)).catch(() => {});
+        Promise.resolve(this._setNext(guest, cm)).catch(() => {});
       } else {
         // Order does not matter (with the baby first or second): heavy minus light.
         const a = Number(g.weight), b = hh.base.weight;
@@ -1474,12 +1655,13 @@ mixin(BodyScaleCard, {
   // Display and keys keep their places in every state.
   _renderNext(data, t) {
     const next = data.next;
-    if (!next || !Array.isArray(next.attributes?.options)) return "";
+    if (!next) return "";
     // Fixed choices first (automatic, guest, then the people). Baby/pet is a mode
     // of the card itself: two guest readings, the difference is the result.
-    const [auto, guest] = next.attributes.options;
-    const holdLabel = this._can("guest") && this._can("set_entry") ? t.hold : "";
-    const names = this._ordered(next.attributes.options.slice(2), data);
+    const { auto, guest } = next;
+    const baby = this._can("guest") && this._can("set_entry") ? HOLD_CHOICE : "";
+    const keys = this._ordered(next.people, data);
+    const personOf = (id) => data.people.find((x) => x.id === id);
     this._holdAdvance(data, next, guest);
     // A tap counts at once (before Home Assistant has answered), so nothing of the
     // previous choice or result is carried over.
@@ -1490,20 +1672,17 @@ mixin(BodyScaleCard, {
     if (optimistic) this._optTimer = setTimeout(() => this._render(), 3100);
     let current = optimistic ? choice.option : next.state;
     // While the card runs the baby/pet mode the integration waits for a guest.
-    if (this._hold && current === guest) current = holdLabel;
+    if (this._hold && current === guest) current = baby;
     // A choice that has run out counts as Automatik from then on (same time again).
     const vu = Date.parse(next.attributes.valid_until || "");
-    if (current !== next.attributes.options[0] && !optimistic && !Number.isNaN(vu)) {
-      if (Date.now() < vu) this._lastChoice = { end: vu, start: Date.parse(next.last_changed) || 0 };
-      else current = next.attributes.options[0];
+    if (current !== auto && !optimistic && !Number.isNaN(vu)) {
+      if (Date.now() < vu) this._lastChoice = { end: vu, start: next.chosenAt };
+      else current = auto;
     }
-    const modes = [[guest, t.guest], [auto, t.auto], ...(holdLabel ? [[holdLabel, t.hold]] : [])];
+    const modes = [[guest, t.guest], [auto, t.auto], ...(baby ? [[baby, t.hold]] : [])];
     // Person keys with a view to jump to: holding the key opens it.
     const links = this._config.links || {};
-    const linkOf = (option) => {
-      const p = data.people.find((x) => x.name === option);
-      return p && links[p.id] ? links[p.id] : "";
-    };
+    const linkOf = (option) => (personOf(option) && links[option]) || "";
     const hold = (option) => (linkOf(option) ? ` data-link="${esc(linkOf(option))}"` : "");
     const tip = (option, label) => (linkOf(option) ? `${label} · ${t.holdOpen}` : label);
     const ringOn = this._timerModes().has("ring");
@@ -1521,7 +1700,7 @@ mixin(BodyScaleCard, {
 
     // The latest events: a person's weighing, guest, baby/pet, unclear reading.
     const people = data.people.filter((p) => p.visible);
-    const stage = this._hold && current === holdLabel ? this._hold.stage : 0;
+    const stage = this._hold && current === baby ? this._hold.stage : 0;
     const events = [];
     const latest = people
       .map((p) => ({ p, row: p.rows[0] }))
@@ -1534,7 +1713,7 @@ mixin(BodyScaleCard, {
     if (stage === 2 && base) events.push({ kind: "base", ts: base.timestamp, weight: base.weight, ohm: base.impedance });
     // The newest unclear reading, unless it may belong to someone this viewer can't see.
     const open = data.pending[0];
-    const candidates = open ? (open.candidates || []).map((id) => data.people.find((x) => x.id === id)).filter(Boolean) : [];
+    const candidates = open ? (open.candidates || []).map(personOf).filter(Boolean) : [];
     // Only the suggested person (nearest by last weight) blinks, with the guest key (discard).
     // Blinking: the integration's suggestion plus everybody whose last weight lies
     // within blink_tolerance_kg (default 2) of the reading.
@@ -1546,9 +1725,9 @@ mixin(BodyScaleCard, {
         if (last > 0 && Math.abs(last - Number(open.weight)) <= tol) suggestedIds.add(p.id);
       }
     }
-    const suggested = open ? [...suggestedIds].map((id) => data.people.find((x) => x.id === id)).filter(Boolean) : [];
+    const suggested = open ? [...suggestedIds].map(personOf).filter((x) => x?.visible) : [];
     if (open && candidates.every((x) => x.visible)) {
-      events.push({ kind: "open", ts: open.timestamp, weight: open.weight, ohm: open.resistance_1, open, candidates, suggested });
+      events.push({ kind: "open", ts: open.timestamp, weight: open.weight, ohm: open.impedance, open, candidates, suggested });
     }
     let ev = events.sort((a, b) => (Date.parse(b.ts) || 0) - (Date.parse(a.ts) || 0))[0] || null;
     const lc = this._lastChoice;
@@ -1571,8 +1750,8 @@ mixin(BodyScaleCard, {
     const autoSel = current === auto && !optimistic ? Date.parse(next.attributes.auto_selected_at || "") : NaN;
     const autoWake = Math.max(this._autoWake || 0, Number.isNaN(autoSel) ? 0 : autoSel);
     const wakeAt = current === auto && autoWake && Date.now() < autoWake + wakeMs ? autoWake : 0;
-    const waiting = people.find((p) => p.name === current) ? "person" : current === guest ? "guest" : stage === 1 ? "hold" : wakeAt ? "auto" : null;
-    const since = Math.max(Date.parse(next.last_changed) || 0, clickAt, wakeAt);
+    const waiting = people.find((p) => p.id === current) ? "person" : current === guest ? "guest" : stage === 1 ? "hold" : wakeAt ? "auto" : null;
+    const since = Math.max(optimistic ? 0 : next.chosenAt, clickAt, wakeAt);
     const ready = !!waiting && (!ev || since > (Date.parse(ev.ts) || 0));
     if (ready) ev = null;
     this._shownPending = ev?.kind === "open" ? ev.open.measurement_id : null;
@@ -1584,7 +1763,7 @@ mixin(BodyScaleCard, {
     if (ev?.kind !== "open") {
       if ((ready || stage === 2) && current !== auto && !Number.isNaN(validUntil) && !optimistic) {
         end = validUntil;
-        start = Date.parse(next.last_changed) || end - holdMs;
+        start = next.chosenAt || end - holdMs;
       } else if (ev) {
         start = Date.parse(ev.ts) || 0;
         end = start + holdMs;
@@ -1619,10 +1798,10 @@ mixin(BodyScaleCard, {
     // Lit = active now (a result of it, or the scale waiting for it); framed =
     // the mode that is set (automatic when nothing is chosen). Idle: all dim, automatic framed.
     let lit = null;
-    if (h) lit = h.p.name;
-    else if (shown?.kind === "person") lit = shown.person.name;
+    if (h) lit = h.p.id;
+    else if (shown?.kind === "person") lit = shown.person.id;
     else if (shown?.kind === "guest") lit = guest;
-    else if (shown?.kind === "hold" || shown?.kind === "base") lit = holdLabel;
+    else if (shown?.kind === "hold" || shown?.kind === "base") lit = baby;
     else if (ready) lit = current;
 
     const icon = (i) => `<ha-icon icon="${i}"></ha-icon>`;
@@ -1635,7 +1814,7 @@ mixin(BodyScaleCard, {
     const algos = infoText(this._lang).algos;
 
     // Whose reading it is: the weighed person, else the one chosen.
-    const chosen = people.find((p) => p.name === current);
+    const chosen = people.find((p) => p.id === current);
     const who = shown?.kind === "person" ? shown.person : !shown && ready && chosen ? chosen : null;
     const prof = who ? this._profileOf(who) : null;
 
@@ -1705,23 +1884,21 @@ mixin(BodyScaleCard, {
 
     // An unclear reading: any person key assigns it, the guest key keeps it as a guest's.
     const openId = ev?.kind === "open" ? ev.open.measurement_id : null;
-    const candNames = new Set(ev?.kind === "open" ? ev.suggested.map((x) => x.name) : []);
-    const candList = ev?.kind === "open" ? ev.suggested.map((x) => x.name) : [];
+    const candList = ev?.kind === "open" ? ev.suggested.map((x) => x.id) : [];
     // The guest key blinks in turn: choosing it keeps the reading as a guest's (not assigned).
     // A baby/pet result: the babies' keys blink in turn with the guest key.
     const babyPeople = shown?.kind === "hold" && !h && !shown.hold.same && this._can("set_entry") ? people.filter((x) => x.isBaby) : [];
-    const babyList = babyPeople.map((x) => x.name);
+    const babyList = babyPeople.map((x) => x.id);
     const blink = openId ? [...candList, guest] : babyList.length ? [...babyList, guest] : [];
     // Last row: the three modes as symbols, each above its slim key.
     const cycle = (i, n) => (n > 1 ? `style="animation: rs${n} ${n}s step-end infinite; animation-delay: -${(n - i) % n}s"` : "");
-    const shorts = initials(names);
     const mode = (opt, i, title) => {
       const blinking = blink.length && opt === guest;
       const timed = lit === opt && end != null;
       return `<span class="d-m ${opt === modeOpt ? "mode" : ""} ${lit === opt ? "on" : ""} ${blinking ? "cand cyc" : ""}"${timed ? ` data-end="${end}" data-start="${start}"${opt === auto ? " data-auto" : ""}` : ""} ${blinking ? cycle(blink.length - 1, blink.length) : ""} title="${esc(title + (timed && until ? ` · ${until}` : ""))}">${i}</span>`;
     };
     const bottom = `<div class="d-bot" style="--m:${modes.length}">${mode(guest, icon("mdi:account-question-outline"), t.guest)}${mode(auto, icon("mdi:account-search-outline"), t.auto)}` +
-      (holdLabel ? mode(holdLabel, icon("mdi:baby-face-outline") + icon("mdi:paw"), t.hold) : "") + `</div>`;
+      (baby ? mode(baby, icon("mdi:baby-face-outline") + icon("mdi:paw"), t.hold) : "") + `</div>`;
     const hist = `<div class="d-hist ${idle ? "off" : ""}">${[...Array(10).keys()].map((k) => {
       const i = k + 1, row = list[k];
       return row
@@ -1729,29 +1906,33 @@ mixin(BodyScaleCard, {
         : `<span class="none">${i}</span>`;
     }).join("")}</div>`;
 
-    // An unclear reading: any person key assigns it, the guest key discards it.
-
+    // An unclear reading: the key of any person the viewer may see assigns it, the guest
+    // key discards it. Only the class tells a person's key from a mode key: somebody added
+    // before "guest" and "auto" were reserved may have one of them as id.
     const keyFor = (option, label, inner, cls = "") => {
-      if (openId && option === guest) {
+      const isPerson = cls === "person";
+      if (openId && option === guest && !isPerson) {
         return `<button class="key ${cls} cand cyc" ${cycle(blink.length - 1, blink.length)} data-action="discard" data-mid="${esc(openId)}" title="${esc(t.discard)}" aria-label="${esc(t.discard)}">${inner}</button>`;
       }
-      if (babyList.length && option === guest) {
+      if (babyList.length && option === guest && !isPerson) {
         return `<button class="key ${cls} cand cyc" ${cycle(blink.length - 1, blink.length)} data-action="baby-dismiss" title="${esc(t.babyDismiss)}" aria-label="${esc(t.babyDismiss)}">${inner}</button>`;
       }
-      const baby = babyList.indexOf(option);
-      if (baby >= 0) {
-        const bp = babyPeople[baby];
-        return `<button class="key ${cls} cand cyc" ${cycle(baby, blink.length)} data-action="baby-assign" data-user="${esc(bp.id)}" data-w="${esc(this._w2(shown.weight))}" data-raw="${esc(shown.weight)}" data-ts="${esc(shown.ts)}"${hold(option)} title="${esc(tip(option, label))}" aria-label="${esc(label)}">${inner}</button>`;
+      const b = isPerson ? babyList.indexOf(option) : -1;
+      if (b >= 0) {
+        const bp = babyPeople[b];
+        return `<button class="key ${cls} cand cyc" ${cycle(b, blink.length)} data-action="baby-assign" data-user="${esc(bp.id)}" data-w="${esc(this._w2(shown.weight))}" data-raw="${esc(shown.weight)}" data-ts="${esc(shown.ts)}"${hold(option)} title="${esc(tip(option, label))}" aria-label="${esc(label)}">${inner}</button>`;
       }
-      const person = openId && data.people.find((x) => x.name === option);
-      if (person) {
+      const person = openId && isPerson && personOf(option);
+      if (person?.visible) {
         const i = candList.indexOf(option);
-        return `<button class="key ${cls} ${candNames.has(option) ? "cand cyc" : ""}" ${i >= 0 ? cycle(i, blink.length) : ""} data-action="assign" data-mid="${esc(openId)}" data-user="${esc(person.id)}"${hold(option)} title="${esc(tip(option, label))}" aria-label="${esc(label)}">${inner}</button>`;
+        return `<button class="key ${cls} ${i >= 0 ? "cand cyc" : ""}" ${i >= 0 ? cycle(i, blink.length) : ""} data-action="assign" data-mid="${esc(openId)}" data-user="${esc(person.id)}"${hold(option)} title="${esc(tip(option, label))}" aria-label="${esc(label)}">${inner}</button>`;
       }
       return key(option, label, inner, cls);
     };
     const modeKeys2 = modes.map(([o, label]) => keyFor(o, label, "")).join("");
-    const personKeys2 = names.map((n, i) => keyFor(n, n, `<span class="full">${esc(n)}</span><span class="short">${esc(shorts[i])}</span>`, "person")).join("");
+    const names = keys.map((id) => personOf(id)?.name || id);
+    const shorts = initials(names);
+    const personKeys2 = names.map((n, i) => keyFor(keys[i], n, `<span class="full">${esc(n)}</span><span class="short">${esc(shorts[i])}</span>`, "person")).join("");
     const n = blink.length;
     const frames = n > 1 ? `<style>@keyframes rs${n} { 0% { opacity: 1; } ${(100 / n).toFixed(2)}% { opacity: 0.25; } 100% { opacity: 0.25; } }</style>` : "";
     return `<section class="device-wrap">${frames}<div class="device ${this._config.skin === "theme" ? "theme" : ""} ${this._config.invert_modes === true ? "inv-modes" : ""} ${this._config.invert_history === true ? "inv-hist" : ""} ${this._config.mode_field_width === "wide" ? "fw-wide" : ""}" style="--inv: ${this._invBrightness()}" role="group" aria-label="${esc(t.next)}">
@@ -1968,6 +2149,7 @@ mixin(BodyScaleCard, {
       if (!this._placeLater) this._placeLater = requestAnimationFrame(() => { this._placeLater = null; this._placeDetail(); });
       return;
     }
+    this._fitBars(pop);
     const card = this.shadowRoot.querySelector("ha-card")?.getBoundingClientRect() || g;
     const gap = 10;
     const h = pop.offsetHeight;
@@ -2130,7 +2312,7 @@ mixin(BodyScaleCard, {
       .map((label, i) => {
         const width = pct(edges[i + 1]) - pct(edges[i]);
         // Narrow bands stay unlabelled; the tooltip still names them.
-        return `<span class="band ${classes[i]}" style="width:${width.toFixed(2)}%" title="${esc(label)}">${width >= 22 ? esc(label) : ""}</span>`;
+        return `<span class="band ${classes[i]}" style="width:${width.toFixed(2)}%" title="${esc(label)}">${width >= 22 ? `<span class="band-t">${esc(label)}</span>` : ""}</span>`;
       })
       .join("");
     const ticks = stops
@@ -2138,6 +2320,27 @@ mixin(BodyScaleCard, {
       .join("");
     const marker = value == null ? "" : `<span class="marker" style="left:${pct(Number(value)).toFixed(2)}%"></span>`;
     return `<div class="bar"><div class="bands">${segs}${marker}</div><div class="ticks">${ticks}</div></div>`;
+  },
+  // Names in the bands: beside the pointer where it covers them, left out where they do
+  // not fit (never cut off).
+  _fitBars(box) {
+    box.querySelectorAll(".bands").forEach((bands) => {
+      const pointer = bands.querySelector(".marker")?.getBoundingClientRect();
+      bands.querySelectorAll(".band-t").forEach((name) => {
+        const band = name.parentElement;
+        band.style.paddingLeft = band.style.paddingRight = "0px";
+        name.hidden = false;
+        const b = band.getBoundingClientRect(), w = name.getBoundingClientRect().width, gap = 4;
+        const mid = (b.left + b.right) / 2;
+        let room = b.width;
+        if (pointer && pointer.right + gap > mid - w / 2 && pointer.left - gap < mid + w / 2) {
+          const left = pointer.left - b.left, right = b.right - pointer.right;
+          room = Math.max(left, right);
+          band.style[left > right ? "paddingRight" : "paddingLeft"] = `${(b.width - room).toFixed(1)}px`;
+        }
+        name.hidden = w + (room < b.width ? 2 * gap : 2) > room;
+      });
+    });
   },
   _metricStatus(m, v, prof) {
     // low / ok / high / veryHigh where a range is established, else null.
@@ -2512,14 +2715,12 @@ mixin(BodyScaleCard, {
       .sort((a, b) => a.t - b.t);
   },
   _heightSeries(person) {
-    // The exact entries in the period, held flat to its start and to now.
+    // The exact entries in the period, cut at its start and held flat to now.
     const history = this._heightHistory(person);
     if (!history.length) return null;
     const now = Date.now();
     const from = now - PERIODS[this._period || "month"].days * 86400000;
-    const before = history.filter((p) => p.t < from).pop();
-    const points = history.filter((p) => p.t >= from).map((p) => ({ t: p.t, v: p.v }));
-    if (before) points.unshift({ t: from, v: before.v, synthetic: true });
+    const points = clipLine(history.map((p) => ({ t: p.t, v: p.v })), from);
     const last = points[points.length - 1];
     if (last && now - last.t > 60000) points.push({ t: now, v: last.v, synthetic: true });
     return points;
@@ -2630,7 +2831,7 @@ mixin(BodyScaleCard, {
   },
   _renderChart(person, t) {
     const views = this._chartViews(person);
-    const view = views.includes(this._chartView) ? this._chartView : views[0];
+    const view = this._viewOf(person);
     const compView = view === "composition";
     const pctMode = compView && this._compPctOn();
     const stack = compView && !pctMode;
@@ -2712,7 +2913,7 @@ mixin(BodyScaleCard, {
       svg = this._stackSvg(stackPts, grid, t);
     } else if (!drawn.length) {
       const filtered = this._effFilter(person);
-      svg = `<div class="muted chart-empty" style="height:${chartH + HEAD_H}px">${esc(filtered.clothed !== "any" || filtered.impedance !== "any" ? t.filterEmpty : t.noChart)}</div>`;
+      svg = `<div class="muted chart-empty" style="height:${chartH + HEAD_H}px;padding-top:${HEAD_H + 24}px">${esc(filtered.clothed !== "any" || filtered.impedance !== "any" ? t.filterEmpty : t.noChart)}</div>`;
     } else {
       const hasRight = drawn.some((l) => l.side === "right") || !!bandRows || zonesOn || !!kid;
       // The top band holds the title and the display toggles (see chart-head).
@@ -2980,12 +3181,12 @@ mixin(BodyScaleCard, {
     if (!pending.length) return "";
     const items = pending
       .map((p) => {
-        const hasImp = p.resistance_1 !== null && p.resistance_1 !== undefined && Number(p.resistance_1) > 0;
+        const hasImp = Number(p.impedance) > 0;
         const candidates = new Set(p.candidates || []);
-        const buttons = data.people
+        // Nothing can be given to a private person this viewer cannot see.
+        const buttons = data.people.filter((person) => person.visible)
           .map((person) => {
-            // No hint towards a private person this viewer cannot see.
-            const hint = candidates.has(person.id) && person.visible;
+            const hint = candidates.has(person.id);
             return `<button class="chip ${hint ? "hint" : ""}" data-action="assign" data-mid="${esc(p.measurement_id)}" data-user="${esc(person.id)}" title="${hint ? esc(t.suggested) : ""}">${esc(person.name)}</button>`;
           })
           .join("");
@@ -3034,8 +3235,7 @@ mixin(BodyScaleCard, {
     if (this._config.chart !== false && person.rows.length) html += this._renderChart(person, t);
     if (this._config.info !== false && person.rows.length) html += this._renderValues(person, t);
     // In the height view the table lists the heights instead of the weigh-ins.
-    const views = this._chartViews(person);
-    const view = views.includes(this._chartView) ? this._chartView : views[0];
+    const view = this._viewOf(person);
     html += this._config.chart !== false && view === "height" && this._heightHistory(person).length
       ? this._renderHeightTable(person, t)
       : this._renderTable(person, t);
@@ -3061,7 +3261,7 @@ mixin(BodyScaleCard, {
     const edit = (when) => `<tr class="draft"><td class="when">${esc(when)}</td>
       <td class="num" colspan="${pct.size ? 3 : 2}"><span class="stepper">
         <button class="icon" data-action="hstep" data-d="-0.5" aria-label="−0,5 cm"><ha-icon icon="mdi:minus"></ha-icon></button>
-        <label class="hval"><input type="number" inputmode="decimal" min="40" max="250" step="0.5" value="${esc(String(draft.v))}"><span>cm</span></label>
+        <label class="hval"><input type="text" inputmode="decimal" autocomplete="off" value="${esc(this._heightText(draft.v))}" aria-label="${esc(t.chartLabels.height)}"><span>cm</span></label>
         <button class="icon" data-action="hstep" data-d="0.5" aria-label="+0,5 cm"><ha-icon icon="mdi:plus"></ha-icon></button></span>
         ${draft.error ? `<div class="error">${esc(draft.error)}</div>` : ""}</td>
       <td class="actions"><button class="icon ok" data-action="hsave" title="${esc(t.save)}" aria-label="${esc(t.save)}" ${draft.busy ? "disabled" : ""}><ha-icon icon="mdi:check"></ha-icon></button><button class="icon" data-action="hcancel" title="${esc(t.cancel)}" aria-label="${esc(t.cancel)}"><ha-icon icon="mdi:close"></ha-icon></button></td></tr>`;
@@ -3114,13 +3314,13 @@ mixin(BodyScaleCard, {
           })
           .join("");
         const mid = esc(row.measurement_id);
-        const others = this._data.people.length > 1 && this._can("set_entry") && this._can("write");
+        const others = this._data.people.filter((p) => p.visible).length > 1 && this._can("set_entry") && this._can("write");
         const canDelete = this._can("write");
         const dressed = !!row.clothed;
         const clothes = this._can("set_entry") && row.weight != null
           ? `<button class="icon ${dressed ? "on" : ""}" data-action="clothed" data-mid="${mid}" data-user="${esc(person.id)}" title="${esc(dressed ? t.clothedOn : t.clothedOff)}" aria-label="${esc(dressed ? t.clothedOn : t.clothedOff)}" aria-pressed="${dressed}"><ha-icon icon="${dressed ? "mdi:tshirt-crew" : "mdi:tshirt-crew-outline"}"></ha-icon></button>`
           : "";
-        return `<tr><td class="when">${esc(this._when(row))}</td>${cells}
+        return `<tr><td class="when">${esc(this._when(row)).replace(/^(\S+)\s(.+)$/, "<span>$1</span> <span>$2</span>")}</td>${cells}
           <td class="actions">
             ${clothes}
             ${others ? `<button class="icon" data-action="move" data-mid="${mid}" data-user="${esc(person.id)}" title="${esc(t.move)}" aria-label="${esc(t.move)}"><ha-icon icon="mdi:account-switch-outline"></ha-icon></button>` : ""}
@@ -3186,7 +3386,7 @@ mixin(BodyScaleCard, {
           if (this._dialog === dlg) this._closeDialog();
         } catch (err) {
           dlg.busy = false;
-          dlg.error = err?.message || String(err);
+          dlg.error = this._errorText(err);
           if (this._dialog === dlg) this._renderDialog();
         }
       });
@@ -3283,12 +3483,14 @@ mixin(BodyScaleCard, {
       const row = d.at ? this._heightHistory(person || {}).find((r) => r.at === d.at) : null;
       this._heightRow = { user: d.user, at: d.at || null, v: row ? row.v : this._profileOf(person).heightCm ?? "" };
       this._render();
-      this.shadowRoot.querySelector(".htable .hval input")?.focus();
+      const field = this.shadowRoot.querySelector(".htable .hval input");
+      field?.focus();
+      field?.setSelectionRange(field.value.length, field.value.length);
     } else if (d.action === "hstep") {
       const v = this._heightInput() ?? Number(this._heightRow.v) ?? 0;
       this._heightRow.v = Math.min(250, Math.max(40, Math.round((v + Number(d.d)) * 2) / 2));
       const field = this.shadowRoot.querySelector(".htable .hval input");
-      if (field) field.value = this._heightRow.v;
+      if (field) field.value = this._heightText(this._heightRow.v);
     } else if (d.action === "hcancel") {
       this._heightRow = null;
       this._render();
@@ -3296,8 +3498,7 @@ mixin(BodyScaleCard, {
       this._saveHeightRow();
     } else if (d.action === "curves") {
       const person = this._person(this._selected);
-      const views = person ? this._chartViews(person) : [];
-      const view = views.includes(this._chartView) ? this._chartView : views[0];
+      const view = person ? this._viewOf(person) : null;
       // Curves fade in and out and morph between WHO and DE; the scales stay.
       const fxBefore = this._fxCapture();
       if (d.ref && person) {
@@ -3329,7 +3530,7 @@ mixin(BodyScaleCard, {
       this._render();
     } else if (d.action === "growthon") {
       // Consent to load a growth table, kept per user.
-      saveGlobalOptions(this._hass, { ...globalOptions.values, [`growth_${d.ref}`]: true }).catch((e) => console.warn("body-scale-card: saving failed", e));
+      saveGlobalOptions(this._hass, { [`growth_${d.ref}`]: true }).catch((err) => this._openDialog({ text: `${t.failed} ${this._errorText(err)}` }));
     } else if (d.action === "comppct") {
       this._compPct = !this._compPctOn();
       this._saveFlag("comp-pct", this._compPct);
@@ -3340,6 +3541,7 @@ mixin(BodyScaleCard, {
       }
     } else if (d.action === "chartview") {
       this._chartView = d.view;
+      this._chartViewFor = this._selected;
       this._render();
     } else if (d.action === "period") {
       this._period = d.period;
@@ -3360,7 +3562,7 @@ mixin(BodyScaleCard, {
         Promise.resolve(this._call("set_entry", {
           person_id: d.user, at: row.at, weight: Number(row.weight),
           ...(row.impedance ? { impedance: Number(row.impedance) } : {}), clothed: !row.clothed,
-        })).catch((err) => this._openDialog({ text: `${t.failed} ${err?.message || err}` }));
+        })).catch((err) => this._openDialog({ text: `${t.failed} ${this._errorText(err)}` }));
       }
     } else if (d.action === "legend") {
       this._legendOpen = !this._legendOpen;
@@ -3418,27 +3620,25 @@ mixin(BodyScaleCard, {
       clearTimeout(this._histTimer);
       // Whatever a key was showing ends with the tap; the new choice starts from zero.
       this._clickAt = Date.now();
-      this._autoWake = this._data.next && d.option === this._data.next.attributes.options[0] ? this._clickAt : 0;
+      this._autoWake = d.option === this._data.next?.auto ? this._clickAt : 0;
       this._lastChoice = null;
-      const isHold = d.option === t.hold;
+      const isHold = d.option === HOLD_CHOICE;
       this._hold = null;
       this._holdResult = null;
       if (this._data.next) {
         // A key switches to its mode; pressing the lit one again changes nothing
         // (automatic has a key of its own).
         const nx = this._data.next, cm = Number(this._config.choice_minutes);
-        const person = this._data.people.find((x) => x.name === d.option);
-        const kind = d.option === nx.attributes.options[0] ? "auto" : d.option === nx.attributes.options[1] || isHold ? "guest" : person?.id;
-        const option = isHold ? nx.attributes.options[1] : d.option;
+        const option = isHold ? nx.guest : d.option;
         this._choice = { option, at: Date.now() };
         if (isHold) this._holdStart(this._data);
         // With choice_minutes the card hands the duration of the choice to the integration.
-        const send = this._setNext(nx, kind, option, cm);
+        const send = this._setNext(option, cm);
         Promise.resolve(send)
           .catch((err) => {
             this._choice = null;
             this._render();
-            this._openDialog({ text: `${t.failed} ${err?.message || err}` });
+            this._openDialog({ text: `${t.failed} ${this._errorText(err)}` });
           });
       }
       this._render();
@@ -3467,7 +3667,7 @@ mixin(BodyScaleCard, {
       const label = this._rowLabel(d.user, d.mid);
       this._openDialog({
         text: t.pickTarget(label),
-        targets: this._data.people.filter((p) => p.id !== d.user),
+        targets: this._data.people.filter((p) => p.id !== d.user && p.visible),
         pick: (target) => {
           this._openDialog({
             text: t.confirmMove(label, this._person(d.user)?.name, target.name),
@@ -3512,6 +3712,10 @@ mixin(BodyScaleCard, {
       },
     });
   },
+  // A height in the field: with the language's decimal mark; what is being typed stays.
+  _heightText(v) {
+    return typeof v === "number" ? v.toLocaleString(this._lang, { maximumFractionDigits: 2, useGrouping: false }) : String(v ?? "");
+  },
   _heightInput() {
     const field = this.shadowRoot.querySelector(".htable .hval input");
     const v = field ? Number(String(field.value).replace(",", ".")) : NaN;
@@ -3534,7 +3738,7 @@ mixin(BodyScaleCard, {
       if (this._heightRow === row) this._heightRow = null;
     } catch (err) {
       row.busy = false;
-      row.error = `${this._t.failed} ${err?.message || err}`;
+      row.error = `${this._t.failed} ${this._errorText(err)}`;
     }
     this._render();
   },
@@ -3606,6 +3810,7 @@ mixin(BodyScaleCard, {
   _styles() {
     return `<style>
       :host { display: block; }
+      .card-root { display: contents; }
       ha-card { padding-bottom: 8px; overflow: hidden; }
       .card-header { margin: 0; padding: 16px 16px 4px; font-size: 1.4em; font-weight: 400; }
       .card-header.icon-header { --mdc-icon-size: 48px; color: var(--secondary-text-color); line-height: 0; }
@@ -3622,6 +3827,15 @@ mixin(BodyScaleCard, {
         --key-on: color-mix(in srgb, var(--primary-color) 14%, var(--card-background-color, #fff)); --foot: var(--divider-color, #ccc); }
       .device.theme .display { box-shadow: inset 0 0 0 1px var(--edge); }
       .device.theme .d-weight { color: var(--primary-color); }
+      /* At rest in the theme's text colours: a dimmed primary colour is hard to read on a light surface. */
+      .device.theme { --rest: var(--secondary-text-color, #727272); }
+      .device.theme .key:not(.on):not(.cand) { color: var(--primary-text-color); opacity: 1; }
+      .device.theme .d-hist.off { opacity: 1; }
+      .device.theme .d-hist span:not(.cur) { color: var(--rest); opacity: 0.85; }
+      .device.theme .d-hist span.none { opacity: 0.4; }
+      .device.theme .d-weight.dim { color: var(--rest); opacity: 0.7; }
+      .device.theme .d-m:not(.on):not(.cand):not([data-end]) { color: var(--rest); opacity: 0.85; }
+      .device.theme .d-m.mode:not(.on) { opacity: 1; }
       /* Display with the mode keys as slim bars below it, centred like on a real scale. */
       .device { container-type: inline-size; --key-label: #8e8e93; }
       .device-top { display: flex; flex-direction: column; gap: 3px; width: min(296px, 86%); align-self: center; container-type: inline-size; }
@@ -3693,6 +3907,7 @@ mixin(BodyScaleCard, {
       .device.inv-modes .d-m[data-end] { box-shadow: none; }
       .device.inv-modes .d-m.expiring { animation: rs-pulse 2s ease-in-out infinite; }
       .device.inv-hist .d-hist span.cur { background: var(--led); color: var(--screen); box-shadow: none; text-shadow: none; opacity: 1; }
+      .device.theme.inv-modes .d-m.mode:not(.on) { color: var(--primary-text-color); }
       .lg-m { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 8px; }
       .lg-m.set { background: color-mix(in srgb, var(--lg-fg) 28%, transparent); }
       .lg-m.on { background: var(--lg-fg); }
@@ -3846,8 +4061,21 @@ mixin(BodyScaleCard, {
       .chart { width: 100%; height: auto; display: block; }
       .chart-area { position: relative; }
       .chart-box { container-type: inline-size; }
-      /* Narrow phones: slimmer buttons so view and period stay on one line. */
-      @container (max-width: 360px) { .chart-controls .seg button { min-width: 0; padding: 0 7px; } }
+      /* Phones: slimmer buttons, so views, filters and periods stay on one line in every view. */
+      @container (max-width: 425px) {
+        .chart-controls { flex-wrap: nowrap; column-gap: 4px; }
+        .chart-controls .seg button { position: relative; min-width: 0; padding: 0 6px; }
+        .chart-controls .seg .badge { position: absolute; right: 1px; bottom: -2px; }
+      }
+      @container (max-width: 345px) {
+        .chart-controls .seg button { padding: 0 4px; }
+        .chart-area .chart-head { gap: 4px; }
+        .chart-area .chart-head .chart-title { padding-left: 0; }
+        .chart-area .chart-toggles { gap: 4px; }
+        .chart-head .legend { gap: 4px; }
+        .chart-head .swatch { width: 10px; }
+      }
+      @container (max-width: 300px) { .chart-controls .seg button { padding: 0 1px; } }
       .chart-head { position: absolute; top: 0; left: 0; right: 0; height: ${HEAD_H}px; display: flex; align-items: center; gap: 8px; pointer-events: none; }
       .chart-head .chart-title { padding-left: 4px; }
       .chart-toggles { display: flex; gap: 6px; pointer-events: auto; }
@@ -3874,8 +4102,8 @@ mixin(BodyScaleCard, {
       .chart .dot.right { fill: var(--body-scale-card-second-color, #ff9800); }
       .chart .last.right { stroke: var(--body-scale-card-second-color, #ff9800); }
       .chart .axis.right { fill: var(--body-scale-card-second-color, #ff9800); }
-      .legend { display: inline-flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
-      .legend-label { font-size: 0.8em; color: var(--secondary-text-color); }
+      .legend { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; white-space: nowrap; }
+      .legend-label { font-size: 0.8em; color: var(--secondary-text-color); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
       .legend-value { font-weight: 500; font-variant-numeric: tabular-nums; }
       .legend-ref { display: inline-flex; align-items: center; gap: 1px; font-size: 0.7em; color: var(--secondary-text-color); letter-spacing: 0.3px; --mdc-icon-size: 12px; }
       .legend-ref ha-icon { width: 12px; height: 12px; }
@@ -3926,12 +4154,12 @@ mixin(BodyScaleCard, {
       .chart .axis { fill: var(--secondary-text-color); font-size: 11px; }
       .chart .dot { fill: var(--primary-color); }
       .chart .last { fill: var(--card-background-color, #fff); stroke: var(--primary-color); stroke-width: 2; }
-      .chart-empty { padding: 24px 0; text-align: center; }
+      .chart-empty { padding: 24px 0; box-sizing: border-box; text-align: center; }
       .tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--divider-color); margin-bottom: 8px; }
       .tab { border: none; background: none; padding: 8px 12px; color: var(--secondary-text-color);
              border-bottom: 2px solid transparent; white-space: nowrap; }
       .tab.active { color: var(--primary-color); border-bottom-color: var(--primary-color); font-weight: 500; }
-      .table-wrap { overflow-x: auto; }
+      .table-wrap { overflow-x: auto; container-type: inline-size; }
       table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
       th { text-align: left; font-weight: 500; color: var(--secondary-text-color); padding: 6px 4px;
            border-bottom: 1px solid var(--divider-color); white-space: nowrap; }
@@ -3959,6 +4187,15 @@ mixin(BodyScaleCard, {
       .icon.danger:hover { color: var(--error-color, #db4437); }
       .link { border: none; background: none; color: var(--primary-color); padding: 8px 0; }
       @media (max-width: 480px) { .wide { display: none; } }
+      /* Phones: closer together, so every button of a row is in view. */
+      @container (max-width: 370px) {
+        .actions { font-size: 0; }
+        .actions .icon { padding: 4px 1px; }
+        th, td { padding-left: 2px; padding-right: 2px; }
+        /* Only where the language's date and time leave too little room: time below the date. */
+        td.when { white-space: normal; }
+        td.when span { white-space: nowrap; }
+      }
       .backdrop { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,0.45);
                   display: flex; align-items: center; justify-content: center; padding: 16px; }
       .dialog { background: var(--card-background-color, #fff); color: var(--primary-text-color);
@@ -3971,6 +4208,8 @@ mixin(BodyScaleCard, {
       .btn.primary { background: var(--primary-color); color: var(--text-primary-color, #fff); }
       .btn.primary.danger { background: var(--error-color, #db4437); }
       .btn[disabled] { opacity: 0.5; cursor: default; }
+      /* The collapsible entries below the scale, in line with the sections below them. */
+      .scale-help { padding-top: 0; padding-bottom: 0; }
       .info { margin-top: 12px; border-top: 1px solid var(--divider-color); }
       .info-toggle { display: flex; align-items: center; gap: 8px; width: 100%; border: none; background: none;
                      padding: 12px 0; color: var(--primary-text-color); font-weight: 500; text-align: left; }
@@ -4056,8 +4295,9 @@ mixin(BodyScaleCard, {
       .tile-value { font-size: 1.15em; font-variant-numeric: tabular-nums; }
       .bar { margin: 10px 0 2px; }
       .bands { position: relative; display: flex; height: 18px; border-radius: 9px; overflow: visible; font-size: 0.7em; }
-      .band { display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap;
+      .band { box-sizing: border-box; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap;
               color: #fff; opacity: 0.85; }
+      .band-t[hidden] { display: none; }
       .band:first-child { border-radius: 9px 0 0 9px; }
       .band:last-of-type { border-radius: 0 9px 9px 0; }
       .band.low { background: var(--info-color, #039be5); }
@@ -4105,6 +4345,8 @@ class BodyScaleDashboardStrategy extends HTMLElement {
     const probe = Object.create(BodyScaleCard.prototype);
     probe._config = { language: config.language, sort: config.sort, reference: config.reference, compare_references: config.compare_references, baby_max_months: config.baby_max_months };
     probe._hass = hass;
+    // It is not in the page: nothing to draw, now or later.
+    Object.defineProperties(probe, { isConnected: { value: false }, _render: { value: () => {} } });
     const data = probe._discover();
     const lang = (config.language || hass.locale?.language || hass.language || "en").slice(0, 2);
     const t = uiText(lang);
@@ -4229,12 +4471,9 @@ class BodyScaleCardEditor extends HTMLElement {
     this._draw();
   }
 
-  _globalNote() {
-    const de = (this._hass?.locale?.language || this._hass?.language || "de").startsWith("de");
-    const who = this._hass?.user?.name || "";
-    return de
-      ? ` Gilt für alle Waagen-Karten von ${who ? `Benutzer „${who}“` : "diesem Benutzer"} auf allen Geräten. Gespeichert in den Benutzerdaten von Home Assistant, nicht im YAML der Karte. Steht die Option im YAML einer Karte, gilt dort das YAML.`
-      : ` Applies to all scale cards of ${who ? `user “${who}”` : "this user"} on all devices. Stored in Home Assistant's user data, not in the card's YAML. If the option is in a card's YAML, the YAML wins there.`;
+  _globalNote(tx) {
+    const name = this._hass?.user?.name;
+    return ` ${i18nFill(tx.globalNote, { who: name ? i18nFill(tx.globalNoteUser, { name }) : tx.globalNoteThisUser })}`;
   }
 
   _draw() {
@@ -4252,13 +4491,12 @@ class BodyScaleCardEditor extends HTMLElement {
     this._form.data = this._data();
     this._form.schema = this._schema(tx);
     this._form.computeLabel = (item) => tx.labels[item.name] || item.name;
-    this._form.computeHelper = (item) => (tx.helpers[item.name] || "") + (GLOBAL_KEYS.includes(item.name) ? this._globalNote() : "");
+    this._form.computeHelper = (item) => (tx.helpers[item.name] || "") + (GLOBAL_KEYS.includes(item.name) ? this._globalNote(tx) : "");
   }
 
   _changed(value) {
     const next = { ...this._config };
-    const globals = { ...globalOptions.values };
-    let globalChanged = false;
+    const globals = {};
     for (const [key, val] of Object.entries(value || {})) {
       if (key === "key_timer" && val === "custom") continue;
       if (GLOBAL_KEYS.includes(key)) {
@@ -4266,9 +4504,7 @@ class BodyScaleCardEditor extends HTMLElement {
         const current = this._config[key] ?? globalOptions.values[key] ?? EDITOR_DEFAULTS[key];
         if (val !== current) {
           const dflt = EDITOR_DEFAULTS[key] !== undefined && EDITOR_DEFAULTS[key] === val;
-          if (dflt || val === undefined || val === null || val === "") delete globals[key];
-          else globals[key] = val;
-          globalChanged = true;
+          globals[key] = dflt || val === null || val === "" ? undefined : val;
           delete next[key];
         }
         continue;
@@ -4278,7 +4514,7 @@ class BodyScaleCardEditor extends HTMLElement {
       if (empty || isDefault) delete next[key];
       else next[key] = val;
     }
-    if (globalChanged && this._hass) {
+    if (Object.keys(globals).length && this._hass) {
       saveGlobalOptions(this._hass, globals).catch((err) => console.warn("body-scale-card: saving user-wide options failed", err));
     }
     this._config = next;
@@ -4289,18 +4525,52 @@ class BodyScaleCardEditor extends HTMLElement {
 /*
  * Module register: register the elements
  *
- * Defines the custom elements (each on its own, so an older copy cannot block the others),
+ * Defines the custom elements, deals with a second copy of the card on the same page,
  * adds the card to the card picker and logs the version.
  */
 
-// Each element on its own: an older copy of the card loaded first (e.g. a
-// leftover dashboard resource) must not keep the strategy from registering.
-const define = (name, cls) => {
-  if (!customElements.get(name)) customElements.define(name, cls);
+// The integration serves a copy of the card and HACS may install another one. A browser
+// registers a name only once, so the copy loaded first stays the element.
+const CARD_ELEMENTS = {
+  "ll-strategy-dashboard-body-scale-card-dashboard": BodyScaleDashboardStrategy,
+  "body-scale-card-editor": BodyScaleCardEditor,
+  "body-scale-card": BodyScaleCard,
 };
-define("ll-strategy-dashboard-body-scale-card-dashboard", BodyScaleDashboardStrategy);
-define("body-scale-card-editor", BodyScaleCardEditor);
-define("body-scale-card", BodyScaleCard);
+
+function newerVersion(a, b) {
+  const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number);
+  for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  return false;
+}
+
+// Gives the registered class the methods of this copy (its instances find them there).
+function takeOver(there, cls) {
+  const copy = (from, to, skip) => {
+    for (const [key, d] of Object.entries(Object.getOwnPropertyDescriptors(from))) if (!skip.includes(key)) Object.defineProperty(to, key, d);
+  };
+  copy(cls.prototype, there.prototype, ["constructor"]);
+  copy(cls, there, ["prototype", "length", "name"]);
+}
+
+function registerElements() {
+  const there = customElements.get("body-scale-card");
+  // Each element on its own: a very old copy may not have all of them.
+  for (const [name, cls] of Object.entries(CARD_ELEMENTS)) if (!customElements.get(name)) customElements.define(name, cls);
+  if (!there) return;
+  const other = there.version;
+  if (other === VERSION) {
+    console.info(`body-scale-card: version ${VERSION} is loaded twice (integration and HACS or dashboard resource); one copy is enough.`);
+    return;
+  }
+  // A newer copy takes over while no card has been drawn yet. Copies before 0.1.2 cannot
+  // be taken over, and a card in use is left alone.
+  const wins = !!other && newerVersion(VERSION, other) && there.canTakeOver === true && !there.used;
+  if (wins) for (const [name, cls] of Object.entries(CARD_ELEMENTS)) if (customElements.get(name) !== cls) takeOver(customElements.get(name), cls);
+  console.warn(`body-scale-card: two different copies of the card are loaded: ${other || "0.1.1 or older"} (first) and ${VERSION}. `
+    + `In use is ${wins ? VERSION : other || "the older one"}. The scale integration brings a copy of its own; a second one comes from HACS or a dashboard resource. `
+    + "Update or remove one of them.");
+}
+registerElements();
 window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === "body-scale-card")) {
   window.customCards.push({

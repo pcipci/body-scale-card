@@ -17,7 +17,7 @@
       ["fi", "Filtre impédance : tous, seulement avec ou seulement sans impédance. Valable uniquement pour la composition corporelle (graisse, eau, muscles), les seules valeurs qui ont besoin de l’impédance. Le poids, l’IMC et la taille n’en dépendent pas."],
       ["fnote", "Avec un filtre, seules comptent les entrées individuelles enregistrées (aussi loin que l’intégration les conserve), pas les statistiques à long terme ; une note sous le graphique indique le début. Si aucune entrée ne convient, le graphique reste vide. La taille n’a pas de filtre."],
       ["grid", "Grille activée/désactivée."],
-      ["curves", "Courbes activées/désactivées. Adultes : plages d’IMC. Enfants : deux boutons WHO et DE (Kromeyer-Hauschild) ; un appui choisit la référence, un second masque les courbes."],
+      ["curves", "Courbes oui/non (enfants seulement) : deux boutons WHO et DE (Kromeyer-Hauschild) ; un appui choisit la référence, un second masque les courbes. Les adultes voient les plages d’IMC sans bouton."],
       ["_", "Tableau sous le graphique (une ligne par mesure)"],
       ["tshirt", "T-shirt : pesé avec vêtements (plein) ou sans (contour). Un appui bascule ; la mesure est enregistrée de nouveau avec la même heure et remplace l’ancienne."],
       ["move", "Déplacer : donne la mesure à une autre personne (son profil recalcule les valeurs corporelles), après confirmation."],
@@ -37,7 +37,7 @@
       ["open", "Incertain", "Si personne ou plusieurs correspondent, la mesure reste ouverte. Les personnes sans valeurs et la plus proche clignotent en alternance avec la touche invité. Toucher une personne = attribuer, touche invité = garder comme invité, non enregistré."],
       ["guest", "Invité", "Poids uniquement, rien n’est enregistré."],
       ["baby", "Bébé/animal", "Deux étapes : d’abord seul, puis en tenant le bébé/animal. L’écran affiche la différence. Si un bébé (moins de 2 ans) existe comme personne, sa touche clignote en alternance avec la touche invité : toucher le bébé = enregistrer le poids seulement, touche invité = ne pas enregistrer."],
-      ["timer", "Temps écoulé", "Le temps d’une personne se voit sur sa touche allumée : son cadre s’amincit (par défaut, `key_timer`), en option un contour recule ou la touche s’assombrit. L’invité et le bébé/animal montrent leur temps sur leur symbole à l’écran : son cadre clignote la dernière minute. L’automatique ne clignote jamais. Les trois touches de mode ne s’allument jamais. Il y a quatre durées : présélection (temps d’attente, réglé avec `choice_minutes`), puis Automatique actif (même durée), le résultat (`display_hold`) et l’historique (`history_hold`)."],
+      ["timer", "Temps écoulé", "Le temps d’une personne se voit sur sa touche allumée : son cadre s’amincit (par défaut, key_timer), en option un contour recule ou la touche s’assombrit. L’invité et le bébé/animal montrent leur temps sur leur symbole à l’écran : son cadre clignote la dernière minute. L’automatique ne clignote jamais. Les trois touches de mode ne s’allument jamais. Il y a quatre durées : présélection (temps d’attente, réglé avec choice_minutes), puis Automatique actif (même durée), le résultat (display_hold) et l’historique (history_hold)."],
       ["sync", "Peser de nouveau", "Remonter peu après remplace la mesure précédente."],
       ["hist", "Mesures précédentes", "Les chiffres 1–10 en haut de l’écran les rappellent. Un second appui, ou history_hold secondes plus tard (30 par défaut), revient à l’état précédent."],
       ["fat", "Graisse corporelle", "Méthode 1 (standard), 2 (alternative) ou athlète. Sans impédance (chaussettes, chaussures) poids uniquement."],
@@ -85,7 +85,7 @@
       "dim": "Réglé, au repos : le symbole du mode (par ex. Automatique au repos) a un fond atténué, sinon seul le symbole atténué est visible.",
       "lit": "Actif : le symbole à l’écran a un fond clair tant que le mode attend une mesure ou appartient au résultat. La touche de la personne s’allume. Les touches de mode restent sombres."
     },
-    "howInv": {"timer": "Le temps d’une personne se voit sur sa touche allumée (cadre, contour ou assombrissement, `key_timer`). L’invité et le bébé/animal montrent leur temps sur leur symbole à l’écran : la dernière minute, le champ rempli pulse lentement (clair et atténué). L’automatique ne clignote jamais. Il y a quatre durées : présélection (`choice_minutes`), puis Automatique actif (même durée), le résultat (`display_hold`) et l’historique (`history_hold`)."},
+    "howInv": {"timer": "Le temps d’une personne se voit sur sa touche allumée (cadre, contour ou assombrissement, key_timer). L’invité et le bébé/animal montrent leur temps sur leur symbole à l’écran : la dernière minute, le champ rempli pulse lentement (clair et atténué). L’automatique ne clignote jamais. Il y a quatre durées : présélection (choice_minutes), puis Automatique actif (même durée), le résultat (display_hold) et l’historique (history_hold)."},
     "carriedFrom": "Au {when} (dernière mesure avec cette valeur)",
     "holdSame": "Les deux mesures sont presque égales : le bébé/animal était-il sur la balance ? Rien à enregistrer.",
     "replaced": "remplace la mesure d’il y a un instant",
@@ -126,6 +126,9 @@
     "pickTarget": "Déplacer la mesure du {m} vers :",
     "notFound": "Aucune balance trouvée. L’intégration propose-t-elle l’interface de balance (S) et Home Assistant a-t-il été redémarré ?",
     "failed": "Cela n’a pas fonctionné :",
+    "errors": {
+      "private_person": "Cette personne est privée : seuls son propre compte et les administrateurs peuvent faire cela."
+    },
     "cols": {"weight": "Poids", "body_mass_index": "IMC", "body_fat_percentage": "Graisse", "muscle_mass": "Muscles", "body_water_percentage": "Eau", "skeletal_muscle_percentage": "Musc. squel.", "bone_mass": "Os", "protein_percentage": "Protéines", "basal_metabolic_rate": "Métab. base", "fat_free_mass": "Sans graisse", "visceral_fat": "Viscéral", "subcutaneous_fat_percentage": "Sous-cut.", "metabolic_age": "Âge métab.", "impedance": "Impédance"}
   },
   "info": {
@@ -200,6 +203,9 @@
     "percentileOther": " Selon {name} : percentile {p}."
   },
   "editor": {
+    "globalNote": "S’applique à toutes les cartes de balance de {who} sur tous les appareils. Enregistré dans les données utilisateur de Home Assistant, pas dans le YAML de la carte. Si l’option figure dans le YAML d’une carte, c’est lui qui s’applique.",
+    "globalNoteUser": "l’utilisateur « {name} »",
+    "globalNoteThisUser": "cet utilisateur",
     "groups": {"basic": "Général", "look": "Apparence", "sections": "Sections", "times": "Durées", "timer": "Comportement des touches", "global": "Pour toutes les cartes (enfants, reconnaissance)", "scale": "Balance", "view": "Apparence"},
     "labels": {
       "title": "Titre", "person": "Seulement cette personne", "rows": "Lignes avant « afficher plus »", "values_max_age_days": "Reprendre les valeurs sans impédance (jours)", "language": "Langue", "sort": "Ordre des personnes", "skin": "Aspect de la balance", "mode_field_width": "Largeur du cadre et du champ de mode", "invert_brightness": "Luminosité du mode actif (inversé)", "invert_modes": "Modes inversés (bas de l’écran)", "invert_history": "Numéro d’historique inversé (haut de l’écran)", "overview": "Aperçu au lieu d’onglets", "list": "Lignes dans l’aperçu", "hide_empty_pending": "Masquer les mesures ouvertes vides", "pending": "Mesures ouvertes", "next_user": "Afficher la balance", "chart": "Graphique", "profile": "Ligne de profil", "info": "Valeurs et explications", "grid": "Grille du graphique", "curves": "Courbes des enfants", "display_hold": "Afficher le résultat (minutes)", "history_hold": "Afficher l’historique (secondes)", "choice_minutes": "Durée d’une présélection (minutes)", "refresh_seconds": "Redessiner toutes les (secondes)", "key_timer": "Temps restant sur la touche de la personne", "key_blink": "La touche de la personne clignote la dernière minute", "blink_tolerance_kg": "Clignoter pour une mesure ouverte à moins de (kg)", "baby_max_months": "Bébé/animal jusqu’à l’âge de (mois)", "reference": "Référence pour les enfants", "compare_references": "Comparer les deux références", "growth_who": "Utiliser les données de croissance OMS", "growth_kh": "Utiliser les données Kromeyer-Hauschild", "directory": "Entité répertoire"
@@ -217,12 +223,12 @@
       "invert_modes": "Désactivé (actuel) : le symbole du mode actif s’allume, le mode réglé a un cadre, la dernière minute le cadre clignote. Activé : le symbole est sombre sur un champ rempli (actif clair, réglé et au repos atténué), la dernière minute le champ pulse lentement. La légende s’adapte.",
       "invert_history": "Désactivé (actuel) : le chiffre 1–10 rappelé a un cadre. Activé : le chiffre est sombre sur un champ clair. Il s’estompe avec le temps. La légende s’adapte.",
       "overview": "Une ligne par personne avec le dernier poids au lieu d’onglets et de graphique.",
-      "list": "Dans l’aperçu : désactivé = seulement la balance, les touches de personnes mènent aux vues (liens en YAML : `links`).",
+      "list": "Dans l’aperçu : désactivé = seulement la balance, les touches de personnes mènent aux vues (liens en YAML : links).",
       "hide_empty_pending": "Masquer la section des mesures ouvertes tant que rien n’est ouvert.",
       "pending": "Section avec les mesures ouvertes, pas encore attribuées.",
       "next_user": "Désactivé = toute la balance (écran, touches de mode, touches de personnes) est masquée. Sans elle, rien ne peut être présélectionné.",
       "key_blink": "En plus du type choisi, la touche clignote la dernière minute. Désactivé par défaut.",
-      "chart": "Graphique d’historique sous le tableau.",
+      "chart": "Graphique d’historique au-dessus du tableau.",
       "profile": "Ligne avec âge, taille et méthode de graisse sous le nom.",
       "info": "Tuiles de valeurs avec évaluation et la section repliable « Comment la balance calcule ».",
       "grid": "Désactivé = graphique sans grille et sans bouton de grille.",

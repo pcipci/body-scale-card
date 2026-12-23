@@ -16,6 +16,20 @@ function niceTicks(v0, v1, count) {
   return out;
 }
 
+// The part of a line (oldest first) from `from` on. Its start lies on the way from the
+// entry before to the first one after it, so the slope is the real one; held flat when
+// nothing follows.
+function clipLine(points, from) {
+  const out = points.filter((p) => p.t >= from);
+  const before = points.filter((p) => p.t < from).pop();
+  if (before) {
+    const next = out[0];
+    const v = next ? before.v + ((next.v - before.v) * (from - before.t)) / (next.t - before.t) : before.v;
+    out.unshift({ t: from, v, synthetic: true });
+  }
+  return out;
+}
+
 // Month starts (or year starts over long spans) between t0 and t1, at most ~8.
 function timeTicks(t0, t1) {
   const span = t1 - t0;

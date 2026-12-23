@@ -55,7 +55,7 @@
       ],
       [
         "curves",
-        "Kurven ein/aus. Erwachsene: BMI-Bereiche. Kinder: zwei Knöpfe WHO und DE (Kromeyer-Hauschild), Antippen wählt die Referenz, nochmal Antippen blendet die Kurven aus."
+        "Kurven ein/aus (nur bei Kindern): zwei Knöpfe WHO und DE (Kromeyer-Hauschild), Antippen wählt die Referenz, nochmal Antippen blendet die Kurven aus. Erwachsene sehen die BMI-Bereiche ohne Knopf."
       ],
       [
         "_",
@@ -133,7 +133,7 @@
       [
         "timer",
         "Zeitablauf",
-        "Die Zeit einer Person zeigt ihre leuchtende Taste: der Rahmen wird dünner (Standard, `key_timer`), optional läuft ein Rand zurück oder die Taste dunkelt ab. Gast und Baby/Tier zeigen die Zeit am Symbol im Display: in der letzten Minute blinkt sein Rahmen. Automatik blinkt nie. Die drei Modustasten selbst leuchten nie. Es gibt vier Zeiten: Vorwahl (Wartezeit, einstellbar mit `choice_minutes`), danach Automatik aktiv (dieselbe Zeit), das Ergebnis (`display_hold`) und die Historie (`history_hold`)."
+        "Die Zeit einer Person zeigt ihre leuchtende Taste: der Rahmen wird dünner (Standard, key_timer), optional läuft ein Rand zurück oder die Taste dunkelt ab. Gast und Baby/Tier zeigen die Zeit am Symbol im Display: in der letzten Minute blinkt sein Rahmen. Automatik blinkt nie. Die drei Modustasten selbst leuchten nie. Es gibt vier Zeiten: Vorwahl (Wartezeit, einstellbar mit choice_minutes), danach Automatik aktiv (dieselbe Zeit), das Ergebnis (display_hold) und die Historie (history_hold)."
       ],
       [
         "sync",
@@ -286,7 +286,7 @@
       "lit": "Aktiv: Das Symbol im Display ist hell hinterlegt, wenn der Modus auf eine Messung wartet oder zum Ergebnis gehört. Die Personentaste leuchtet. Die Modustasten bleiben dunkel."
     },
     "howInv": {
-      "timer": "Die Zeit einer Person zeigt ihre leuchtende Taste (Rahmen, Ring oder Abdunkeln, `key_timer`). Gast und Baby/Tier zeigen die Zeit am Symbol im Display: In der letzten Minute pulsiert das gefüllte Feld langsam (hell und gedimmt). Automatik blinkt nie. Es gibt vier Zeiten: Vorwahl (`choice_minutes`), danach Automatik aktiv (dieselbe Zeit), das Ergebnis (`display_hold`) und die Historie (`history_hold`)."
+      "timer": "Die Zeit einer Person zeigt ihre leuchtende Taste (Rahmen, Ring oder Abdunkeln, key_timer). Gast und Baby/Tier zeigen die Zeit am Symbol im Display: In der letzten Minute pulsiert das gefüllte Feld langsam (hell und gedimmt). Automatik blinkt nie. Es gibt vier Zeiten: Vorwahl (choice_minutes), danach Automatik aktiv (dieselbe Zeit), das Ergebnis (display_hold) und die Historie (history_hold)."
     },
     "carriedFrom": "Stand {when} (letzte Messung mit diesem Wert)",
     "holdSame": "Beide Messungen fast gleich: Wurde das Baby/Tier mitgewogen? Nichts zu speichern.",
@@ -412,6 +412,9 @@
       "subcutaneous_fat_percentage": "Unterhaut",
       "metabolic_age": "Stoffw.-Alter",
       "impedance": "Impedanz"
+    },
+    "errors": {
+      "private_person": "Diese Person ist privat: Nur ihr eigener Benutzer und Administratoren dürfen das."
     }
   },
   "info": {
@@ -423,9 +426,9 @@
       "veryHigh": "hoch"
     },
     "bmiBands": [
-      "Unter-",
-      "Normal-",
-      "Über-",
+      "Untergewicht",
+      "Normalgewicht",
+      "Übergewicht",
       "Adipositas"
     ],
     "howTitle": "So rechnet die Waage",
@@ -627,7 +630,9 @@
       "blink_tolerance_kg": "Blinken bei offener Messung ab Abweichung (kg)",
       "baby_max_months": "Baby/Tier bis Alter (Monate)",
       "reference": "Referenz für Kinder",
-      "compare_references": "Beide Referenzen vergleichen", "growth_who": "WHO-Wachstumsdaten verwenden", "growth_kh": "Kromeyer-Hauschild-Daten verwenden",
+      "compare_references": "Beide Referenzen vergleichen",
+      "growth_who": "WHO-Wachstumsdaten verwenden",
+      "growth_kh": "Kromeyer-Hauschild-Daten verwenden",
       "directory": "Verzeichnis-Entität"
     },
     "helpers": {
@@ -643,12 +648,12 @@
       "invert_modes": "Aus (heute): Das Symbol des aktiven Modus leuchtet, der eingestellte Modus hat einen Rahmen, in der letzten Minute blinkt der Rahmen. An: Das Symbol steht dunkel auf gefülltem Feld (aktiv hell, eingestellt ruhend gedimmt), in der letzten Minute pulsiert das Feld langsam. Die Legende passt sich an.",
       "invert_history": "Aus (heute): Die aufgerufene Zahl 1–10 hat einen Rahmen. An: Die Zahl steht dunkel auf hellem Feld. Sie wird über die Zeit blasser. Die Legende passt sich an.",
       "overview": "Eine Zeile je Person mit letztem Gewicht statt Reiter und Diagramm.",
-      "list": "In der Übersicht: aus = nur die Waage, die Personentasten führen zu den Ansichten (Verknüpfungen im YAML: `links`).",
+      "list": "In der Übersicht: aus = nur die Waage, die Personentasten führen zu den Ansichten (Verknüpfungen im YAML: links).",
       "hide_empty_pending": "Den Bereich „Offene Messungen“ ausblenden, solange nichts offen ist.",
       "pending": "Bereich mit offenen, noch nicht zugeordneten Messungen.",
       "next_user": "Aus = die ganze Waage (Display, Modustasten, Personentasten) wird ausgeblendet. Ohne sie lässt sich nicht vorwählen.",
       "key_blink": "Zusätzlich zur gewählten Art blinkt die Taste in der letzten Minute. Standard aus.",
-      "chart": "Verlaufsdiagramm unter der Tabelle.",
+      "chart": "Verlaufsdiagramm über der Tabelle.",
       "profile": "Zeile mit Alter, Größe und Fett-Methode unter dem Namen.",
       "info": "Wertekacheln mit Bewertung und der einklappbare Abschnitt „So rechnet die Waage“.",
       "grid": "Aus = Diagramm ohne Raster und ohne Raster-Knopf.",
@@ -661,7 +666,9 @@
       "blink_tolerance_kg": "Bei einer offenen Messung blinken die Vorschläge und jede Person, deren letztes Gewicht höchstens so weit abweicht.",
       "baby_max_months": "Personen unter diesem Alter bekommen das Baby/Tier-Ergebnis zum Speichern angeboten.",
       "reference": "WHO 2007: internationale Referenz, 5–19 Jahre. Kromeyer-Hauschild: deutsche Referenz, 0–18 Jahre. Sie bestimmt Perzentile, Bewertung und Kurven.",
-      "compare_references": "Beide Referenzen nebeneinander zeigen (Diagramm, BMI-Erklärung).", "growth_who": "Lädt die WHO-Tabelle 2007 (de Onis et al., Lizenz CC BY-NC-SA 3.0 IGO: Namensnennung, nicht kommerziell, gleiche Bedingungen) aus der Datei neben der Karte. Nötig für Perzentile und Kurven bei Kindern. Wird nur geladen, wenn hier aktiviert.", "growth_kh": "Lädt die Tabelle von Kromeyer-Hauschild 2001 (Lizenz GPL-3.0-or-later, wie im R-Paket childsds) aus der Datei neben der Karte. Nötig für Perzentile und Kurven nach der deutschen Referenz. Wird nur geladen, wenn hier aktiviert.",
+      "compare_references": "Beide Referenzen nebeneinander zeigen (Diagramm, BMI-Erklärung).",
+      "growth_who": "Lädt die WHO-Tabelle 2007 (de Onis et al., Lizenz CC BY-NC-SA 3.0 IGO: Namensnennung, nicht kommerziell, gleiche Bedingungen) aus der Datei neben der Karte. Nötig für Perzentile und Kurven bei Kindern. Wird nur geladen, wenn hier aktiviert.",
+      "growth_kh": "Lädt die Tabelle von Kromeyer-Hauschild 2001 (Lizenz GPL-3.0-or-later, wie im R-Paket childsds) aus der Datei neben der Karte. Nötig für Perzentile und Kurven nach der deutschen Referenz. Wird nur geladen, wenn hier aktiviert.",
       "directory": "Nur nötig, wenn die Karte das Verzeichnis nicht selbst findet."
     },
     "options": {
@@ -691,6 +698,9 @@
         "who": "WHO 2007",
         "kh": "Kromeyer-Hauschild"
       }
-    }
+    },
+    "globalNote": "Gilt für alle Waagen-Karten von {who} auf allen Geräten. Gespeichert in den Benutzerdaten von Home Assistant, nicht im YAML der Karte. Steht die Option im YAML einer Karte, gilt dort das YAML.",
+    "globalNoteUser": "Benutzer „{name}“",
+    "globalNoteThisUser": "diesem Benutzer"
   }
 }
