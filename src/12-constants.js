@@ -95,6 +95,9 @@ const RETRY_MS = 10000;
 const HOLD_MS = 800;
 // Height of the band above the plot that holds the graph's title and toggles.
 const HEAD_H = 38;
+// Free space right of the graph (percentile and range names stand there). The same in
+// every view, so the line and the dates stay in place when the view is switched.
+const CHART_RIGHT = 50;
 
 const METRIC_ICONS = {
   body_mass_index: "body_scale:bmi", body_fat_percentage: "body_scale:body-fat", body_water_percentage: "mdi:water-percent",

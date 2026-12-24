@@ -47,7 +47,7 @@
       ],
       [
         "fnote",
-        "With a filter only the stored single entries count (as far back as the integration keeps them), not the long-term statistics; a note under the chart gives the start. If no entry fits, the chart stays empty. Height has no filters."
+        "With a filter only the stored single entries count (as far back as the integration keeps them), not the long-term statistics; a note under the chart gives the start. If no entry fits, the chart stays empty. A filter that does not apply to the view is greyed out."
       ],
       [
         "grid",
@@ -307,8 +307,8 @@
       "with": "Only readings with impedance",
       "without": "Only readings without impedance"
     },
-    "filterHint": "With a filter only the stored single entries count, from {date}.",
-    "filterNone": "With a filter only stored single entries count; there are none yet.",
+    "filterHint": "Stored single entries only, from {date}",
+    "filterNone": "No stored single entries yet",
     "filterEmpty": "With this filter there are no entries with these values. Body values exist only for readings with impedance.",
     "clothedOn": "Weighed with clothes (tap: without)",
     "clothedOff": "Weighed without clothes (tap: with clothes)",
@@ -355,7 +355,7 @@
     "heightAsk": "How tall is {name} now?",
     "heightEdit": "Change height",
     "heightAdd": "Enter height",
-    "change": "Change",
+    "change": "Change", "percentileShort": "Percentile",
     "confirmDelHeight": "Delete the height from {h} for {p}?",
     "private": "Only visible to this person and admins",
     "newMeasurement": "new measurement",

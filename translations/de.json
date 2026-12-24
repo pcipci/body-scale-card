@@ -47,7 +47,7 @@
       ],
       [
         "fnote",
-        "Mit einem Filter zählen nur die gespeicherten Einzelmessungen (so weit, wie die Integration sie aufbewahrt), nicht die Langzeitstatistik; ein Hinweis unter dem Diagramm nennt den Beginn. Gibt es keine passenden Einträge, bleibt das Diagramm leer. Die Größe hat keine Filter."
+        "Mit einem Filter zählen nur die gespeicherten Einzelmessungen (so weit, wie die Integration sie aufbewahrt), nicht die Langzeitstatistik; ein Hinweis unter dem Diagramm nennt den Beginn. Gibt es keine passenden Einträge, bleibt das Diagramm leer. Ein Filter, der für die Ansicht nicht gilt, ist ausgegraut."
       ],
       [
         "grid",
@@ -307,8 +307,8 @@
       "with": "Nur Messungen mit Impedanz",
       "without": "Nur Messungen ohne Impedanz"
     },
-    "filterHint": "Mit Filter zählen nur die gespeicherten Einzelmessungen, ab {date}.",
-    "filterNone": "Mit Filter zählen nur gespeicherte Einzelmessungen, es gibt noch keine.",
+    "filterHint": "Nur gespeicherte Einzelmessungen ab {date}",
+    "filterNone": "Noch keine gespeicherten Einzelmessungen",
     "filterEmpty": "Mit diesem Filter gibt es keine Einträge mit diesen Werten. Körperwerte gibt es nur bei Messungen mit Impedanz.",
     "clothedOn": "Mit Kleidung gewogen (tippen: ohne)",
     "clothedOff": "Ohne Kleidung gewogen (tippen: mit Kleidung)",
@@ -355,7 +355,7 @@
     "heightAsk": "Wie groß ist {name} jetzt?",
     "heightEdit": "Größe ändern",
     "heightAdd": "Größe eintragen",
-    "change": "Veränderung",
+    "change": "Änderung", "percentileShort": "Perzentile",
     "confirmDelHeight": "Größe vom {h} bei {p} löschen?",
     "private": "Nur für diese Person und Admins sichtbar",
     "newMeasurement": "neue Messung",

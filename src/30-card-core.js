@@ -213,7 +213,8 @@ class BodyScaleCard extends HTMLElement {
   }
 
   // What the reader was doing and a redraw would lose: the sideways position of the
-  // table and the tabs, and the cursor in the height being typed.
+  // table and the tabs, the cursor in the height being typed and, with the keyboard,
+  // the button in focus.
   _uiState() {
     const root = this.shadowRoot;
     const field = root.activeElement?.matches?.(".hval input") ? root.activeElement : null;
@@ -221,6 +222,7 @@ class BodyScaleCard extends HTMLElement {
       table: this._tableId, left: root.querySelector(".table-wrap")?.scrollLeft || 0,
       tabs: root.querySelector(".tabs")?.scrollLeft || 0,
       cursor: field && [field.selectionStart, field.selectionEnd],
+      focus: root.activeElement?.matches?.("[data-action]:focus-visible") ? this._controlId(root.activeElement) : null,
     };
   }
 
@@ -235,6 +237,12 @@ class BodyScaleCard extends HTMLElement {
       field.focus({ preventScroll: true });
       field.setSelectionRange(...ui.cursor);
     }
+    if (ui.focus) [...root.querySelectorAll("[data-action]")].find((el) => this._controlId(el) === ui.focus)?.focus({ preventScroll: true });
+  }
+
+  // The same control before and after a redraw.
+  _controlId(el) {
+    return ["action", "user", "option", "view", "period", "kind", "ref", "metric", "mid", "at", "i", "d"].map((k) => el.dataset[k] ?? "").join("|");
   }
 }
 

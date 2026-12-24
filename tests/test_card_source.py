@@ -1,8 +1,10 @@
 """What the card source must (not) contain: names, interface use, capabilities."""
 
+import re
 from pathlib import Path
 
-SRC = (Path(__file__).resolve().parent.parent / "dist" / "body-scale-card.js").read_text()
+ROOT = Path(__file__).resolve().parent.parent
+SRC = (ROOT / "dist" / "body-scale-card.js").read_text()
 
 
 def test_names():
@@ -31,3 +33,18 @@ def test_parts_follow_capabilities():
 
 def test_no_brand_in_texts():
     assert "Renpho-App" not in SRC and "Renpho app" not in SRC and "Renpho-Waage" not in SRC
+
+
+def test_views_share_one_right_margin():
+    """The graph must not change its width between views (it used to jump)."""
+    chart = (ROOT / "src" / "46-card-chart.js").read_text()
+    assert len(re.findall(r"\bR = CHART_RIGHT\b", chart)) == 2
+    assert not re.search(r"\bR = (?!CHART_RIGHT)", chart)
+
+
+def test_text_sizes_below_the_scale():
+    """Below the scale only the shared text steps are used, no size of its own per element."""
+    css = (ROOT / "src" / "54-card-styles.js").read_text()
+    for name in (".val-name", ".val-status", ".legend-label", ".unit", ".delta", ".chart .axis", ".small", ".tag"):
+        rule = re.search(r"\n      " + re.escape(name) + r" \{[^}]*font-size: ([^;]+);", css)
+        assert rule and rule.group(1) == "var(--t3)", name

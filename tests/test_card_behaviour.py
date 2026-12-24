@@ -214,3 +214,16 @@ def test_person_with_the_id_of_a_mode_gets_open_readings():
     """)
     assert [x for x in got if x[0]] == [[True, "assign", "auto"], [True, "assign", "guest"]]
     assert [x[1] for x in got if not x[0]] == ["discard", "next", "next"]
+
+
+def test_control_keeps_its_id_over_a_redraw():
+    """With the keyboard the focus goes back to the same button after a redraw."""
+    got = run("""
+      const c = cardOf(load(), hassOf(directory([person("a", "Ann")])));
+      const el = (dataset) => ({ dataset });
+      const id = (d) => c._controlId(el(d));
+      out([id({ action: "filter", kind: "clothed" }) === id({ kind: "clothed", action: "filter" }),
+        id({ action: "filter", kind: "clothed" }) === id({ action: "filter", kind: "impedance" }),
+        id({ action: "period", period: "year" }) === id({ action: "period", period: "month" })]);
+    """)
+    assert got == [True, False, False]

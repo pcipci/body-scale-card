@@ -318,7 +318,9 @@ mixin(BodyScaleCard, {
     const babyList = babyPeople.map((x) => x.id);
     const blink = openId ? [...candList, guest] : babyList.length ? [...babyList, guest] : [];
     // Last row: the three modes as symbols, each above its slim key.
-    const cycle = (i, n) => (n > 1 ? `style="animation: rs${n} ${n}s step-end infinite; animation-delay: -${(n - i) % n}s"` : "");
+    // The turns follow the clock, so a redraw goes on where the blinking was.
+    const clock = Date.now() / 1000;
+    const cycle = (i, n) => (n > 1 ? `style="animation: rs${n} ${n}s step-end infinite; animation-delay: -${((clock + n - i) % n).toFixed(3)}s"` : "");
     const mode = (opt, i, title) => {
       const blinking = blink.length && opt === guest;
       const timed = lit === opt && end != null;

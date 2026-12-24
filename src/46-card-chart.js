@@ -52,7 +52,7 @@ mixin(BodyScaleCard, {
   // The kilogram stack as SVG: fat-free mass below, fat above, the top edge is the weight.
   _stackSvg(pts, grid, t) {
     const W = Math.max(280, Math.min(900, (this.offsetWidth || 600) - 32));
-    const H = (W < 450 ? 170 : 200) + HEAD_H, L = 40, R = 12, T = HEAD_H + 6, B = 22;
+    const H = (W < 450 ? 170 : 200) + HEAD_H, L = 40, R = CHART_RIGHT, T = HEAD_H + 6, B = 22;
     const t0 = pts[0].t, t1 = pts[pts.length - 1].t;
     const x = (tm) => L + ((tm - t0) / Math.max(t1 - t0, 1)) * (W - L - R);
     const hi = Math.max(...pts.map((p) => p.ffm + p.fat));
@@ -353,9 +353,8 @@ mixin(BodyScaleCard, {
       const filtered = this._effFilter(person);
       svg = `<div class="muted chart-empty" style="height:${chartH + HEAD_H}px;padding-top:${HEAD_H + 24}px">${esc(filtered.clothed !== "any" || filtered.impedance !== "any" ? t.filterEmpty : t.noChart)}</div>`;
     } else {
-      const hasRight = drawn.some((l) => l.side === "right") || !!bandRows || zonesOn || !!kid;
       // The top band holds the title and the display toggles (see chart-head).
-      const H = chartH + HEAD_H, L = 40, R = zonesOn ? 50 : hasRight ? 40 : 12, T = HEAD_H + 6, B = 22;
+      const H = chartH + HEAD_H, L = 40, R = CHART_RIGHT, T = HEAD_H + 6, B = 22;
       // The time window never depends on what is switched on.
       const all = (kid ? lines.filter((l) => !(spec.bands && l.side === "right") && l.points.length >= 2) : drawn).flatMap((l) => l.points);
       const t0 = Math.min(...all.map((p) => p.t)), t1 = Math.max(...all.map((p) => p.t));
@@ -553,9 +552,6 @@ mixin(BodyScaleCard, {
     if (compView) {
       toggles.push(`<button class="ref-key ${pctMode ? "on" : ""}" data-action="comppct" title="${esc(pctMode ? t.comp.kg : t.comp.pct)}" aria-label="${esc(pctMode ? t.comp.kg : t.comp.pct)}" aria-pressed="${pctMode}">%</button>`);
     }
-    if (this._config.grid !== false) {
-      toggles.push(`<button class="${grid ? "on" : ""}" data-action="grid" title="${esc(t.grid)}" aria-label="${esc(t.grid)}" aria-pressed="${grid}"><ha-icon icon="mdi:grid"></ha-icon></button>`);
-    }
     if (this._config.curves !== false && kid) {
       // Two buttons: a tap picks the reference, a second tap hides its curves.
       // Without comparing (settings) only the chosen reference: one button.
@@ -570,6 +566,10 @@ mixin(BodyScaleCard, {
       toggles.push(`<button class="${canCurves && curvesOn ? "on" : ""}" data-action="curves" title="${esc(t.curvesToggle)}" aria-label="${esc(t.curvesToggle)}"
           aria-pressed="${canCurves && curvesOn}" ${canCurves ? "" : "disabled"}><ha-icon icon="mdi:chart-bell-curve"></ha-icon>${badge}</button>`);
     }
+    // Last, so it stays at the right edge whichever buttons a view has besides it.
+    if (this._config.grid !== false) {
+      toggles.push(`<button class="${grid ? "on" : ""}" data-action="grid" title="${esc(t.grid)}" aria-label="${esc(t.grid)}" aria-pressed="${grid}"><ha-icon icon="mdi:grid"></ha-icon></button>`);
+    }
     const periodSeg = seg(Object.keys(PERIODS).map((p) => `<button class="${p === period ? "on" : ""}" data-action="period" data-period="${p}"
         title="${esc(t.periods[p])}" aria-label="${esc(t.periods[p])}" aria-pressed="${p === period}">${calendar(PERIOD_MARKS[p])}</button>`));
     // Title: the series with their latest values, and which reference the curves or ranges follow.
@@ -581,14 +581,16 @@ mixin(BodyScaleCard, {
     // Filters: which entries count (clothes, impedance). Without one the line is the
     // long-term statistics; with one only the stored single entries.
     const fl = this._filterNow(), scope = this._filterScope(person), eff = this._effFilter(person);
-    const flBtn = (kind, icons, titles) => `<button class="${fl[kind] !== "any" ? "on" : ""}" data-action="filter" data-kind="${kind}" title="${esc(titles[fl[kind]])}" aria-label="${esc(titles[fl[kind]])}" aria-pressed="${fl[kind] !== "any"}"><ha-icon icon="${icons[fl[kind]]}"></ha-icon>${fl[kind] === "any" ? "" : `<span class="badge">${fl[kind] === "yes" || fl[kind] === "with" ? "✓" : "✕"}</span>`}</button>`;
-    const filterBtns = (scope.clothed ? flBtn("clothed", { any: "mdi:tshirt-crew-outline", yes: "mdi:tshirt-crew", no: "mdi:tshirt-crew-outline" }, t.filterClothed) : "")
-      + (scope.impedance ? flBtn("impedance", { any: "mdi:flash-outline", with: "mdi:flash", without: "mdi:flash-off-outline" }, t.filterImpedance) : "");
-    const filterSeg = filterBtns && this._can("series") && this._can("entries") ? `<div class="seg toggles">${filterBtns}</div>` : "";
+    const flBtn = (kind, icons, titles) => `<button ${scope[kind] ? "" : "disabled"} class="${fl[kind] !== "any" ? "on" : ""}" data-action="filter" data-kind="${kind}" title="${esc(titles[fl[kind]])}" aria-label="${esc(titles[fl[kind]])}" aria-pressed="${fl[kind] !== "any"}"><ha-icon icon="${icons[fl[kind]]}"></ha-icon>${fl[kind] === "any" ? "" : `<span class="badge">${fl[kind] === "yes" || fl[kind] === "with" ? "✓" : "✕"}</span>`}</button>`;
+    // Both filters keep their places; the one a view does not depend on is greyed out.
+    const filterBtns = flBtn("clothed", { any: "mdi:tshirt-crew-outline", yes: "mdi:tshirt-crew", no: "mdi:tshirt-crew-outline" }, t.filterClothed)
+      + flBtn("impedance", { any: "mdi:flash-outline", with: "mdi:flash", without: "mdi:flash-off-outline" }, t.filterImpedance);
+    const filterSeg = this._can("series") && this._can("entries") ? `<div class="seg toggles">${filterBtns}</div>` : "";
     let hint = "";
     if (eff.clothed !== "any" || eff.impedance !== "any") {
       const from = spec.load.map((m) => this._stats?.[`${person.id}|${m}|${period}|${this._filterKey(person)}`]?.entriesFrom).find(Boolean);
-      hint = `<div class="muted small chart-hint">${esc(from ? t.filterHint(new Date(from).toLocaleDateString(this._lang)) : t.filterNone)}</div>`;
+      const text = from ? t.filterHint(new Date(from).toLocaleDateString(this._lang)) : t.filterNone;
+      hint = `<div class="muted small filter-hint" title="${esc(text)}">${esc(text)}</div>`;
     }
     // Children: percentiles and curves need the growth data; offer them once per user.
     if (this._profileOf(person).minor && this._config.curves !== false) {

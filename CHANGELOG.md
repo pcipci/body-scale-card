@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.1.4
+
+A calmer look: nothing jumps when the view, the period, a filter or the person is switched.
+
+### Fixed
+
+- Scale display on narrow phones: the BMI symbol is no longer squeezed.
+- Scale display: a reading without impedance no longer makes the display taller, and the body-fat symbol stands in the same place for children and adults.
+- The blinking of an unclear reading goes on where it was when the card redraws.
+- Working with the keyboard: the button in focus keeps the focus when the card redraws.
+
+### Look
+
+- Graph: the same width in every view, so the line and the dates stay in place. The grid button is always at the right edge. Both filters are always there; one that does not apply to the view is greyed out.
+- The note about an active filter is one short line below the graph and no longer pushes the tiles and the table down.
+- People without rated values keep the empty line under the tabs, so the rest does not move up.
+- Value tiles: the texts of a row start at the same height.
+- The table of heights has words in its head like the table of readings, the same row heights and fixed columns while editing.
+- Three text sizes instead of ten below the scale; ratings such as *overweight* are darker on a light background (lighter on a dark one).
+- Larger areas to tap: the buttons in the tables use the whole height of the row, the history digits of the scale reach beyond the digit.
+- New pictures in the README.
+
 ## 0.1.3
 
 - The integration the card needs is published: the multi-user fork [pcipci/renpho_fitness_scale_ble](https://github.com/pcipci/renpho_fitness_scale_ble), from version 2026.12.0 on. It no longer brings a copy of the card, so install the card through HACS **before** updating the integration.

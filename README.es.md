@@ -4,7 +4,7 @@
 
 Una tarjeta de panel de Home Assistant (y estrategia de panel) para básculas corporales inteligentes que usan varias personas: la báscula como un aparato con su pantalla y teclas de modo, una pestaña por persona con gráficos de peso, composición corporal e historial, el crecimiento de los niños con percentiles de IMC y estatura (OMS y Kromeyer-Hauschild) y una tabla de entradas con asignar, mover y borrar.
 
-**Estado:** versión `0.1.3` ([cambios](CHANGELOG.md)). Se ha usado con una sola integración de báscula (`renpho_fitness_scale_ble`, fork multiusuario) y aún no se ha probado en otras instalaciones. Se agradecen comentarios e issues.
+**Estado:** versión `0.1.4` ([cambios](CHANGELOG.md)). Se ha usado con una sola integración de báscula (`renpho_fitness_scale_ble`, fork multiusuario) y aún no se ha probado en otras instalaciones. Se agradecen comentarios e issues.
 
 ## Capturas de pantalla
 

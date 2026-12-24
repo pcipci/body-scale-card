@@ -61,7 +61,7 @@ mixin(BodyScaleCard, {
         .join("")}</div>`;
     }
     const person = people.find((p) => p.id === this._selected) || people[0];
-    if (!glanceInHeader && this._config.info !== false) html += `<div class="glance-row">${this._renderGlance(person, t)}</div>`;
+    if (!glanceInHeader && this._config.info !== false) html += `<div class="glance-row ${showTabs && people.length > 1 ? "keep" : ""}">${this._renderGlance(person, t)}</div>`;
     if (this._config.profile !== false) html += this._renderProfile(person, t);
     html += this._renderSummary(person, t);
     if (this._config.chart !== false && person.rows.length) html += this._renderChart(person, t);
@@ -110,12 +110,13 @@ mixin(BodyScaleCard, {
         ? `<button class="icon danger" data-action="delheight" data-at="${esc(row.at)}" data-user="${user}" title="${esc(t.remove)}" aria-label="${esc(t.remove)}"><ha-icon icon="mdi:delete-outline"></ha-icon></button>`
         : "";
       return `<tr><td class="when">${esc(date(row.t))}</td>
-        <td class="num">${esc(this._cm(row.v))}</td><td class="num">${change}</td>${pct.size ? `<td class="num">${p != null ? `P${Math.round(p)}` : "–"}</td>` : ""}
+        <td class="num">${this._num(row.v, Number.isInteger(row.v) ? 0 : 1)}</td><td class="num">${change}</td>${pct.size ? `<td class="num">${p != null ? `P${Math.round(p)}` : "–"}</td>` : ""}
         <td class="actions">${canEditH ? `<button class="icon" data-action="hedit" data-at="${esc(row.at)}" data-user="${user}" title="${esc(t.heightEdit)}" aria-label="${esc(t.heightEdit)}"><ha-icon icon="mdi:pencil-outline"></ha-icon></button>` : ""}${del}</td></tr>`;
     }).join("");
-    const th = (icon, label, cls = "num") => `<th class="${cls}" title="${esc(label)}" aria-label="${esc(label)}"><ha-icon icon="${icon}"></ha-icon></th>`;
+    // Words with the unit in the head, like the table of the weigh-ins.
+    const th = (label, unit = "", title = label) => `<th class="num" title="${esc(title)}">${esc(label)}${unit ? `<span class="unit"> ${unit}</span>` : ""}</th>`;
     const add = draft || !canEditH ? "" : `<button class="icon add-h" data-action="hadd" data-user="${user}" title="${esc(t.heightAdd)}" aria-label="${esc(t.heightAdd)}"><ha-icon icon="mdi:plus"></ha-icon></button>`;
-    return `<div class="table-wrap htable"><table><tr>${th("mdi:calendar-blank-outline", t.date, "")}${th("mdi:human-male-height", t.chartLabels.height)}${th("mdi:delta", t.change)}${pct.size ? th("mdi:chart-bell-curve", t.chartLabels.height_percentile) : ""}<th class="actions">${add}</th></tr>
+    return `<div class="table-wrap htable"><table><tr><th>${esc(t.date)}</th>${th(t.chartLabels.height, "cm")}${th(t.change)}${pct.size ? th(t.percentileShort, "", t.chartLabels.height_percentile) : ""}<th class="actions">${add}</th></tr>
       ${draft && draft.at == null ? edit(date(Date.now())) : ""}${body}</table></div>`;
   },
   _renderTable(person, t) {
