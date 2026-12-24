@@ -32,4 +32,4 @@
  *   columns: [weight, body_mass_index, body_fat_percentage, muscle_mass]
  */
 
-const VERSION = "0.1.2";
+const VERSION = "0.1.3";

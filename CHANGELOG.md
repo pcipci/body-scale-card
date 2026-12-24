@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3
+
+- The integration the card needs is published: the multi-user fork [pcipci/renpho_fitness_scale_ble](https://github.com/pcipci/renpho_fitness_scale_ble), from version 2026.12.0 on. It no longer brings a copy of the card, so install the card through HACS **before** updating the integration.
+- The binding description of the two interfaces is [`INTERFACE.md`](https://github.com/pcipci/renpho_fitness_scale_ble/blob/main/docs/INTERFACE.md) in that repository. The interfaces (`interface/` and the specification) are under the MIT licence, the card stays GPL-3.0-or-later.
+- A refusal with the code `not_allowed` is shown in the card's language, whichever integration sends it.
+- A history interface of another version than 1 is left out instead of misread.
+
 ## 0.1.2
 
 ### Fixed

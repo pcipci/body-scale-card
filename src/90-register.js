@@ -5,7 +5,8 @@
  * adds the card to the card picker and logs the version.
  */
 
-// The integration serves a copy of the card and HACS may install another one. A browser
+// The card may be loaded twice (HACS and a dashboard resource added by hand; early builds of
+// the integration brought a copy of their own). A browser
 // registers a name only once, so the copy loaded first stays the element.
 const CARD_ELEMENTS = {
   "ll-strategy-dashboard-body-scale-card-dashboard": BodyScaleDashboardStrategy,
@@ -35,7 +36,7 @@ function registerElements() {
   if (!there) return;
   const other = there.version;
   if (other === VERSION) {
-    console.info(`body-scale-card: version ${VERSION} is loaded twice (integration and HACS or dashboard resource); one copy is enough.`);
+    console.info(`body-scale-card: version ${VERSION} is loaded twice (HACS, a dashboard resource or an early build of the integration); one copy is enough.`);
     return;
   }
   // A newer copy takes over while no card has been drawn yet. Copies before 0.1.2 cannot
@@ -43,7 +44,7 @@ function registerElements() {
   const wins = !!other && newerVersion(VERSION, other) && there.canTakeOver === true && !there.used;
   if (wins) for (const [name, cls] of Object.entries(CARD_ELEMENTS)) if (customElements.get(name) !== cls) takeOver(customElements.get(name), cls);
   console.warn(`body-scale-card: two different copies of the card are loaded: ${other || "0.1.1 or older"} (first) and ${VERSION}. `
-    + `In use is ${wins ? VERSION : other || "the older one"}. The scale integration brings a copy of its own; a second one comes from HACS or a dashboard resource. `
+    + `In use is ${wins ? VERSION : other || "the older one"}. They come from HACS, a dashboard resource added by hand or an early build of the scale integration. `
     + "Update or remove one of them.");
 }
 registerElements();

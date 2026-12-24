@@ -4,7 +4,7 @@
 
 Une carte de tableau de bord Home Assistant (et une stratégie de tableau de bord) pour les pèse-personnes connectés utilisés par plusieurs personnes : la balance comme un appareil avec son écran et ses touches de mode, un onglet par personne avec les graphiques de poids, de composition corporelle et d’historique, la croissance des enfants avec les percentiles d’IMC et de taille (OMS et Kromeyer-Hauschild), et un tableau des entrées avec attribution, déplacement et suppression.
 
-**État :** version `0.1.2` ([modifications](CHANGELOG.md)). Elle a été utilisée avec une seule intégration de balance (`renpho_fitness_scale_ble`, build familial) et n’est pas encore testée sur d’autres installations. Les retours et les issues sont les bienvenus.
+**État :** version `0.1.3` ([modifications](CHANGELOG.md)). Elle a été utilisée avec une seule intégration de balance (`renpho_fitness_scale_ble`, fork multi-utilisateur) et n’est pas encore testée sur d’autres installations. Les retours et les issues sont les bienvenus.
 
 ## Captures d’écran
 
@@ -17,17 +17,17 @@ Toutes les captures utilisent des personnes inventées et des valeurs générée
 
 ## Prérequis
 
-La carte a besoin d’une intégration de balance qui propose les deux interfaces S (balance) et H (historique), voir la spécification ci-dessous. Aujourd’hui il n’y en a qu’une : un fork familial multi-utilisateur de [renpho_fitness_scale_ble](https://github.com/ronnnnnnnnnnnnn/renpho_fitness_scale_ble) (fork pas encore publié). Une proposition visant à intégrer ces interfaces dans l’intégration d’origine est ouverte sous forme d’[issue #17](https://github.com/ronnnnnnnnnnnnn/renpho-escs20m/issues/17) (dans le dépôt de la bibliothèque utilisée par l’intégration). Tant qu’elle n’est pas acceptée, la carte ne fonctionne qu’avec ce fork. **Elle ne fonctionne pas avec l’intégration d’origine non modifiée.**
+La carte a besoin d’une intégration de balance qui propose les deux interfaces S (balance) et H (historique), voir la spécification ci-dessous. Aujourd’hui, c’est le fork multi-utilisateur [pcipci/renpho_fitness_scale_ble](https://github.com/pcipci/renpho_fitness_scale_ble) de [renpho_fitness_scale_ble](https://github.com/ronnnnnnnnnnnnn/renpho_fitness_scale_ble), à partir de la version 2026.12.0 ; il s’installe lui aussi via HACS, comme dépôt personnalisé de type *Integration*. Une proposition visant à intégrer ces interfaces dans l’intégration d’origine est ouverte sous forme d’[issue #17](https://github.com/ronnnnnnnnnnnnn/renpho-escs20m/issues/17) (dans le dépôt de la bibliothèque utilisée par l’intégration). **La carte ne fonctionne pas avec l’intégration d’origine non modifiée.**
 
 ## Elle ne connaît aucune balance
 
-La carte ne communique avec une intégration de balance qu’à travers **deux petites interfaces à enregistrements plats** : **S** (balance : personnes, tailles, mesures en attente, qui se pèse ensuite) et **H** (historique : entrées et courbes dans le temps). Ce qu’une source n’offre pas (ses `capabilities`), la carte le laisse de côté. Spécification (en allemand) : [`docs/SPEZIFIKATION_Schnittstellen_Waage_Verlauf.md`](docs/SPEZIFIKATION_Schnittstellen_Waage_Verlauf.md) ; définition formelle, vérificateurs et doublures de test en mémoire : `interface/`. Aujourd’hui une seule intégration sert les deux par des services Home Assistant et les attributs de son entité annuaire ; un programme de base de données ou un adaptateur HTTP pourra fournir H plus tard sans changer la carte.
+La carte ne communique avec une intégration de balance qu’à travers **deux petites interfaces à enregistrements plats** : **S** (balance : personnes, tailles, mesures en attente, qui se pèse ensuite) et **H** (historique : entrées et courbes dans le temps). Ce qu’une source n’offre pas (ses `capabilities`), la carte le laisse de côté. Spécification de référence (en anglais) : [`INTERFACE.md`](https://github.com/pcipci/renpho_fitness_scale_ble/blob/main/docs/INTERFACE.md) dans le dépôt du fork ; contexte et justifications (en allemand) : [`docs/SPEZIFIKATION_Schnittstellen_Waage_Verlauf.md`](docs/SPEZIFIKATION_Schnittstellen_Waage_Verlauf.md) ; définition formelle, vérificateurs et doublures de test en mémoire : `interface/`. Aujourd’hui une seule intégration sert les deux par des services Home Assistant et les attributs de son entité annuaire ; un programme de base de données ou un adaptateur HTTP pourra fournir H plus tard sans changer la carte.
 
 ## Installation
 
 HACS : ajoutez ce dépôt comme dépôt personnalisé de type *Dashboard*, puis utilisez `type: custom:body-scale-card`. Options et éditeur visuel : [`docs/CARD.fr.md`](docs/CARD.fr.md). Stratégie de tableau de bord : `type: custom:body-scale-card-dashboard`.
 
-Si l’intégration fournit elle aussi la même carte (le build familial le fait pour l’instant), les deux enregistrent le même nom d’élément, ce qu’un navigateur n’autorise qu’une fois. Rien ne casse, mais une seule copie est utilisée, et la console du navigateur indique laquelle : à partir de la version 0.1.2, une copie plus récente remplace une plus ancienne si elle est chargée avant que la première carte soit dessinée ; une copie 0.1.1 ou antérieure chargée en premier (en général celle de l’intégration) reste utilisée, une mise à jour via HACS y est donc sans effet jusqu’à ce que l’intégration apporte une carte plus récente. La solution propre est une seule copie : avec le build familial, vous n’avez pas besoin de la carte HACS.
+Une seule copie de la carte suffit. Si deux sont chargées, par exemple via HACS et via une ressource de tableau de bord ajoutée à la main, rien ne casse, mais une seule est utilisée, et la console du navigateur indique laquelle. Les premiers builds du fork apportaient leur propre copie ; une mise à jour de l’intégration la supprime.
 
 ## Organisation
 
@@ -49,4 +49,4 @@ Modifier la carte : éditez le module dans `src/`, lancez `python tools/build_ca
 
 ## Licence
 
-Code de la carte GPL-3.0-or-later ([LICENSE](LICENSE)). Les tables de croissance sont des données distinctes soumises à leurs propres conditions, dont **CC BY-NC-SA** pour la table de l’OMS ; voir [growth/LICENSES.md](growth/LICENSES.md). Ceci est une remarque, pas un conseil juridique.
+Code de la carte GPL-3.0-or-later ([LICENSE](LICENSE)). Les tables de croissance sont des données distinctes soumises à leurs propres conditions, dont **CC BY-NC-SA** pour la table de l’OMS ; voir [growth/LICENSES.md](growth/LICENSES.md). Toute intégration peut utiliser librement les interfaces : `interface/` et la spécification des interfaces sont sous licence MIT ([interface/LICENSE](interface/LICENSE)). Ceci est une remarque, pas un conseil juridique.

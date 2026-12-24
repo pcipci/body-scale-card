@@ -1,4 +1,5 @@
-"""Shared rules of the two interfaces (scale S and history H).
+# SPDX-License-Identifier: MIT
+"""Shared rules of the scale interface (S) and the history interface (H).
 
 Every record is flat: only text, numbers, true/false and null. A table is a
 list of such records, nothing deeper. Times are ISO 8601 in UTC, dates are plain
@@ -35,7 +36,14 @@ METHOD_VALUES = ("standard", "alternative")
 SEX_VALUES = ("male", "female")
 
 # Error codes of every call.
-ERROR_CODES = ("unknown_person", "unknown_measurement", "unknown_entry", "invalid_value", "not_supported")
+ERROR_CODES = (
+    "unknown_person",
+    "unknown_measurement",
+    "unknown_entry",
+    "invalid_value",
+    "not_supported",
+    "not_allowed",  # the person is private and the caller is somebody else
+)
 
 
 class InterfaceError(Exception):

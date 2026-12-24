@@ -142,7 +142,8 @@ mixin(BodyScaleCard, {
     if (this._hcaps !== undefined || this._hcapsLoading || Date.now() < (this._hcapsRetry || 0) || !this._src?.domain || !this._hass.services?.[this._src.domain]?.get_info) return;
     this._hcapsLoading = true;
     this._service("get_info")
-      .then((res) => { this._hcaps = new Set(String(res.history?.capabilities || "").split(",").map((c) => c.trim()).filter(Boolean)); })
+      // Another version of the interface is not understood, so nothing of it is used.
+      .then((res) => { this._hcaps = new Set(String((res.history?.history_interface ?? 1) === 1 && res.history?.capabilities || "").split(",").map((c) => c.trim()).filter(Boolean)); })
       // No answer: nothing is known about the parts, so none is hidden; asked again.
       .catch(() => { this._hcapsRetry = Date.now() + RETRY_MS; this._retryLater(); })
       .finally(() => { this._hcapsLoading = false; this._render(); });

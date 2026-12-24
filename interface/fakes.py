@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """In-memory stand-ins for S and H, without Home Assistant.
 
 They are the reference for what a provider must do and the test partner for the
@@ -241,8 +242,8 @@ class FakeScale:
     def set_height(self, person_id: str, cm: float, at: str | None = None) -> None:
         if person_id not in self.people:
             raise InterfaceError("unknown_person", person_id)
-        if not 30 <= cm <= 250:
-            raise InterfaceError("invalid_value", "cm must be 30 to 250")
+        if not 40 <= cm <= 250:
+            raise InterfaceError("invalid_value", "cm must be 40 to 250")
         stamp = at or _iso(datetime.now(timezone.utc))
         self.heights = [h for h in self.heights if not (h["person_id"] == person_id and h["at"] == stamp)]
         self.heights.append({"person_id": person_id, "at": stamp, "cm": float(cm)})
@@ -252,5 +253,5 @@ class FakeScale:
         before = len(self.heights)
         self.heights = [h for h in self.heights if not (h["person_id"] == person_id and h["at"] == at)]
         if len(self.heights) == before:
-            raise InterfaceError("not_supported", "no such height entry")
+            raise InterfaceError("unknown_entry", "no such height entry")
         self.revision += 1

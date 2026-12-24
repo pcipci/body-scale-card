@@ -4,7 +4,7 @@
 
 Eine Dashboard-Karte (und Dashboard-Strategie) für Home Assistant für smarte Körperwaagen, die von mehreren Personen genutzt werden: die Waage als Gerät mit Display und Modustasten, ein Reiter pro Person mit Diagrammen zu Gewicht, Körperzusammensetzung und Verlauf, das Wachstum von Kindern mit BMI- und Größen-Perzentilen (WHO und Kromeyer-Hauschild) und eine Tabelle der Einträge mit Zuordnen, Verschieben und Löschen.
 
-**Stand:** Version `0.1.2` ([Änderungen](CHANGELOG.md)). Sie wurde mit einer Waagen-Integration verwendet (`renpho_fitness_scale_ble`, Familien-Build) und ist auf anderen Setups noch nicht getestet. Rückmeldungen und Issues sind willkommen.
+**Stand:** Version `0.1.3` ([Änderungen](CHANGELOG.md)). Sie wurde mit einer Waagen-Integration verwendet (`renpho_fitness_scale_ble`, Mehrbenutzer-Fork) und ist auf anderen Setups noch nicht getestet. Rückmeldungen und Issues sind willkommen.
 
 ## Screenshots
 
@@ -17,17 +17,17 @@ Alle Screenshots verwenden erfundene Personen und generierte Werte.
 
 ## Voraussetzungen
 
-Die Karte braucht eine Waagen-Integration, die die zwei Schnittstellen S (Waage) und H (Historie) anbietet, siehe die Spezifikation unten. Derzeit gibt es nur eine: einen Familien-Fork von [renpho_fitness_scale_ble](https://github.com/ronnnnnnnnnnnnn/renpho_fitness_scale_ble) für mehrere Benutzer (Fork noch nicht veröffentlicht). Ein Vorschlag, die Schnittstellen in die ursprüngliche Integration zu bringen, ist als [Issue #17](https://github.com/ronnnnnnnnnnnnn/renpho-escs20m/issues/17) offen (im Repository der Bibliothek, die die Integration verwendet). Bis er angenommen ist, funktioniert die Karte nur mit diesem Fork. **Mit der unveränderten ursprünglichen Integration funktioniert sie nicht.**
+Die Karte braucht eine Waagen-Integration, die die zwei Schnittstellen S (Waage) und H (Historie) anbietet, siehe die Spezifikation unten. Derzeit ist das der Mehrbenutzer-Fork [pcipci/renpho_fitness_scale_ble](https://github.com/pcipci/renpho_fitness_scale_ble) von [renpho_fitness_scale_ble](https://github.com/ronnnnnnnnnnnnn/renpho_fitness_scale_ble), ab Version 2026.12.0; er wird ebenfalls über HACS installiert, als benutzerdefiniertes Repository vom Typ *Integration*. Ein Vorschlag, die Schnittstellen in die ursprüngliche Integration zu bringen, ist als [Issue #17](https://github.com/ronnnnnnnnnnnnn/renpho-escs20m/issues/17) offen (im Repository der Bibliothek, die die Integration verwendet). **Mit der unveränderten ursprünglichen Integration funktioniert die Karte nicht.**
 
 ## Sie kennt keine bestimmte Waage
 
-Die Karte spricht mit einer Waagen-Integration nur über **zwei kleine Schnittstellen mit flachen Datensätzen**: **S** (Waage: Personen, Größen, offene Messungen, wer sich als Nächstes wiegt) und **H** (Historie: Einträge und Linien über die Zeit). Was eine Quelle nicht anbietet (ihre `capabilities`), lässt die Karte weg. Spezifikation (Deutsch): [`docs/SPEZIFIKATION_Schnittstellen_Waage_Verlauf.md`](docs/SPEZIFIKATION_Schnittstellen_Waage_Verlauf.md); formale Definition, Prüfer und In-Memory-Testdoubles: `interface/`. Derzeit bedient eine Integration beide über Home-Assistant-Dienste und die Attribute ihrer Verzeichnis-Entität; ein Datenbankprogramm oder ein HTTP-Adapter kann H später liefern, ohne die Karte zu ändern.
+Die Karte spricht mit einer Waagen-Integration nur über **zwei kleine Schnittstellen mit flachen Datensätzen**: **S** (Waage: Personen, Größen, offene Messungen, wer sich als Nächstes wiegt) und **H** (Historie: Einträge und Linien über die Zeit). Was eine Quelle nicht anbietet (ihre `capabilities`), lässt die Karte weg. Verbindliche Spezifikation (Englisch): [`INTERFACE.md`](https://github.com/pcipci/renpho_fitness_scale_ble/blob/main/docs/INTERFACE.md) im Repository des Forks; Hintergrund und Begründungen: [`docs/SPEZIFIKATION_Schnittstellen_Waage_Verlauf.md`](docs/SPEZIFIKATION_Schnittstellen_Waage_Verlauf.md); formale Definition, Prüfer und In-Memory-Testdoubles: `interface/`. Derzeit bedient eine Integration beide über Home-Assistant-Dienste und die Attribute ihrer Verzeichnis-Entität; ein Datenbankprogramm oder ein HTTP-Adapter kann H später liefern, ohne die Karte zu ändern.
 
 ## Installation
 
 HACS: Füge dieses Repository als benutzerdefiniertes Repository vom Typ *Dashboard* hinzu und verwende dann `type: custom:body-scale-card`. Optionen und der visuelle Editor: [`docs/CARD.de.md`](docs/CARD.de.md). Dashboard-Strategie: `type: custom:body-scale-card-dashboard`.
 
-Liefert die Integration dieselbe Karte ebenfalls mit (der Familien-Build tut das derzeit), registrieren beide denselben Elementnamen, was ein Browser nur einmal erlaubt. Nichts geht kaputt, aber nur eine Kopie wird verwendet, und die Browser-Konsole sagt welche: Ab Version 0.1.2 übernimmt eine neuere Kopie von einer älteren, wenn sie geladen ist, bevor die erste Karte gezeichnet wird; eine zuerst geladene Kopie 0.1.1 oder älter (meist die der Integration) bleibt in Verwendung, dort hat ein Update über HACS also keine Wirkung, bis die Integration eine neuere Karte mitbringt. Sauber ist eine einzige Kopie: Mit dem Familien-Build brauchst du die HACS-Karte nicht.
+Eine Kopie der Karte genügt. Sind zwei geladen, zum Beispiel über HACS und über eine von Hand angelegte Dashboard-Ressource, geht nichts kaputt, aber nur eine wird verwendet, und die Browser-Konsole sagt welche. Frühe Builds des Forks brachten eine eigene Kopie mit; ein Update der Integration entfernt sie.
 
 ## Aufbau
 
@@ -49,4 +49,4 @@ Die Karte ändern: das Modul in `src/` bearbeiten, `python tools/build_card.py` 
 
 ## Lizenz
 
-Kartencode GPL-3.0-or-later ([LICENSE](LICENSE)). Die Wachstumstabellen sind separate Daten unter eigenen Bedingungen, darunter **CC BY-NC-SA** für die WHO-Tabelle; siehe [growth/LICENSES.md](growth/LICENSES.md). Dies ist ein Hinweis, keine Rechtsberatung.
+Kartencode GPL-3.0-or-later ([LICENSE](LICENSE)). Die Wachstumstabellen sind separate Daten unter eigenen Bedingungen, darunter **CC BY-NC-SA** für die WHO-Tabelle; siehe [growth/LICENSES.md](growth/LICENSES.md). Die Schnittstellen darf jede Integration frei verwenden: `interface/` und die Schnittstellen-Spezifikation stehen unter der MIT-Lizenz ([interface/LICENSE](interface/LICENSE)). Dies ist ein Hinweis, keine Rechtsberatung.

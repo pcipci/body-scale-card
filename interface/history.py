@@ -1,9 +1,10 @@
+# SPDX-License-Identifier: MIT
 """Interface H (history): entries and lines over time.
 
-Flat records, five calls. H does not know the scale: it stores finished entries
+Flat records, four calls. H does not know the scale: it stores finished entries
 and answers questions about them. Any program can serve it (Home Assistant's
-recorder, a SQL database, a file). See docs/SPEZIFIKATION_Schnittstellen_Waage_Verlauf.md,
-section 4.
+recorder, a SQL database, a file). Binding description: docs/INTERFACE.md in
+https://github.com/pcipci/renpho_fitness_scale_ble
 """
 
 from __future__ import annotations

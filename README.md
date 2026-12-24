@@ -4,7 +4,7 @@
 
 A Home Assistant dashboard card (and dashboard strategy) for smart body scales used by several people: the scale as a device with its display and mode keys, one tab per person with weight, body composition and history charts, children's growth with BMI and height percentiles (WHO and Kromeyer-Hauschild), and a table of entries with assign, move and delete.
 
-**Status:** version `0.1.2` ([changes](CHANGELOG.md)). It has been used with one scale integration (`renpho_fitness_scale_ble`, family build) and is not yet tested on other setups. Feedback and issues are welcome.
+**Status:** version `0.1.3` ([changes](CHANGELOG.md)). It has been used with one scale integration (`renpho_fitness_scale_ble`, multi-user fork) and is not yet tested on other setups. Feedback and issues are welcome.
 
 ## Screenshots
 
@@ -17,17 +17,17 @@ All screenshots use made-up people and generated values.
 
 ## Requirements
 
-The card needs a scale integration that offers the two interfaces S (scale) and H (history), see the specification below. Today the only one is a multi-user family fork of [renpho_fitness_scale_ble](https://github.com/ronnnnnnnnnnnnn/renpho_fitness_scale_ble) (fork not yet published). A proposal to bring the interfaces into the original integration is open as [issue #17](https://github.com/ronnnnnnnnnnnnn/renpho-escs20m/issues/17) (in the repository of the library the integration uses). Until it is accepted, the card works only with that fork. **It does not work with the unmodified original integration.**
+The card needs a scale integration that offers the two interfaces S (scale) and H (history), see the specification below. Today that is the multi-user fork [pcipci/renpho_fitness_scale_ble](https://github.com/pcipci/renpho_fitness_scale_ble) of [renpho_fitness_scale_ble](https://github.com/ronnnnnnnnnnnnn/renpho_fitness_scale_ble), from version 2026.12.0 on; it is installed through HACS as well, as a custom repository of type *Integration*. A proposal to bring the interfaces into the original integration is open as [issue #17](https://github.com/ronnnnnnnnnnnnn/renpho-escs20m/issues/17) (in the repository of the library the integration uses). **The card does not work with the unmodified original integration.**
 
 ## It does not know any scale
 
-The card talks to a scale integration only through **two small interfaces with flat records**: **S** (scale: people, heights, open measurements, who weighs next) and **H** (history: entries and lines over time). What a source does not offer (its `capabilities`), the card leaves out. Specification (German): [`docs/SPEZIFIKATION_Schnittstellen_Waage_Verlauf.md`](docs/SPEZIFIKATION_Schnittstellen_Waage_Verlauf.md); formal definition, checkers and in-memory test doubles: `interface/`. Today one integration serves both through Home Assistant services and the attributes of its directory entity; a database program or an HTTP adapter can serve H later without changing the card.
+The card talks to a scale integration only through **two small interfaces with flat records**: **S** (scale: people, heights, open measurements, who weighs next) and **H** (history: entries and lines over time). What a source does not offer (its `capabilities`), the card leaves out. Binding specification: [`INTERFACE.md`](https://github.com/pcipci/renpho_fitness_scale_ble/blob/main/docs/INTERFACE.md) in the fork's repository; background and reasons (German): [`docs/SPEZIFIKATION_Schnittstellen_Waage_Verlauf.md`](docs/SPEZIFIKATION_Schnittstellen_Waage_Verlauf.md); formal definition, checkers and in-memory test doubles: `interface/`. Today one integration serves both through Home Assistant services and the attributes of its directory entity; a database program or an HTTP adapter can serve H later without changing the card.
 
 ## Install
 
 HACS: add this repository as a custom repository of type *Dashboard*, then use `type: custom:body-scale-card`. Options and the visual editor: [`docs/CARD.md`](docs/CARD.md). Dashboard strategy: `type: custom:body-scale-card-dashboard`.
 
-If the integration also ships the same card (the family build does for now), both register the same element name, which a browser allows only once. Nothing breaks, but only one copy is in use, and the browser console says which: from version 0.1.2 on, a newer copy takes over from an older one if it is loaded before the first card is drawn; a copy of 0.1.1 or older that was loaded first (usually the integration's) stays in use, so there an update through HACS has no effect until the integration brings a newer card. The clean way is one copy: with the family build you do not need the HACS card.
+One copy of the card is enough. If two are loaded, for example from HACS and from a dashboard resource added by hand, nothing breaks, but only one is in use, and the browser console says which. Early builds of the fork brought a copy of their own; an update of the integration removes it.
 
 ## Layout
 
@@ -49,4 +49,4 @@ Change the card: edit the module in `src/`, run `python tools/build_card.py`, th
 
 ## Licence
 
-Card code GPL-3.0-or-later ([LICENSE](LICENSE)). The growth tables are separate data under their own terms, including **CC BY-NC-SA** for the WHO table; see [growth/LICENSES.md](growth/LICENSES.md). This is a note, not legal advice.
+Card code GPL-3.0-or-later ([LICENSE](LICENSE)). The growth tables are separate data under their own terms, including **CC BY-NC-SA** for the WHO table; see [growth/LICENSES.md](growth/LICENSES.md). The interfaces are free to use for any integration: `interface/` and the interface specification are under the MIT licence ([interface/LICENSE](interface/LICENSE)). This is a note, not legal advice.

@@ -68,7 +68,9 @@ mixin(BodyScaleCard, {
   },
   // Why a call failed, readable for the person at the card.
   _errorText(err) {
-    return this._t.errors[err?.translation_key] || String(err?.message || err).replace(/^Validation error: /, "");
+    const text = String(err?.message || err).replace(/^Validation error: /, "");
+    // Interface: a message starts with its code. `not_allowed` is always a private person.
+    return this._t.errors[err?.translation_key] || (text.startsWith("not_allowed") ? this._t.errors.private_person : text);
   },
   _valueAt(points, ms) {
     let found = null;

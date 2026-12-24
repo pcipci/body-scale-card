@@ -1,6 +1,8 @@
 # Spezifikation: zwei Schnittstellen für die Body Scale Card
 
-Stand 08.11.2026 (abends überarbeitet: Kleidung, kleinerer Umfang, `put_entry` und Verlauf-Ziel nur als Gedanke). Stufe 1 (Modul `interface` mit Prüfern und Attrappen) ist umgesetzt. Integration und Karte folgen in Stufe 2 und 3, jeweils nach Okay, als eigene Version.
+> **Verbindlich ist die kürzere englische Fassung [`INTERFACE.md`](https://github.com/pcipci/renpho_fitness_scale_ble/blob/main/docs/INTERFACE.md).** Dieses Dokument enthält den Hintergrund, die Begründungen und die Gedanken für später; bei Abweichungen gilt die englische Fassung. Dieses Dokument und `interface/` stehen unter der MIT-Lizenz ([`interface/LICENSE`](../interface/LICENSE)), die übrige Karte unter GPL-3.0-or-later.
+
+Stand 08.11.2026 (abends überarbeitet: Kleidung, kleinerer Umfang, `put_entry` und Verlauf-Ziel nur als Gedanke). Stufe 1 (Modul `interface` mit Prüfern und Attrappen) ist umgesetzt. Integration (Stufe 2) und Karte (Stufe 3) ebenfalls.
 
 ## 1. Ziel
 

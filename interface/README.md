@@ -13,6 +13,10 @@ table is a list of such records) and few calls: S has seven, H has four.
 | `fakes.py` | in-memory S and H without Home Assistant (reference and test partner) |
 | `examples/` | `state.json`, `entries.json`, `series.json`, `info.json` |
 
-Specification (German): `docs/SPEZIFIKATION_Schnittstellen_Waage_Verlauf.md`.
+Binding specification: [`INTERFACE.md`](https://github.com/pcipci/renpho_fitness_scale_ble/blob/main/docs/INTERFACE.md) in the repository of the
+integration that serves both; background (German):
+`docs/SPEZIFIKATION_Schnittstellen_Waage_Verlauf.md`.
+This directory is under the MIT licence ([`LICENSE`](LICENSE)), so any
+integration may use it; the rest of the card is GPL-3.0-or-later.
 Checkers return a list of problems, empty when the data follows the interface.
 Readers ignore unknown fields and capabilities.

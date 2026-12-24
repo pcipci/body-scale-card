@@ -4,7 +4,7 @@
 
 Una tarjeta de panel de Home Assistant (y estrategia de panel) para básculas corporales inteligentes que usan varias personas: la báscula como un aparato con su pantalla y teclas de modo, una pestaña por persona con gráficos de peso, composición corporal e historial, el crecimiento de los niños con percentiles de IMC y estatura (OMS y Kromeyer-Hauschild) y una tabla de entradas con asignar, mover y borrar.
 
-**Estado:** versión `0.1.2` ([cambios](CHANGELOG.md)). Se ha usado con una sola integración de báscula (`renpho_fitness_scale_ble`, compilación familiar) y aún no se ha probado en otras instalaciones. Se agradecen comentarios e issues.
+**Estado:** versión `0.1.3` ([cambios](CHANGELOG.md)). Se ha usado con una sola integración de báscula (`renpho_fitness_scale_ble`, fork multiusuario) y aún no se ha probado en otras instalaciones. Se agradecen comentarios e issues.
 
 ## Capturas de pantalla
 
@@ -17,17 +17,17 @@ Todas las capturas usan personas inventadas y valores generados.
 
 ## Requisitos
 
-La tarjeta necesita una integración de báscula que ofrezca las dos interfaces S (báscula) y H (historial), véase la especificación más abajo. Hoy solo existe una: un fork familiar multiusuario de [renpho_fitness_scale_ble](https://github.com/ronnnnnnnnnnnnn/renpho_fitness_scale_ble) (fork aún sin publicar). Una propuesta para incorporar las interfaces a la integración original está abierta como [issue #17](https://github.com/ronnnnnnnnnnnnn/renpho-escs20m/issues/17) (en el repositorio de la biblioteca que usa la integración). Hasta que se acepte, la tarjeta solo funciona con ese fork. **No funciona con la integración original sin modificar.**
+La tarjeta necesita una integración de báscula que ofrezca las dos interfaces S (báscula) y H (historial), véase la especificación más abajo. Hoy es el fork multiusuario [pcipci/renpho_fitness_scale_ble](https://github.com/pcipci/renpho_fitness_scale_ble) de [renpho_fitness_scale_ble](https://github.com/ronnnnnnnnnnnnn/renpho_fitness_scale_ble), a partir de la versión 2026.12.0; también se instala por HACS, como repositorio personalizado de tipo *Integration*. Una propuesta para incorporar las interfaces a la integración original está abierta como [issue #17](https://github.com/ronnnnnnnnnnnnn/renpho-escs20m/issues/17) (en el repositorio de la biblioteca que usa la integración). **La tarjeta no funciona con la integración original sin modificar.**
 
 ## No conoce ninguna báscula
 
-La tarjeta solo habla con una integración de báscula a través de **dos pequeñas interfaces con registros planos**: **S** (báscula: personas, estaturas, mediciones pendientes, quién se pesa después) y **H** (historial: entradas y líneas en el tiempo). Lo que una fuente no ofrece (sus `capabilities`), la tarjeta lo omite. Especificación (en alemán): [`docs/SPEZIFIKATION_Schnittstellen_Waage_Verlauf.md`](docs/SPEZIFIKATION_Schnittstellen_Waage_Verlauf.md); definición formal, verificadores y dobles de prueba en memoria: `interface/`. Hoy una sola integración sirve ambas mediante servicios de Home Assistant y los atributos de su entidad de directorio; más adelante un programa de base de datos o un adaptador HTTP podrá servir H sin cambiar la tarjeta.
+La tarjeta solo habla con una integración de báscula a través de **dos pequeñas interfaces con registros planos**: **S** (báscula: personas, estaturas, mediciones pendientes, quién se pesa después) y **H** (historial: entradas y líneas en el tiempo). Lo que una fuente no ofrece (sus `capabilities`), la tarjeta lo omite. Especificación vinculante (en inglés): [`INTERFACE.md`](https://github.com/pcipci/renpho_fitness_scale_ble/blob/main/docs/INTERFACE.md) en el repositorio del fork; contexto y motivos (en alemán): [`docs/SPEZIFIKATION_Schnittstellen_Waage_Verlauf.md`](docs/SPEZIFIKATION_Schnittstellen_Waage_Verlauf.md); definición formal, verificadores y dobles de prueba en memoria: `interface/`. Hoy una sola integración sirve ambas mediante servicios de Home Assistant y los atributos de su entidad de directorio; más adelante un programa de base de datos o un adaptador HTTP podrá servir H sin cambiar la tarjeta.
 
 ## Instalación
 
 HACS: añade este repositorio como repositorio personalizado de tipo *Dashboard* y usa `type: custom:body-scale-card`. Opciones y editor visual: [`docs/CARD.es.md`](docs/CARD.es.md). Estrategia de panel: `type: custom:body-scale-card-dashboard`.
 
-Si la integración también trae la misma tarjeta (la compilación familiar lo hace por ahora), ambas registran el mismo nombre de elemento, algo que un navegador solo permite una vez. No se rompe nada, pero solo se usa una copia, y la consola del navegador indica cuál: a partir de la versión 0.1.2, una copia más nueva sustituye a una más antigua si se carga antes de que se dibuje la primera tarjeta; una copia 0.1.1 o anterior cargada primero (normalmente la de la integración) sigue en uso, así que ahí una actualización por HACS no tiene efecto hasta que la integración traiga una tarjeta más nueva. Lo limpio es una sola copia: con la compilación familiar no necesitas la tarjeta de HACS.
+Basta con una copia de la tarjeta. Si se cargan dos, por ejemplo por HACS y por un recurso del panel añadido a mano, no se rompe nada, pero solo se usa una, y la consola del navegador indica cuál. Las primeras compilaciones del fork traían su propia copia; una actualización de la integración la elimina.
 
 ## Estructura
 
@@ -49,4 +49,4 @@ Cambiar la tarjeta: edita el módulo en `src/`, ejecuta `python tools/build_card
 
 ## Licencia
 
-Código de la tarjeta GPL-3.0-or-later ([LICENSE](LICENSE)). Las tablas de crecimiento son datos aparte con sus propias condiciones, entre ellas **CC BY-NC-SA** para la tabla de la OMS; véase [growth/LICENSES.md](growth/LICENSES.md). Esto es una nota, no asesoramiento legal.
+Código de la tarjeta GPL-3.0-or-later ([LICENSE](LICENSE)). Las tablas de crecimiento son datos aparte con sus propias condiciones, entre ellas **CC BY-NC-SA** para la tabla de la OMS; véase [growth/LICENSES.md](growth/LICENSES.md). Cualquier integración puede usar libremente las interfaces: `interface/` y la especificación de las interfaces están bajo la licencia MIT ([interface/LICENSE](interface/LICENSE)). Esto es una nota, no asesoramiento legal.

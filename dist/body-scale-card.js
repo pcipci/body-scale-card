@@ -32,7 +32,7 @@
  *   columns: [weight, body_mass_index, body_fat_percentage, muscle_mass]
  */
 
-const VERSION = "0.1.2";
+const VERSION = "0.1.3";
 
 /*
  * Module i18n: texts and languages
@@ -1067,7 +1067,8 @@ mixin(BodyScaleCard, {
     if (this._hcaps !== undefined || this._hcapsLoading || Date.now() < (this._hcapsRetry || 0) || !this._src?.domain || !this._hass.services?.[this._src.domain]?.get_info) return;
     this._hcapsLoading = true;
     this._service("get_info")
-      .then((res) => { this._hcaps = new Set(String(res.history?.capabilities || "").split(",").map((c) => c.trim()).filter(Boolean)); })
+      // Another version of the interface is not understood, so nothing of it is used.
+      .then((res) => { this._hcaps = new Set(String((res.history?.history_interface ?? 1) === 1 && res.history?.capabilities || "").split(",").map((c) => c.trim()).filter(Boolean)); })
       // No answer: nothing is known about the parts, so none is hidden; asked again.
       .catch(() => { this._hcapsRetry = Date.now() + RETRY_MS; this._retryLater(); })
       .finally(() => { this._hcapsLoading = false; this._render(); });
@@ -1324,7 +1325,9 @@ mixin(BodyScaleCard, {
   },
   // Why a call failed, readable for the person at the card.
   _errorText(err) {
-    return this._t.errors[err?.translation_key] || String(err?.message || err).replace(/^Validation error: /, "");
+    const text = String(err?.message || err).replace(/^Validation error: /, "");
+    // Interface: a message starts with its code. `not_allowed` is always a private person.
+    return this._t.errors[err?.translation_key] || (text.startsWith("not_allowed") ? this._t.errors.private_person : text);
   },
   _valueAt(points, ms) {
     let found = null;
@@ -4529,7 +4532,8 @@ class BodyScaleCardEditor extends HTMLElement {
  * adds the card to the card picker and logs the version.
  */
 
-// The integration serves a copy of the card and HACS may install another one. A browser
+// The card may be loaded twice (HACS and a dashboard resource added by hand; early builds of
+// the integration brought a copy of their own). A browser
 // registers a name only once, so the copy loaded first stays the element.
 const CARD_ELEMENTS = {
   "ll-strategy-dashboard-body-scale-card-dashboard": BodyScaleDashboardStrategy,
@@ -4559,7 +4563,7 @@ function registerElements() {
   if (!there) return;
   const other = there.version;
   if (other === VERSION) {
-    console.info(`body-scale-card: version ${VERSION} is loaded twice (integration and HACS or dashboard resource); one copy is enough.`);
+    console.info(`body-scale-card: version ${VERSION} is loaded twice (HACS, a dashboard resource or an early build of the integration); one copy is enough.`);
     return;
   }
   // A newer copy takes over while no card has been drawn yet. Copies before 0.1.2 cannot
@@ -4567,7 +4571,7 @@ function registerElements() {
   const wins = !!other && newerVersion(VERSION, other) && there.canTakeOver === true && !there.used;
   if (wins) for (const [name, cls] of Object.entries(CARD_ELEMENTS)) if (customElements.get(name) !== cls) takeOver(customElements.get(name), cls);
   console.warn(`body-scale-card: two different copies of the card are loaded: ${other || "0.1.1 or older"} (first) and ${VERSION}. `
-    + `In use is ${wins ? VERSION : other || "the older one"}. The scale integration brings a copy of its own; a second one comes from HACS or a dashboard resource. `
+    + `In use is ${wins ? VERSION : other || "the older one"}. They come from HACS, a dashboard resource added by hand or an early build of the scale integration. `
     + "Update or remove one of them.");
 }
 registerElements();

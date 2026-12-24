@@ -1,9 +1,10 @@
+# SPDX-License-Identifier: MIT
 """Interface S (scale): who is there, what is open, who weighs next.
 
-Flat records, six calls. The scale side is the only one that calculates body
+Flat records, seven calls. The scale side is the only one that calculates body
 values: ``set_entry`` turns weight, impedance and the person's profile into a
-finished entry and stores it (today in the integration itself; a separate history program is a later extension).
-See docs/SPEZIFIKATION_Schnittstellen_Waage_Verlauf.md, section 3.
+finished entry and stores it. Binding description: docs/INTERFACE.md in
+https://github.com/pcipci/renpho_fitness_scale_ble
 """
 
 from __future__ import annotations
@@ -100,8 +101,8 @@ def check_state(state: Any) -> list[str]:
         return ["state: an object is expected"]
     problems = check_record(state.get("scale"), SCALE, "scale")
     people = state.get("people")
-    if not isinstance(people, list) or not people:
-        problems.append("people: a table with at least one person is required")
+    if not isinstance(people, list):
+        problems.append("people: a table is required (empty: nobody is set up yet)")
         people = []
     problems += check_table(people, PERSON, "people")
     problems += check_table(state.get("heights"), HEIGHT, "heights")

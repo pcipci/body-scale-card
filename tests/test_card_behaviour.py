@@ -94,9 +94,9 @@ def test_private_people_are_no_targets():
       const html = c._renderPending(c._data, c._t);
       c._openDialog = (d) => { c.dialog = d; }; c._onAction({ action: "move", user: "a", mid: "x" });
       out([[...html.matchAll(/data-user="(\\w+)"/g)].map((x) => x[1]), c.dialog.targets.map((p) => p.id),
-        c._errorText({ message: "x", translation_key: "private_person" }), c._errorText({ message: "Validation error: no" }), c._errorText(new Error("boom"))]);""")
+        c._errorText({ message: "x", translation_key: "private_person" }), c._errorText({ message: "not_allowed: x" }), c._errorText({ message: "Validation error: no" }), c._errorText(new Error("boom"))]);""")
     assert got[:2] == [["a", "c"], ["c"]]
-    assert "private" in got[2] and got[3:] == ["no", "boom"]
+    assert "private" in got[2] and got[3] == got[2] and got[4:] == ["no", "boom"]
 
 
 def test_people_with_the_same_name():
@@ -144,6 +144,15 @@ def test_failed_get_info_hides_nothing_and_is_asked_again():
       c._hcapsRetry = 0; c._discover(); await wait(5); res.push(n, c._can("write"));
       out(res);""")
     assert got == [1, True, 1, 2, False]
+
+
+def test_another_version_of_the_history_interface_is_not_used():
+    got = run("""
+      const m = load(), answer = (v) => ({ callWS: async () => ({ response: { history: { history_interface: v, capabilities: "entries,series,write" } } }) });
+      const res = [];
+      for (const v of [1, 2]) { const c = cardOf(m, hassOf(directory([person("a", "Ann")]), answer(v))); c._data = c._discover(); await wait(5); res.push(c._can("write")); }
+      out(res);""")
+    assert got == [True, False]
 
 
 def test_user_settings_survive_a_failed_load_and_a_reset():
