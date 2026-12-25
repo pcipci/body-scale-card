@@ -91,3 +91,16 @@ const smoothPath = (pts) => {
   }
   return d;
 };
+
+// The time axis as attributes of the drawing, to find the time under a tap.
+function chartScale(from, to, l, r) {
+  return `data-from="${from}" data-to="${to}" data-l="${l}" data-r="${r}"`;
+}
+
+// Fat-free and fat mass of one reading: its own values, else the share drawn at its time.
+function stackAt(points, at, row) {
+  const near = points.reduce((a, b) => (Math.abs(b.t - at) < Math.abs(a.t - at) ? b : a));
+  const w = Number(row.weight);
+  const ffm = filled(row.fat_free_mass) ? Number(row.fat_free_mass) : (w * near.ffm) / (near.ffm + near.fat);
+  return { ffm, fat: w - ffm };
+}

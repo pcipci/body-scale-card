@@ -78,11 +78,11 @@ mixin(BodyScaleCard, {
   _profileFromDirectory(person) {
     const hs = this._heightHistory(person);
     const last = hs[hs.length - 1];
-    const heightCm = last ? last.v : null;
+    const heightCm = !last ? null : person.at ? this._heightAt(person, person.at, last.v) : last.v;
     const b = Date.parse(person.born || "");
     let age = null;
     if (!Number.isNaN(b)) {
-      const bd = new Date(b), n = new Date();
+      const bd = new Date(b), n = new Date(person.at || Date.now());
       age = n.getFullYear() - bd.getUTCFullYear() - (n < new Date(n.getFullYear(), bd.getUTCMonth(), bd.getUTCDate()) ? 1 : 0);
     }
     return {
@@ -102,7 +102,7 @@ mixin(BodyScaleCard, {
     const ctx = this._growthCtx(person);
     const base = { reference: ctx.chosen, compare: ctx.compare, percentile: null, percentileCategory: null, percentileOther: null, categoryOther: null, heightPercentile: null, heightPercentileOther: null };
     if (age == null || age >= 18 || !ctx.born) return base;
-    const row = person.rows[0];
+    const row = this._latest(person);
     const t = Date.parse(row?.timestamp), w = Number(row?.weight);
     if (!Number.isNaN(t) && w > 0 && heightCm > 0) {
       const bmi = w / (heightCm / 100) ** 2;
@@ -113,7 +113,7 @@ mixin(BodyScaleCard, {
       base.categoryOther = b ? b.category : null;
     }
     if (heightCm > 0) {
-      const now = Date.now();
+      const now = person.at || Date.now();
       const a = this._growthAt(person, "height", heightCm, now, ctx.chosen), b = this._growthAt(person, "height", heightCm, now, ctx.other);
       base.heightPercentile = a ? a.p : null;
       base.heightPercentileOther = b ? b.p : null;
@@ -150,20 +150,22 @@ mixin(BodyScaleCard, {
     return `<div class="profile">${items.join("")}</div>`;
   },
   _renderSummary(person, t) {
-    const latest = person.rows[0];
+    const latest = this._latest(person);
     if (!latest) return "";
     const unit = "kg";
     const delta = (days) => {
       const d = this._weightChange(person, days);
-      if (d == null) return "";
-      const sign = d > 0.05 ? "+" : d < -0.05 ? "−" : "±";
-      return `<span class="kpi" title="${esc(t.days(days))}"><span class="kpi-label muted" aria-label="${esc(t.days(days))}">${calendar(days)}</span><span>${sign}${this._num(Math.abs(d), 2)} ${unit}</span></span>`;
+      // An earlier reading: the columns stay as they are for the present.
+      if (d == null && (!person.at || this._weightChange(this._person(person.id), days) == null)) return "";
+      const sign = d == null ? "" : d > 0.05 ? "+" : d < -0.05 ? "−" : "±";
+      return `<span class="kpi" title="${esc(t.days(days))}"><span class="kpi-label muted" aria-label="${esc(t.days(days))}">${calendar(days)}</span><span>${d == null ? "–" : `${sign}${this._num(Math.abs(d), 2)} ${unit}`}</span></span>`;
     };
     const parts = [
-      `<span class="kpi" title="${esc(t.latest)}"><span class="kpi-label muted" aria-label="${esc(t.latest)}"><ha-icon icon="mdi:scale-bathroom"></ha-icon></span><span class="strong">${this._num(latest.weight, 2)} ${unit}</span></span>`,
+      `<span class="kpi ${latest.old ? "old" : ""}" title="${esc(latest.old ? t.carriedFrom(this._dayFull(latest)) : person.at ? this._dayFull(latest) : t.latest)}"><span class="kpi-label muted" aria-label="${esc(t.latest)}"><ha-icon icon="mdi:scale-bathroom"></ha-icon></span><span class="strong">${this._num(latest.weight, 2)} ${unit}</span></span>`,
     ];
     if (this._config.info === false && latest.body_mass_index != null) parts.push(`<span class="kpi"><span class="muted small">BMI</span><span>${this._num(latest.body_mass_index, 1)}</span></span>`);
-    if (this._config.info === false && latest.body_fat_percentage != null) parts.push(`<span class="kpi"><span class="muted small">${esc(t.cols.body_fat_percentage)}</span><span>${this._num(latest.body_fat_percentage, 1)} %</span></span>`);
+    const fat = this._known(person, "body_fat_percentage").v;
+    if (this._config.info === false && fat != null) parts.push(`<span class="kpi"><span class="muted small">${esc(t.cols.body_fat_percentage)}</span><span>${this._num(fat, 1)} %</span></span>`);
     parts.push(delta(7), delta(30));
     // Equal columns, label above value: one line on every width.
     const kpis = parts.filter(Boolean);

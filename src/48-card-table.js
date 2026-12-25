@@ -36,14 +36,15 @@ mixin(BodyScaleCard, {
     // One row per person; the graphs live in each person's own view.
     const links = this._config.links || {};
     const rows = people.map((p) => {
-      const latest = p.rows[0];
+      const latest = this._latest(p);
+      if (latest?.old) this._loadStatsFor(p, "weight", "year");
       const change = this._weightChange(p, 7);
       const weight = latest ? `${this._num(latest.weight, 2)} kg` : "–";
       const delta = change == null ? "" : `${change > 0.05 ? "+" : change < -0.05 ? "−" : "±"}${this._num(Math.abs(change), 2)}`;
       const link = links[p.id];
       const inner = `<ha-icon class="who" icon="${personIcon(this._profileOf(p))}"></ha-icon>
         <span class="ov-name">${esc(p.name)}${p.private ? ` <ha-icon class="pen" icon="mdi:eye-off-outline" title="${esc(t.private)}"></ha-icon>` : ""}</span>
-        <span class="ov-weight">${esc(weight)}</span><span class="ov-delta" title="${esc(t.days(7))}">${esc(delta)}</span>
+        <span class="ov-weight ${latest?.old ? "old" : ""}"${latest?.old ? ` title="${esc(t.carriedFrom(this._dayFull(latest)))}"` : ""}>${esc(weight)}</span><span class="ov-delta" title="${esc(t.days(7))}">${esc(delta)}</span>
         ${link ? `<ha-icon class="chev" icon="mdi:chevron-right"></ha-icon>` : ""}`;
       return link
         ? `<button class="ov-row" data-action="open" data-path="${esc(link)}">${inner}</button>`
@@ -53,6 +54,8 @@ mixin(BodyScaleCard, {
   },
   _renderPeople(people, t, showTabs, glanceInHeader = false) {
     if (!people.length) return "";
+    this._ensureOldCurves(people);
+    this._endStalePick(people);
     if (this._config.overview) return this._config.list === false ? "" : this._renderOverview(people, t);
     let html = "<section>";
     if (showTabs && people.length > 1) {
@@ -61,12 +64,13 @@ mixin(BodyScaleCard, {
         .join("")}</div>`;
     }
     const person = people.find((p) => p.id === this._selected) || people[0];
-    if (!glanceInHeader && this._config.info !== false) html += `<div class="glance-row ${showTabs && people.length > 1 ? "keep" : ""}">${this._renderGlance(person, t)}</div>`;
+    if (!glanceInHeader && this._config.info !== false) html += `<div class="glance-row ${showTabs && people.length > 1 ? "keep" : ""}">${this._renderGlance(this._shown(person), t)}</div>`;
     if (this._config.profile !== false) html += this._renderProfile(person, t);
-    html += this._renderSummary(person, t);
-    if (this._config.chart !== false) this._ensureOldCurves(person);
+    html += this._renderSummary(this._shown(person), t);
+    // The first look-up: an empty place of the graph's height instead of "no measurements".
+    if (this._looking(person)) return `${html}<div class="looking"></div></section>`;
     if (this._config.chart !== false && this._hasChart(person)) html += this._renderChart(person, t);
-    if (this._config.info !== false && person.rows.length) html += this._renderValues(person, t);
+    if (this._config.info !== false && this._hasChart(person)) html += this._renderValues(this._shown(person), t, person);
     // In the height view the table lists the heights instead of the weigh-ins.
     const view = this._viewOf(person);
     html += this._config.chart !== false && this._hasChart(person) && view === "height" && this._heightHistory(person).length

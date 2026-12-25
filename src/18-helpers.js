@@ -47,6 +47,11 @@ const esc = (value) =>
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   })[c]);
 
+// Whether a field of a reading has a value.
+function filled(v) {
+  return v != null && v !== "" && !Number.isNaN(Number(v));
+}
+
 // One entry of interface H (a flat row): the card's own names are `measurement_id`
 // for `entry_id` and `timestamp` for `at`.
 function entryRow(row) {

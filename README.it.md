@@ -4,7 +4,7 @@
 
 Una scheda per la plancia di Home Assistant (e una strategia per la plancia) per bilance pesapersone intelligenti usate da più persone: la bilancia come apparecchio con display e tasti di modalità, una scheda per persona con grafici di peso, composizione corporea e storico, la crescita dei bambini con percentili di IMC e altezza (OMS e Kromeyer-Hauschild) e una tabella delle voci con assegnazione, spostamento ed eliminazione.
 
-**Stato:** versione `0.1.5` ([modifiche](CHANGELOG.md)). È stata usata con una sola integrazione di bilancia (`renpho_fitness_scale_ble`, fork multiutente) e non è ancora stata provata su altre installazioni. Commenti e issue sono benvenuti.
+**Stato:** versione `0.2.0` ([modifiche](CHANGELOG.md)). È stata usata con una sola integrazione di bilancia (`renpho_fitness_scale_ble`, fork multiutente) e non è ancora stata provata su altre installazioni. Commenti e issue sono benvenuti.
 
 ## Screenshot
 
@@ -14,6 +14,8 @@ Tutti gli screenshot usano persone inventate e valori generati.
 ![Grafico della composizione e riquadri dei valori](images/02-chart-and-value-tiles.png)
 ![Tabella delle misurazioni: spostare una pesata a un’altra persona, eliminarla, segnarla come fatta vestiti](images/03-measurement-table.png)
 ![Un bambino: storico dell’altezza con il percentile di ogni voce](images/04-child-height-and-percentiles.png)
+
+**Guardare indietro:** le frecce sotto il grafico, o un tocco sulla curva, mostrano i valori, le valutazioni e la composizione di una misurazione precedente. Dopo una nuova configurazione della bilancia, gli ultimi valori noti delle statistiche a lungo termine di Home Assistant riempiono i riquadri fino alla prossima misurazione.
 
 ## Requisiti
 

@@ -13,6 +13,7 @@
       ["views", "Vista: composición, IMC, estatura; en niños además peso + percentiles."],
       ["comppct", "%: en la vista de composición, alterna entre kg y porcentaje (peso + grasa en porcentaje)."],
       ["periods", "Periodo: 30 días, 1 año, todo. Sin filtro la línea sale de las estadísticas a largo plazo de todos los años (medias diarias, semanales para «todo»)."],
+      ["browse", "Mediciones anteriores: las flechas van a la medición anterior o siguiente, un toque en el gráfico elige una. Las tarjetas, las valoraciones y la composición muestran sus valores; «Hoy» vuelve al presente."],
       ["fc", "Filtro de ropa: cualquiera, solo sin ropa o solo con ropa. Vale para peso, IMC y composición."],
       ["fi", "Filtro de impedancia: cualquiera, solo con o solo sin impedancia. Vale solo para la composición corporal (grasa, agua, músculo), los únicos valores que necesitan impedancia. Peso, IMC y estatura no dependen de ella."],
       ["fnote", "Con un filtro solo cuentan las entradas individuales guardadas (hasta donde la integración las conserva), no las estadísticas a largo plazo; una nota bajo el gráfico indica el inicio. Si ninguna entrada encaja, el gráfico queda vacío. Un filtro que no se aplica a la vista aparece en gris."],
@@ -86,6 +87,9 @@
       "lit": "Activo: el símbolo de la pantalla tiene fondo claro mientras el modo espera una medición o pertenece al resultado. La tecla de la persona se enciende. Las teclas de modo siguen oscuras."
     },
     "howInv": {"timer": "El tiempo de una persona se ve en su tecla encendida (marco, contorno u oscurecimiento, key_timer). Invitado y bebé/mascota muestran su tiempo en su símbolo de la pantalla: el último minuto el campo relleno pulsa despacio (claro y atenuado). Automático nunca parpadea. Hay cuatro tiempos: preselección (choice_minutes), luego Automático activo (el mismo tiempo), el resultado (display_hold) y el historial (history_hold)."},
+    "readingBefore": "Medición anterior",
+    "readingAfter": "Medición siguiente",
+    "today": "Hoy",
     "carriedFrom": "A fecha {when} (última medición con este valor)",
     "holdSame": "Ambas mediciones casi iguales: ¿estaba el bebé/mascota en la báscula? Nada que guardar.",
     "replaced": "sustituye la medición de hace un momento",

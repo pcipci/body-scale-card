@@ -17,8 +17,10 @@ commit both (a test checks that `dist/` is what the modules give).
 | `22-global-options` | settings shared by all cards of a user (Home Assistant user data) |
 | `30-card-core` | the card element: config, lifecycle, hass updates, language, main `_render()` |
 | `32-card-data` | reading interfaces S and H, caches, filters, ordering people |
+| `33-card-last-values` | the last known values of a person, from the entries or from old long-term curves |
 | `34-card-format` | numbers, dates, labels |
 | `36-card-profile` | profile, growth and percentile helpers, summary |
+| `38-card-browse` | looking through the earlier readings: arrows, tap on the graph, values of that day |
 | `40-card-scale` | the scale device: display, keys, timers, history digits |
 | `42-card-legend` | legends, "How the scale works", scale info |
 | `44-card-values` | value tiles, explanations, method table |

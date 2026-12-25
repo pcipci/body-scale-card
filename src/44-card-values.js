@@ -80,13 +80,12 @@ mixin(BodyScaleCard, {
   // Where they don't all fit, the good ones collapse into a tick with their
   // number (see _fitKeys). A tap jumps to the tile and opens it.
   _renderGlance(person, t) {
-    const latest = person.rows[0];
-    if (!latest) return "";
+    if (!this._hasChart(person)) return "";
     const it = infoText(this._lang);
     const prof = this._profileOf(person);
     const order = ["veryHigh", "high", "low", "ok"];
     const rated = INFO_METRICS
-      .map((m) => ({ m, status: this._metricStatus(m, latest[m] == null || latest[m] === "" ? null : Number(latest[m]), prof) }))
+      .map((m) => ({ m, status: this._metricStatus(m, this._known(person, m).v, prof) }))
       .filter((x) => x.status)
       .sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status));
     if (!rated.length) return "";
@@ -98,32 +97,30 @@ mixin(BodyScaleCard, {
     const count = good ? `<button class="g ok g-count" data-action="glance" data-metric="" title="${esc(t.allGood(good))}" aria-label="${esc(t.allGood(good))}"><ha-icon icon="mdi:check"></ha-icon>${good}</button>` : "";
     return `<span class="glance">${icons}${count}</span>`;
   },
-  _renderValues(person, t) {
+  // Stands where the change to the reading before does, so a new reading moves nothing.
+  _oldMark(row) {
+    return `<span class="val-delta val-old"><ha-icon icon="mdi:history"></ha-icon>${esc(this._dayShort(row))}</span>`;
+  },
+  // `person` as of the reading shown, `whole` with all readings.
+  _renderValues(person, t, whole = person) {
     // Every body value at a glance: symbol, value and, where a range is
     // established, whether it lies in it. A tap opens the explanation.
     const it = infoText(this._lang);
+    // A value the newest reading lacks (no impedance, or no reading since a new setup)
+    // is the last one known, pale and with its date (see card-last-values).
     const latest = person.rows[0] || {};
     const prof = this._profileOf(person);
     const adult = !prof.minor;
-    // A body value the newest reading lacks (no impedance) is taken from the last
-    // reading that has it, if that is at most values_max_age_days old (default 3).
-    const maxAge = Number(this._config.values_max_age_days ?? 3) * 86400000;
-    const carried = {};
-    const value = (m) => {
-      if (latest[m] != null && latest[m] !== "") return Number(latest[m]);
-      if (!(maxAge > 0) || ["weight", "body_mass_index", "impedance", "height"].includes(m)) return null;
-      const now = Date.now();
-      const row = person.rows.find((r) => r[m] != null && r[m] !== "" && now - (Date.parse(r.timestamp) || 0) <= maxAge);
-      if (!row) return null;
-      carried[m] = row;
-      return Number(row[m]);
-    };
+    const value = (m) => this._known(person, m).v;
     const before = person.rows[1] || {};
     const w = value("weight");
-    const metrics = INFO_METRICS.filter((m) => !(m === "impedance" || ESTIMATES.includes(m)) || value(m) != null);
+    // Which tiles there are depends on the person, not on the reading, so none moves
+    // while looking through the readings.
+    const metrics = INFO_METRICS.filter((m) => !(m === "impedance" || ESTIMATES.includes(m)) || this._hasMetric(whole, m));
     const comp = this._compContent(person, t, it);
     if (!adult && prof.heightCm != null && prof.heightPercentile != null) metrics.push("height");
-    if (comp) metrics.push("composition");
+    const has = (m) => this._hasMetric(whole, m);
+    if (comp || (has("fat_free_mass") && (has("bone_mass") || (has("body_water_percentage") && has("protein_percentage"))))) metrics.push("composition");
     // Composition first, then the important indicators, technical values last.
     const order = TILE_ORDER;
     metrics.sort((a, b) => order.indexOf(a) - order.indexOf(b));
@@ -146,13 +143,14 @@ mixin(BodyScaleCard, {
       }
       if (m === "composition") {
         const open = this._openMetric === m;
-        const head = `<button class="val none ${open ? "open" : ""}" data-action="metric" data-metric="${m}" aria-expanded="${open}">
+        const from = !comp || comp.row === person.rows[0] ? null : comp.row;
+        const head = `<button class="val none ${from ? "old" : ""} ${open ? "open" : ""}" data-action="metric" data-metric="${m}" aria-expanded="${open}"${from ? ` title="${esc(t.carriedFrom(this._dayFull(from)))}"` : ""}>
           <span class="val-icon"><ha-icon icon="body_scale:composition-bars"></ha-icon></span>
           <span class="val-text"><span class="val-name">${esc(it.compTitle)}</span>
-          <span class="val-value">${this._num(comp.fat, 1)} / ${this._num(comp.ffm, 1)} kg</span>
+          <span class="val-value">${comp ? `${this._num(comp.fat, 1)} / ${this._num(comp.ffm, 1)} kg` : "–"}</span>
           <span class="val-status"><span class="muted">${esc(it.compSub)}</span></span></span></button>`;
         if (open) {
-          pop = `<div class="val-detail" role="dialog" aria-label="${esc(it.compTitle)}"><span class="pop-arrow"></span>${comp.bars}<p>${esc(it.compIntro)}</p>${adult ? "" : `<p class="muted small">${esc(it.compKid)}</p>`}</div>`;
+          pop = `<div class="val-detail" role="dialog" aria-label="${esc(it.compTitle)}"><span class="pop-arrow"></span>${from ? `<p class="muted small">${esc(t.carriedFrom(this._dayFull(from)))}</p>` : ""}${comp ? comp.bars : ""}<p>${esc(it.compIntro)}</p>${adult ? "" : `<p class="muted small">${esc(it.compKid)}</p>`}</div>`;
         }
         return head;
       }
@@ -174,14 +172,14 @@ mixin(BodyScaleCard, {
       }
       // Children: the BMI percentile is what the rating rests on.
       const pct = !adult && m === "body_mass_index" && prof.percentile != null ? ` · P${this._num(prof.percentile, 0)}` : "";
-      const old = carried[m];
-      const oldText = old ? t.carriedFrom(this._when(old)) : "";
+      const old = this._known(person, m).row;
+      const oldText = old ? t.carriedFrom(this._dayFull(old)) : "";
       if (old) trend = "";
       const head = `<button class="val ${status || "none"} ${old ? "old" : ""} ${open ? "open" : ""}" data-action="metric" data-metric="${m}" aria-expanded="${open}"${old ? ` title="${esc(oldText)}"` : ""}>
           <span class="val-icon"><ha-icon icon="${METRIC_ICONS[m]}"></ha-icon></span>
           <span class="val-text"><span class="val-name">${esc(name)}</span>
           <span class="val-value">${v == null ? "–" : `${this._num(v, digits)}${unit}`}</span>
-          <span class="val-status">${status ? `<span class="val-rating">${esc(this._statusLabel(m, status, it))}${pct}</span>` : ""}${trend}${old ? `<span class="val-old">${esc(oldText)}</span>` : ""}${status || trend || old ? "" : "&nbsp;"}</span></span></button>`;
+          <span class="val-status">${status ? `<span class="val-rating">${esc(this._statusLabel(m, status, it))}${pct}</span>` : ""}${trend}${old ? this._oldMark(old) : ""}${trend || old ? "" : `<span class="val-delta">&nbsp;</span>`}</span></span></button>`;
       if (!open) return head;
       let extra = "";
       if (adult && m === "body_mass_index") {
@@ -235,7 +233,7 @@ mixin(BodyScaleCard, {
       if (adult && METHOD_VALUES.includes(m) && w && latest.methods?.standard?.normal?.[m] != null) {
         extra += `<div class="methods-pop"><p class="muted small">${esc(it.algoTitle)}:</p>${this._methodTable(prof, latest.methods, w, it, m)}</div>`;
       }
-      pop = `<div class="val-detail" role="dialog" aria-label="${esc(name)}"><span class="pop-arrow"></span>${extra}<p>${esc(what)}</p>
+      pop = `<div class="val-detail" role="dialog" aria-label="${esc(name)}"><span class="pop-arrow"></span>${old ? `<p class="muted small">${esc(oldText)}</p>` : ""}${extra}<p>${esc(what)}</p>
           <p class="muted small">${esc(adult ? range : m === "body_mass_index" ? (prof.compare ? `${it.kidBmi.who} ${it.kidBmi.kh}` : it.kidBmi[prof.reference]) : it.kidRanges[m] || range)}</p></div>`;
       return head;
     });

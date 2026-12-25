@@ -25,6 +25,7 @@ mixin(BodyScaleCard, {
         this._onAction(ev.currentTarget.dataset);
       });
     });
+    this.shadowRoot.querySelector("svg.chart[data-from]")?.addEventListener("click", (ev) => this._tapChart(ev));
     // Holding a person key fills it with light, then opens the person's view;
     // let go earlier and it is an ordinary tap.
     this.shadowRoot.querySelectorAll(".person-keys .key[data-link]").forEach((el) => {
@@ -66,7 +67,13 @@ mixin(BodyScaleCard, {
       const path = window.location.pathname.replace(/[^/]*$/, d.path);
       window.history.pushState(null, "", path);
       window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+    } else if (d.action === "browse") {
+      const person = this._person(this._selected);
+      if (d.d === "0") this._browseEnd();
+      else if (person) this._browse(person, { dir: Number(d.d) });
     } else if (d.action === "tab") {
+      if (this._pick) this._period = this._pick.period;
+      this._pick = null;
       this._selected = d.user;
       this._expanded = false;
       this._saveTab(d.user);
@@ -149,6 +156,7 @@ mixin(BodyScaleCard, {
       this._render();
     } else if (d.action === "period") {
       this._period = d.period;
+      if (this._pick) this._pick.period = d.period;
       this._render();
     } else if (d.action === "filter") {
       // any -> first value -> second value -> any

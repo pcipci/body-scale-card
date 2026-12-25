@@ -90,7 +90,8 @@ mixin(BodyScaleCard, {
       .d-m ha-icon { --mdc-icon-size: 22px; width: 22px; height: 22px; }
       @keyframes rs-soft { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
       .val.old .val-value { opacity: 0.6; }
-      .val-old { font-size: var(--t3); color: var(--secondary-text-color); }
+      .looking { height: 280px; }
+      .kpi.old .strong, .ov-weight.old { opacity: 0.6; }
       .d-cands { display: flex; gap: 14px; }
       .d-steps { display: inline-flex; align-items: center; }
       .d-steps .hs { display: inline-flex; align-items: center; gap: 1px; opacity: 0.28; }
@@ -264,6 +265,18 @@ mixin(BodyScaleCard, {
       .seg button { position: relative; }
       .seg .badge { position: absolute; right: 2px; bottom: -1px; font-size: 9px; font-weight: 700; }
       .chart-hint { margin: 2px 4px 0; }
+      /* Looking through the readings: fixed places, the date in the middle between the arrows. */
+      .browse { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 44px; margin-top: 2px; }
+      .browse-mid { display: flex; align-items: center; }
+      .browse button.icon { width: 48px; height: 44px; --mdc-icon-size: 26px; color: var(--primary-color); }
+      .browse button:disabled { opacity: 0.3; cursor: default; }
+      .browse .chip { justify-self: end; min-height: 32px; }
+      .browse .chip:disabled { visibility: hidden; }
+      .browse-date { width: 8.2em; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--secondary-text-color); }
+      .browse.on .browse-date { font-weight: 500; color: var(--primary-text-color); }
+      .chart[data-from] { cursor: pointer; }
+      .chart .pick line { stroke: var(--primary-text-color); stroke-width: 1.5; opacity: 0.75; }
+      .chart .pick path { fill: var(--primary-text-color); }
       /* One line in the gap below the graph, so nothing moves when a filter is switched. */
       .filter-hint { height: 18px; line-height: 18px; margin: -6px 4px -12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .link-btn { background: none; border: 0; padding: 0 0 0 6px; font: inherit; color: var(--primary-color); text-decoration: underline; cursor: pointer; }
@@ -289,6 +302,9 @@ mixin(BodyScaleCard, {
         .chart-area .chart-toggles { gap: 4px; }
         .chart-head .legend { gap: 4px; }
         .chart-head .swatch { width: 10px; }
+        .browse .browse-mid button.icon { width: 40px; }
+        .browse .browse-date { width: 7.6em; }
+        .browse .chip { padding: 2px 6px; }
       }
       @container (max-width: 300px) { .chart-controls .seg button { padding: 0 1px; } }
       .chart-head { position: absolute; top: 0; left: 0; right: 0; height: ${HEAD_H}px; display: flex; align-items: center; gap: 8px; pointer-events: none; }
@@ -502,6 +518,13 @@ mixin(BodyScaleCard, {
       .val-status { line-height: 14px; }
       .val-delta { display: inline-flex; align-items: center; height: 14px; }
       .val-delta ha-icon { vertical-align: -2px; }
+      /* Side by side: rating and change on a line of their own, both always kept free, so
+         the rows keep their height whatever a reading holds. */
+      .vals { container-type: inline-size; }
+      @container (min-width: 308px) {
+        .val-status { min-height: 28px; align-content: flex-start; }
+        .val-rating { flex: 0 0 100%; }
+      }
       .val.low .val-rating { color: var(--tx-low); }
       .val.ok .val-rating { color: var(--tx-ok); }
       .val.high .val-rating { color: var(--tx-high); }

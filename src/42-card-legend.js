@@ -67,6 +67,7 @@ mixin(BodyScaleCard, {
       views: ico(VIEW_ICONS.composition) + ico(VIEW_ICONS.bmi) + ico(VIEW_ICONS.height) + ico(VIEW_ICONS.percentile),
       comppct: `<span class="ck-tag">%</span>`,
       periods: `<span class="ck-tag">30</span><span class="ck-tag">365</span><span class="ck-tag">Σ</span>`,
+      browse: ico("mdi:chevron-left") + ico("mdi:chevron-right"),
       fc: ico("mdi:tshirt-crew-outline") + ico("mdi:tshirt-crew"),
       fi: ico("mdi:flash-outline") + ico("mdi:flash") + ico("mdi:flash-off-outline"),
       fnote: `<span class="ck-tag">✓ ✕</span>`,

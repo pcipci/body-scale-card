@@ -62,7 +62,7 @@ class BodyScaleCard extends HTMLElement {
       if (!this._openMetric) return;
       if (ev.type === "keydown") {
         if (ev.key !== "Escape") return;
-      } else if (ev.composedPath().some((el) => el.classList && (el.classList.contains("val-detail") || el.classList.contains("val") || el.classList.contains("g")))) {
+      } else if (ev.composedPath().some((el) => el.classList && (el.classList.contains("val-detail") || el.classList.contains("val") || el.classList.contains("g") || el.classList.contains("browse") || el.classList.contains("chart")))) {
         return;
       }
       this._openMetric = null;
@@ -188,7 +188,7 @@ class BodyScaleCard extends HTMLElement {
     // Without a title of its own the card shows a scale symbol instead of a word.
     // One person: their values at a glance beside the name.
     const glanceInHeader = !!(title && only && people.length === 1 && this._config.info !== false);
-    if (title) html += `<h1 class="card-header ${glanceInHeader ? "with-glance" : ""}"><span class="title-text">${esc(title)}</span>${glanceInHeader ? this._renderGlance(people[0], t) : ""}</h1>`;
+    if (title) html += `<h1 class="card-header ${glanceInHeader ? "with-glance" : ""}"><span class="title-text">${esc(title)}</span>${glanceInHeader ? this._renderGlance(this._shown(people[0]), t) : ""}</h1>`;
     else if (this._config.title === undefined && (this._config.next_user === false || !data.next)) {
       html += `<h1 class="card-header icon-header" title="${esc(t.title)}"><ha-icon icon="mdi:scale-bathroom"></ha-icon></h1>`;
     }

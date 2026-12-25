@@ -582,7 +582,8 @@ mixin(BodyScaleCard, {
     const card = this.shadowRoot.querySelector("ha-card")?.getBoundingClientRect() || g;
     const gap = 10;
     const h = pop.offsetHeight;
-    const above = r.top - card.top >= h + gap + 8;
+    // The composition leaves the graph and its arrows free, to watch it change.
+    const above = this._openMetric !== "composition" && r.top - card.top >= h + gap + 8;
     pop.classList.toggle("below", !above);
     pop.style.top = `${above ? r.top - g.top - h - gap : r.bottom - g.top + gap}px`;
     pop.style.setProperty("--arrow", `${Math.round(r.left - g.left + r.width / 2)}px`);

@@ -227,3 +227,40 @@ def test_control_keeps_its_id_over_a_redraw():
         id({ action: "period", period: "year" }) === id({ action: "period", period: "month" })]);
     """)
     assert got == [True, False, False]
+
+
+def test_browsing_reaches_stored_and_older_readings():
+    """The arrows go through the entries, then through the days of the old curve."""
+    got = run("""
+      const m = load(), hour = 3600000, day0 = new Date(now).setHours(0, 0, 0, 0);
+      // The old sensor: 70 kg, 71 kg from day -20 at 8:00, 72 kg from day -10 at 8:00.
+      const old = (t) => (t < day0 - 20 * DAY + 8 * hour ? 70 : t < day0 - 10 * DAY + 8 * hour ? 71 : 72);
+      const callWS = async ({ service, service_data: d }) => {
+        if (service !== "get_series" || !["weight", "fat_free_mass"].includes(d.metric)) return { response: {} };
+        const step = d.bucket === "hour" ? hour : d.bucket === "day" ? DAY : 30 * DAY, points = [];
+        for (let t = day0 - 30 * DAY; t < Math.min(Date.parse(d.to), day0 - 5 * DAY); t += step) {
+          if (t < Date.parse(d.from)) continue;
+          let sum = 0, n = 0;
+          for (let u = t; u < t + step; u += hour) { sum += old(u); n++; }
+          points.push({ at: iso(t), value: (sum / n) * (d.metric === "weight" ? 1 : 0.7) });
+        }
+        return { response: { points } };
+      };
+      const c = cardOf(m, hassOf(directory([person("a", "Ann")]), { callWS }));
+      const row = (days, weight) => ({ measurement_id: "m" + days, timestamp: iso(day0 - days * DAY), weight, body_mass_index: 25, fat_free_mass: 50 });
+      c._entries = { a: { revision: 1, loading: false, rows: [row(1, 60), row(3, 61)] } };
+      c._data = c._discover(); c._selected = "a";
+      const p = () => c._person("a"), seen = [];
+      await c._loadOldDays(p());
+      const go = async (dir) => { await c._browse(p(), { dir }); const s = c._shown(p()); seen.push([s.at ? Math.round((day0 - new Date(s.at).setHours(0, 0, 0, 0)) / DAY) : null, s.rows[0].weight]); };
+      for (const dir of [-1, -1, -1, -1, -1, 1, 1, 1, 1]) await go(dir);
+      await c._browse(p(), { near: day0 - 19 * DAY });
+      seen.push(c._shown(p()).rows[0].weight, c._period);
+      c._browseEnd(); seen.push(c._shown(p()) === p(), c._period);
+      out(seen);
+    """)
+    assert got == [
+        [3, 61], [10, 72], [20, 71], [30, 70], [30, 70],
+        [20, 71], [10, 72], [3, 61], [None, 60],
+        71, "month", True, "month",
+    ]

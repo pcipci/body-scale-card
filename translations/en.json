@@ -38,6 +38,10 @@
         "Period: 30 days, 1 year, all. Without a filter the line comes from the long-term statistics over all years (daily means, weekly for \"all\")."
       ],
       [
+        "browse",
+        "Earlier readings: the arrows go to the reading before or after, a tap on the graph picks one. Tiles, ratings and composition show its values; \"Today\" goes back."
+      ],
+      [
         "fc",
         "Clothes filter: any, only weighed without or only with clothes. Applies to weight, BMI and composition."
       ],
@@ -288,6 +292,9 @@
     "howInv": {
       "timer": "A person's time shows on their lit key (frame, ring or darkening, key_timer). Guest and baby/pet show their time on their symbol in the display: in the last minute the filled field pulses slowly (bright and dim). Automatic never blinks. There are four times: preselect (choice_minutes), then Automatic active (the same time), the result (display_hold) and the history (history_hold)."
     },
+    "readingBefore": "Reading before",
+    "readingAfter": "Reading after",
+    "today": "Today",
     "carriedFrom": "As of {when} (last reading with this value)",
     "holdSame": "Both readings almost equal: was the baby/pet on the scale? Nothing to store.",
     "replaced": "replaces the reading from a moment ago",

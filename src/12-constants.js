@@ -116,7 +116,7 @@ const SCALE_CAPS = ["next_user", "pending", "guest", "set_entry", "set_height"];
 const HISTORY_SERVICES = { entries: "get_entries", series: "get_series", write: "delete_entry", set_entry: "set_entry", set_height: "set_height" };
 // Metrics a line can be asked for (the vocabulary of interface H).
 // Values that do not depend on the impedance (the rest needs it for the body values).
-// Lines the chart views are made of, looked up when no stored entry carries them.
-const OLD_CURVES = ["weight", "body_mass_index", "fat_free_mass", "body_fat_percentage"];
 const IMPEDANCE_FREE = ["weight", "body_mass_index", "height", "bmi_percentile", "height_percentile"];
+// Known from every reading; the other values need impedance.
+const WEIGHT_VALUES = ["weight", "body_mass_index"];
 const SERIES_METRICS = ["weight", "body_mass_index", "body_fat_percentage", "body_water_percentage", "skeletal_muscle_percentage", "protein_percentage", "subcutaneous_fat_percentage", "muscle_mass", "bone_mass", "fat_free_mass", "basal_metabolic_rate", "visceral_fat", "metabolic_age"];

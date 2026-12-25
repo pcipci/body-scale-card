@@ -50,7 +50,7 @@ mixin(BodyScaleCard, {
     });
   },
   // The kilogram stack as SVG: fat-free mass below, fat above, the top edge is the weight.
-  _stackSvg(pts, grid, t) {
+  _stackSvg(person, pts, grid, t) {
     const W = Math.max(280, Math.min(900, (this.offsetWidth || 600) - 32));
     const H = (W < 450 ? 170 : 200) + HEAD_H, L = 40, R = CHART_RIGHT, T = HEAD_H + 6, B = 22;
     const t0 = pts[0].t, t1 = pts[pts.length - 1].t;
@@ -85,14 +85,14 @@ mixin(BodyScaleCard, {
       + pts.filter((p) => !p.synthetic && p.real && pts.length <= 60).map((p) => `<circle cx="${x(p.t).toFixed(1)}" cy="${y(p.ffm + p.fat).toFixed(1)}" r="2.5" class="dot right"><title>${esc(this._fmtDate(p.t, this._period || "month"))}: ${this._num(p.ffm + p.fat, 2)} kg · ${this._num(p.fat, 1)} kg</title></circle>`).join("")
       + `<circle cx="${x(z.t).toFixed(1)}" cy="${y(z.ffm).toFixed(1)}" r="4" class="last left"/><circle cx="${x(z.t).toFixed(1)}" cy="${y(z.ffm + z.fat).toFixed(1)}" r="4" class="last right"/>`;
     this._scales = {};
-    return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${esc(t.comp.kg)}"><line x1="${L}" x2="${W - R}" y1="${base}" y2="${base}" class="grid"/>${back}${paths}${axes}</svg>`;
+    return `<svg viewBox="0 0 ${W} ${H}" class="chart" ${chartScale(t0, t1, L, W - R)} role="img" aria-label="${esc(t.comp.kg)}"><line x1="${L}" x2="${W - R}" y1="${base}" y2="${base}" class="grid"/>${back}${paths}${axes}${this._marker(person, pts.map((p) => p.t), x, T, base)}</svg>`;
   },
   // The latest reading split in two equal bars: by tissue (fat, muscle and
   // organs, bone) and by substance (water, fat, protein, remainder). The fat
   // section is split into subcutaneous and remaining fat where known. Below, a
   // colour-keyed explanation per value. Null without enough values.
   _compContent(person, t, it) {
-    const row = person.rows[0];
+    const row = this._latestBody(person);
     const n = (k) => (row && row[k] != null && row[k] !== "" && !Number.isNaN(Number(row[k])) ? Number(row[k]) : null);
     const w = n("weight"), ffm = n("fat_free_mass");
     if (w == null || ffm == null || w <= 0) return null;
@@ -140,7 +140,7 @@ mixin(BodyScaleCard, {
     const order = ["fat", "subcut", "restFat", "muscle", "bone", "water", "protein", "rest", "visceral"];
     const list = order.map((k) => entries[k]).filter(Boolean);
     const dl = `<dl class="comp-info">${list.map((e) => `<dt><span class="sw ${e.cls}"></span></dt><dd><b>${esc(e.label)}</b> ${e.level != null ? esc(e.level) : `${this._num(e.kg, 1)} kg`}<span class="muted small"> ${esc(e.text || "")}</span></dd>`).join("")}</dl>`;
-    return { fat, ffm, bars: `<div class="comp-bars">${html}</div>${dl}` };
+    return { row, fat, ffm, bars: `<div class="comp-bars">${html}</div>${dl}` };
   },
   _chartViews(person) {
     return this._profileOf(person).minor ? ["composition", "percentile", "bmi", "height"] : ["composition", "bmi", "height"];
@@ -348,10 +348,10 @@ mixin(BodyScaleCard, {
     let svg, stackPts = null;
     if (stack) stackPts = this._stackSeries(person);
     if (stack && stackPts.length >= 2) {
-      svg = this._stackSvg(stackPts, grid, t);
+      svg = this._stackSvg(person, stackPts, grid, t);
     } else if (!drawn.length) {
       const filtered = this._effFilter(person);
-      svg = `<div class="muted chart-empty" style="height:${chartH + HEAD_H}px;padding-top:${HEAD_H + 24}px">${esc(filtered.clothed !== "any" || filtered.impedance !== "any" ? t.filterEmpty : t.noChart)}</div>`;
+      svg = `<div class="muted chart-empty" style="height:${chartH + HEAD_H}px;padding-top:${HEAD_H + 24}px">${esc(filtered.clothed !== "any" || filtered.impedance !== "any" ? t.filterEmpty : this._statsLoading(person) ? "" : t.noChart)}</div>`;
     } else {
       // The top band holds the title and the display toggles (see chart-head).
       const H = chartH + HEAD_H, L = 40, R = CHART_RIGHT, T = HEAD_H + 6, B = 22;
@@ -499,27 +499,30 @@ mixin(BodyScaleCard, {
           axes += `<text x="${ax}" y="${(y(v) + 4).toFixed(1)}" class="axis ${cls}" text-anchor="${anchor}">${this._num(v, ticks.digits)}</text>`;
         }
       }
-      svg = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${esc(t.chartViews[view])}">
-          <line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" class="grid"/>${back}${paths}${axes}
+      svg = `<svg viewBox="0 0 ${W} ${H}" class="chart" ${chartScale(t0, t1, L, W - R)} role="img" aria-label="${esc(t.chartViews[view])}">
+          <line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" class="grid"/>${back}${paths}${axes}${this._marker(person, (drawn.find((l) => l.side === "left") || drawn[0]).points.map((p) => p.t), x, T, H - B)}
         </svg>`;
     }
     // One entry per series in the chart head: colour mark, label, latest value.
-    const lastStack = stackPts && stackPts[stackPts.length - 1];
+    // While looking through the readings: the values of the one picked.
+    const shown = this._shown(person), pick = shown.at ? shown.rows[0] : null;
+    const lastStack = stackPts?.length && (pick ? stackAt(stackPts, shown.at, pick) : stackPts[stackPts.length - 1]);
     const stackLegend = lastStack ? `<span class="legend left"><span class="swatch"></span><span class="legend-label">${esc(t.comp.ffm)}</span><span class="legend-value">${this._num(lastStack.ffm, 1)} kg</span></span>`
       + `<span class="legend right"><span class="swatch"></span><span class="legend-label">${esc(t.comp.fat)}</span><span class="legend-value">${this._num(lastStack.fat, 1)} kg</span></span>` : "";
     const legend = stackLegend || lines.map((l) => {
       let last = l.points[l.points.length - 1];
       // Current values come from the latest reading or the sensors, not from
       // daily statistics, so they match the summary and the value tiles.
-      const row = person.rows[0];
-      if (row && row[l.metric] != null && row[l.metric] !== "" && !Number.isNaN(Number(row[l.metric]))) last = { v: Number(row[l.metric]) };
+      const row = shown.rows[0];
+      if (row && filled(row[l.metric])) last = { v: Number(row[l.metric]) };
+      else if (pick) last = null;
       if (l.metric.endsWith("_percentile")) {
         // After the reference shown (the other one's value with its curves).
-        const v = this._pctNow(person, l.metric, kid ? kid.ref : this._profileOf(person).reference);
+        const v = this._pctNow(shown, l.metric, kid ? kid.ref : this._profileOf(person).reference);
         if (v != null) last = { v };
       } else if (l.metric === "height") {
         const hh = this._heightHistory(person);
-        if (hh.length) last = { v: hh[hh.length - 1].v };
+        if (hh.length) last = { v: pick ? this._heightAt(person, shown.at, null) : hh[hh.length - 1].v };
       }
       let value = "–";
       if (last) {
@@ -602,6 +605,6 @@ mixin(BodyScaleCard, {
       }
     }
     return `<div class="chart-box"><div class="chart-controls">${viewSeg}<span class="spacer"></span>${filterSeg}${periodSeg}</div>
-      <div class="chart-area"><div class="chart-head">${title}${toggles.length ? `<span class="chart-toggles">${toggles.join("")}</span>` : ""}</div>${svg}</div>${hint}</div>`;
+      <div class="chart-area"><div class="chart-head">${title}${toggles.length ? `<span class="chart-toggles">${toggles.join("")}</span>` : ""}</div>${svg}</div>${this._renderBrowse(person, t)}${hint}</div>`;
   },
 });

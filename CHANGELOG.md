@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0
+
+### New
+
+- **Look through earlier readings.** A row under the graph steps from reading to reading, a tap on the curve picks one. Summary, ratings, value tiles and composition show the values of that reading, a line in the graph marks it, *Today* goes back. This also works for readings that exist only in Home Assistant's long-term statistics.
+- **Last known values after a new setup.** Without a reading that has body values, the tiles, the composition, the ratings, the summary and the overview show the end of the old long-term curves, pale and with its date. The next reading with impedance replaces them.
+
+### Look
+
+- The value tiles and their rows keep their places and heights, whatever a reading holds.
+- The explanation of the composition opens below its tile, so the graph and the arrows stay visible.
+- While the card looks for old curves it keeps the place of the graph free instead of saying that there are no measurements.
+
 ## 0.1.5
 
 ### Fixed

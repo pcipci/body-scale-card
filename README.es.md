@@ -4,7 +4,7 @@
 
 Una tarjeta de panel de Home Assistant (y estrategia de panel) para básculas corporales inteligentes que usan varias personas: la báscula como un aparato con su pantalla y teclas de modo, una pestaña por persona con gráficos de peso, composición corporal e historial, el crecimiento de los niños con percentiles de IMC y estatura (OMS y Kromeyer-Hauschild) y una tabla de entradas con asignar, mover y borrar.
 
-**Estado:** versión `0.1.5` ([cambios](CHANGELOG.md)). Se ha usado con una sola integración de báscula (`renpho_fitness_scale_ble`, fork multiusuario) y aún no se ha probado en otras instalaciones. Se agradecen comentarios e issues.
+**Estado:** versión `0.2.0` ([cambios](CHANGELOG.md)). Se ha usado con una sola integración de báscula (`renpho_fitness_scale_ble`, fork multiusuario) y aún no se ha probado en otras instalaciones. Se agradecen comentarios e issues.
 
 ## Capturas de pantalla
 
@@ -14,6 +14,8 @@ Todas las capturas usan personas inventadas y valores generados.
 ![Gráfico de composición y tarjetas de valores](images/02-chart-and-value-tiles.png)
 ![Tabla de mediciones: mover un pesaje a otra persona, borrarlo o marcarlo como pesado con ropa](images/03-measurement-table.png)
 ![Un niño: historial de estatura con el percentil de cada entrada](images/04-child-height-and-percentiles.png)
+
+**Mirar atrás:** las flechas bajo el gráfico, o un toque en la curva, muestran los valores, las valoraciones y la composición de una medición anterior. Tras configurar de nuevo la báscula, los últimos valores conocidos de las estadísticas a largo plazo de Home Assistant llenan las tarjetas hasta la próxima medición.
 
 ## Requisitos
 

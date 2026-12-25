@@ -13,6 +13,7 @@
       ["views", "Vue : composition, IMC, taille ; pour les enfants aussi poids + percentiles."],
       ["comppct", "% : dans la vue composition, bascule entre kg et pourcentage (poids + graisse en pourcent)."],
       ["periods", "Période : 30 jours, 1 an, tout. Sans filtre, la courbe vient des statistiques à long terme sur toutes les années (moyennes journalières, hebdomadaires pour « tout »)."],
+      ["browse", "Mesures antérieures : les flèches vont à la mesure précédente ou suivante, un appui sur le graphique en choisit une. Les tuiles, les évaluations et la composition montrent ses valeurs ; « Aujourd’hui » ramène au présent."],
       ["fc", "Filtre vêtements : tous, seulement sans vêtements ou seulement avec vêtements. Valable pour le poids, l’IMC et la composition."],
       ["fi", "Filtre impédance : tous, seulement avec ou seulement sans impédance. Valable uniquement pour la composition corporelle (graisse, eau, muscles), les seules valeurs qui ont besoin de l’impédance. Le poids, l’IMC et la taille n’en dépendent pas."],
       ["fnote", "Avec un filtre, seules comptent les entrées individuelles enregistrées (aussi loin que l’intégration les conserve), pas les statistiques à long terme ; une note sous le graphique indique le début. Si aucune entrée ne convient, le graphique reste vide. Un filtre qui ne s’applique pas à la vue est grisé."],
@@ -86,6 +87,9 @@
       "lit": "Actif : le symbole à l’écran a un fond clair tant que le mode attend une mesure ou appartient au résultat. La touche de la personne s’allume. Les touches de mode restent sombres."
     },
     "howInv": {"timer": "Le temps d’une personne se voit sur sa touche allumée (cadre, contour ou assombrissement, key_timer). L’invité et le bébé/animal montrent leur temps sur leur symbole à l’écran : la dernière minute, le champ rempli pulse lentement (clair et atténué). L’automatique ne clignote jamais. Il y a quatre durées : présélection (choice_minutes), puis Automatique actif (même durée), le résultat (display_hold) et l’historique (history_hold)."},
+    "readingBefore": "Mesure précédente",
+    "readingAfter": "Mesure suivante",
+    "today": "Aujourd’hui",
     "carriedFrom": "Au {when} (dernière mesure avec cette valeur)",
     "holdSame": "Les deux mesures sont presque égales : le bébé/animal était-il sur la balance ? Rien à enregistrer.",
     "replaced": "remplace la mesure d’il y a un instant",

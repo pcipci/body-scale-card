@@ -225,40 +225,7 @@ mixin(BodyScaleCard, {
     if (metric === "weight") return true;
     if (metric === "height") return this._heightHistory(person).length > 0;
     const key = metric === "fat_mass" ? "fat_free_mass" : metric;
-    return person.rows.some((r) => r[key] != null && r[key] !== "") || !!this._oldCurves?.[person.id]?.metrics.has(key);
-  },
-  // Whether there is anything to draw: a stored entry, or a curve from before.
-  _hasChart(person) {
-    return person.rows.length > 0 || !!this._oldCurves?.[person.id]?.metrics.has("weight");
-  },
-  // The long-term statistics outlive the stored entries: after a new setup of
-  // the scale they can hold years while the entries start from zero. So what the
-  // entries do not carry is asked for once per revision, over all the time.
-  async _ensureOldCurves(person) {
-    const entries = this._entries?.[person.id];
-    if (!entries || entries.loading || !this._can("series")) return;
-    const stamp = String(this._data.revision);
-    this._oldCurves = this._oldCurves || {};
-    const cached = this._oldCurves[person.id];
-    if (cached?.stamp === stamp) return;
-    const known = cached?.metrics || new Set();
-    this._oldCurves[person.id] = { metrics: known, stamp };
-    const missing = OLD_CURVES.filter((m) => !person.rows.some((r) => r[m] != null && r[m] !== ""));
-    if (!missing.length) return;
-    const { days } = PERIODS.all;
-    const lines = await Promise.all(missing.map((metric) => this._service("get_series", {
-      person_id: person.id, metric, bucket: "month",
-      from: new Date(Date.now() - days * 86400000).toISOString(), to: new Date().toISOString(),
-    }).then((res) => res.points || [], () => null)));
-    // No answer: what was known stays.
-    const metrics = new Set(missing.filter((m, i) => (lines[i] ? lines[i].length : known.has(m))));
-    this._oldCurves[person.id] = { metrics, stamp };
-    // Nothing in the last 30 days: start with a period that shows the curve.
-    const last = Math.max(0, ...lines.flat().filter(Boolean).map((p) => Date.parse(p.at) || 0));
-    // `at` is the start of a month, so its values reach up to 31 days further.
-    const age = (Date.now() - last) / 86400000 - 31;
-    if (!person.rows.length && !this._period && last && age > PERIODS.month.days) this._period = age > PERIODS.year.days ? "all" : "year";
-    this._render();
+    return person.rows.some((r) => r[key] != null && r[key] !== "") || !!this._old(person)?.metrics.has(key);
   },
   // The filters the user chose: with or without clothes, with or without
   // impedance (any = no filter).
@@ -344,14 +311,18 @@ mixin(BodyScaleCard, {
     }
     this._render();
   },
+  _statsLoading(person) {
+    return Object.entries(this._stats || {}).some(([key, s]) => s.loading && key.startsWith(`${person.id}|`));
+  },
   _methodSwitches(person) {
     return this._switches?.[`${person.id}|${this._period || "month"}`] || [];
   },
   _loadStatsFor(person, metric, period) {
     const saved = this._period;
     this._period = period;
-    this._loadStats(person, metric);
+    const done = this._loadStats(person, metric);
     this._period = saved;
+    return done;
   },
   _person(id) {
     return this._data.people.find((p) => p.id === id);

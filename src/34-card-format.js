@@ -54,15 +54,16 @@ mixin(BodyScaleCard, {
   },
   _weightChange(person, days) {
     // Latest weight minus the weight `days` ago (own rows, else statistics).
-    const latest = person.rows[0];
+    const latest = this._latest(person);
     if (!latest) return null;
     const history = person.rows
       .map((r) => ({ t: new Date(r.timestamp).getTime(), v: Number(r.weight) }))
       .filter((p) => !Number.isNaN(p.t) && !Number.isNaN(p.v))
       .sort((a, b) => a.t - b.t);
     const line = (period) => this._stats?.[`${person.id}|weight|${period}|any|any`]?.points;
-    const stats = [line("year"), line("month")].find((p) => p?.length) || [];
-    const ms = Date.now() - days * 86400000;
+    const stats = (person.at && this._oldDays?.[person.id]?.points.length ? [this._oldDays[person.id].points] : [line("year"), line("month")]).find((p) => p?.length) || [];
+    // An old curve or an earlier reading: counted from that reading, not from today.
+    const ms = (latest.old || person.at ? Date.parse(latest.timestamp) : Date.now()) - days * 86400000;
     const ref = this._valueAt(history, ms) || this._valueAt(stats, ms);
     return ref ? Number(latest.weight) - ref.v : null;
   },

@@ -4,7 +4,7 @@
 
 Une carte de tableau de bord Home Assistant (et une stratégie de tableau de bord) pour les pèse-personnes connectés utilisés par plusieurs personnes : la balance comme un appareil avec son écran et ses touches de mode, un onglet par personne avec les graphiques de poids, de composition corporelle et d’historique, la croissance des enfants avec les percentiles d’IMC et de taille (OMS et Kromeyer-Hauschild), et un tableau des entrées avec attribution, déplacement et suppression.
 
-**État :** version `0.1.5` ([modifications](CHANGELOG.md)). Elle a été utilisée avec une seule intégration de balance (`renpho_fitness_scale_ble`, fork multi-utilisateur) et n’est pas encore testée sur d’autres installations. Les retours et les issues sont les bienvenus.
+**État :** version `0.2.0` ([modifications](CHANGELOG.md)). Elle a été utilisée avec une seule intégration de balance (`renpho_fitness_scale_ble`, fork multi-utilisateur) et n’est pas encore testée sur d’autres installations. Les retours et les issues sont les bienvenus.
 
 ## Captures d’écran
 
@@ -14,6 +14,8 @@ Toutes les captures utilisent des personnes inventées et des valeurs générée
 ![Graphique de composition et tuiles de valeurs](images/02-chart-and-value-tiles.png)
 ![Tableau des mesures : déplacer une pesée vers une autre personne, la supprimer, la marquer comme faite habillé](images/03-measurement-table.png)
 ![Un enfant : historique de taille avec le percentile de chaque entrée](images/04-child-height-and-percentiles.png)
+
+**Revenir en arrière :** les flèches sous le graphique, ou un appui sur la courbe, montrent les valeurs, les évaluations et la composition d’une mesure antérieure. Après une nouvelle configuration de la balance, les dernières valeurs connues des statistiques à long terme de Home Assistant remplissent les tuiles jusqu’à la prochaine mesure.
 
 ## Prérequis
 

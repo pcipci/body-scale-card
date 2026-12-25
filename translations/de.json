@@ -38,6 +38,10 @@
         "Zeitraum: 30 Tage, 1 Jahr, alles. Ohne Filter kommt die Linie aus der Langzeitstatistik über alle Jahre (Tages-, bei „alles“ Wochenmittel)."
       ],
       [
+        "browse",
+        "Frühere Messungen: Die Pfeile gehen zur Messung davor oder danach, ein Tipp auf das Diagramm wählt eine aus. Kacheln, Bewertungen und Zusammensetzung zeigen deren Werte; „Heute“ führt zurück."
+      ],
+      [
         "fc",
         "Filter Kleidung: egal, nur ohne oder nur mit Kleidung gewogen. Gilt bei Gewicht, BMI und Zusammensetzung."
       ],
@@ -288,6 +292,9 @@
     "howInv": {
       "timer": "Die Zeit einer Person zeigt ihre leuchtende Taste (Rahmen, Ring oder Abdunkeln, key_timer). Gast und Baby/Tier zeigen die Zeit am Symbol im Display: In der letzten Minute pulsiert das gefüllte Feld langsam (hell und gedimmt). Automatik blinkt nie. Es gibt vier Zeiten: Vorwahl (choice_minutes), danach Automatik aktiv (dieselbe Zeit), das Ergebnis (display_hold) und die Historie (history_hold)."
     },
+    "readingBefore": "Messung davor",
+    "readingAfter": "Messung danach",
+    "today": "Heute",
     "carriedFrom": "Stand {when} (letzte Messung mit diesem Wert)",
     "holdSame": "Beide Messungen fast gleich: Wurde das Baby/Tier mitgewogen? Nichts zu speichern.",
     "replaced": "ersetzt die Messung von eben",

@@ -4,7 +4,7 @@
 
 Eine Dashboard-Karte (und Dashboard-Strategie) für Home Assistant für smarte Körperwaagen, die von mehreren Personen genutzt werden: die Waage als Gerät mit Display und Modustasten, ein Reiter pro Person mit Diagrammen zu Gewicht, Körperzusammensetzung und Verlauf, das Wachstum von Kindern mit BMI- und Größen-Perzentilen (WHO und Kromeyer-Hauschild) und eine Tabelle der Einträge mit Zuordnen, Verschieben und Löschen.
 
-**Stand:** Version `0.1.5` ([Änderungen](CHANGELOG.md)). Sie wurde mit einer Waagen-Integration verwendet (`renpho_fitness_scale_ble`, Mehrbenutzer-Fork) und ist auf anderen Setups noch nicht getestet. Rückmeldungen und Issues sind willkommen.
+**Stand:** Version `0.2.0` ([Änderungen](CHANGELOG.md)). Sie wurde mit einer Waagen-Integration verwendet (`renpho_fitness_scale_ble`, Mehrbenutzer-Fork) und ist auf anderen Setups noch nicht getestet. Rückmeldungen und Issues sind willkommen.
 
 ## Screenshots
 
@@ -14,6 +14,8 @@ Alle Screenshots verwenden erfundene Personen und generierte Werte.
 ![Zusammensetzungsdiagramm und Wertekacheln](images/02-chart-and-value-tiles.png)
 ![Messungstabelle: eine Messung zu einer anderen Person verschieben, löschen oder als mit Kleidung gewogen markieren](images/03-measurement-table.png)
 ![Ein Kind: Größenverlauf mit Perzentile je Eintrag](images/04-child-height-and-percentiles.png)
+
+**Zurückblättern:** Die Pfeile unter dem Diagramm oder ein Tipp auf die Kurve zeigen Werte, Bewertungen und Zusammensetzung einer früheren Messung. Nach einer Neueinrichtung der Waage füllen die letzten bekannten Werte aus der Langzeitstatistik von Home Assistant die Kacheln bis zur nächsten Messung.
 
 ## Voraussetzungen
 

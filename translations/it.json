@@ -13,6 +13,7 @@
       ["views", "Vista: composizione, IMC, altezza; per i bambini anche peso + percentili."],
       ["comppct", "%: nella vista composizione, passa tra kg e percentuale (peso + grasso in percentuale)."],
       ["periods", "Periodo: 30 giorni, 1 anno, tutto. Senza filtro la linea deriva dalle statistiche a lungo termine di tutti gli anni (medie giornaliere, settimanali per «tutto»)."],
+      ["browse", "Misurazioni precedenti: le frecce vanno alla misurazione prima o dopo, un tocco sul grafico ne sceglie una. I riquadri, le valutazioni e la composizione mostrano i suoi valori; «Oggi» riporta al presente."],
       ["fc", "Filtro abbigliamento: qualsiasi, solo senza vestiti o solo con vestiti. Vale per peso, IMC e composizione."],
       ["fi", "Filtro impedenza: qualsiasi, solo con o solo senza impedenza. Vale solo per la composizione corporea (grasso, acqua, muscoli), gli unici valori che richiedono l’impedenza. Peso, IMC e altezza non ne dipendono."],
       ["fnote", "Con un filtro contano solo le voci singole salvate (per quanto indietro le conserva l’integrazione), non le statistiche a lungo termine; una nota sotto il grafico indica l’inizio. Se nessuna voce corrisponde, il grafico resta vuoto. Un filtro che non vale per la vista è in grigio."],
@@ -86,6 +87,9 @@
       "lit": "Attivo: il simbolo nel display ha sfondo chiaro finché la modalità attende una misurazione o appartiene al risultato. Il tasto della persona si accende. I tasti di modalità restano scuri."
     },
     "howInv": {"timer": "Il tempo di una persona si vede sul suo tasto acceso (cornice, contorno o scurimento, key_timer). Ospite e bebè/animale mostrano il tempo sul loro simbolo nel display: nell’ultimo minuto il campo pieno pulsa lentamente (chiaro e attenuato). L’automatico non lampeggia mai. Ci sono quattro tempi: preselezione (choice_minutes), poi Automatico attivo (lo stesso tempo), il risultato (display_hold) e lo storico (history_hold)."},
+    "readingBefore": "Misurazione precedente",
+    "readingAfter": "Misurazione successiva",
+    "today": "Oggi",
     "carriedFrom": "Al {when} (ultima misurazione con questo valore)",
     "holdSame": "Le due misurazioni sono quasi uguali: c’era il bebè/animale sulla bilancia? Niente da salvare.",
     "replaced": "sostituisce la misurazione di un attimo fa",
