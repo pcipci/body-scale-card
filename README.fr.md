@@ -4,7 +4,7 @@
 
 Une carte de tableau de bord Home Assistant (et une stratégie de tableau de bord) pour les pèse-personnes connectés utilisés par plusieurs personnes : la balance comme un appareil avec son écran et ses touches de mode, un onglet par personne avec les graphiques de poids, de composition corporelle et d’historique, la croissance des enfants avec les percentiles d’IMC et de taille (OMS et Kromeyer-Hauschild), et un tableau des entrées avec attribution, déplacement et suppression.
 
-**État :** version `0.1.4` ([modifications](CHANGELOG.md)). Elle a été utilisée avec une seule intégration de balance (`renpho_fitness_scale_ble`, fork multi-utilisateur) et n’est pas encore testée sur d’autres installations. Les retours et les issues sont les bienvenus.
+**État :** version `0.1.5` ([modifications](CHANGELOG.md)). Elle a été utilisée avec une seule intégration de balance (`renpho_fitness_scale_ble`, fork multi-utilisateur) et n’est pas encore testée sur d’autres installations. Les retours et les issues sont les bienvenus.
 
 ## Captures d’écran
 

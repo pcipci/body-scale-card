@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.5
+
+### Fixed
+
+- The graph appears as soon as there is a long-term curve. Until now it needed at least one stored reading, so after a new setup of the scale it stayed empty although the old statistics had been taken over.
+- The same for body fat and the composition: old curves are shown even if the readings since then have no body values.
+- If the newest value of such a curve is older than 30 days, the graph starts with the year or with everything instead of an empty month.
+
 ## 0.1.4
 
 A calmer look: nothing jumps when the view, the period, a filter or the person is switched.

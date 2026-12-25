@@ -32,7 +32,7 @@
  *   columns: [weight, body_mass_index, body_fat_percentage, muscle_mass]
  */
 
-const VERSION = "0.1.4";
+const VERSION = "0.1.5";
 
 /*
  * Module i18n: texts and languages
@@ -242,6 +242,8 @@ const SCALE_CAPS = ["next_user", "pending", "guest", "set_entry", "set_height"];
 const HISTORY_SERVICES = { entries: "get_entries", series: "get_series", write: "delete_entry", set_entry: "set_entry", set_height: "set_height" };
 // Metrics a line can be asked for (the vocabulary of interface H).
 // Values that do not depend on the impedance (the rest needs it for the body values).
+// Lines the chart views are made of, looked up when no stored entry carries them.
+const OLD_CURVES = ["weight", "body_mass_index", "fat_free_mass", "body_fat_percentage"];
 const IMPEDANCE_FREE = ["weight", "body_mass_index", "height", "bmi_percentile", "height_percentile"];
 const SERIES_METRICS = ["weight", "body_mass_index", "body_fat_percentage", "body_water_percentage", "skeletal_muscle_percentage", "protein_percentage", "subcutaneous_fat_percentage", "muscle_mass", "bone_mass", "fat_free_mass", "basal_metabolic_rate", "visceral_fat", "metabolic_age"];
 
@@ -1155,12 +1157,46 @@ mixin(BodyScaleCard, {
   // ---------------------------------------------------------- history
 
   // Whether a line of this metric can exist for the person: weight always, the
-  // rest when some of their entries carry it (body values need impedance).
+  // rest when some of their entries carry it (body values need impedance) or an
+  // old curve does.
   _hasMetric(person, metric) {
     if (metric === "weight") return true;
     if (metric === "height") return this._heightHistory(person).length > 0;
     const key = metric === "fat_mass" ? "fat_free_mass" : metric;
-    return person.rows.some((r) => r[key] != null && r[key] !== "");
+    return person.rows.some((r) => r[key] != null && r[key] !== "") || !!this._oldCurves?.[person.id]?.metrics.has(key);
+  },
+  // Whether there is anything to draw: a stored entry, or a curve from before.
+  _hasChart(person) {
+    return person.rows.length > 0 || !!this._oldCurves?.[person.id]?.metrics.has("weight");
+  },
+  // The long-term statistics outlive the stored entries: after a new setup of
+  // the scale they can hold years while the entries start from zero. So what the
+  // entries do not carry is asked for once per revision, over all the time.
+  async _ensureOldCurves(person) {
+    const entries = this._entries?.[person.id];
+    if (!entries || entries.loading || !this._can("series")) return;
+    const stamp = String(this._data.revision);
+    this._oldCurves = this._oldCurves || {};
+    const cached = this._oldCurves[person.id];
+    if (cached?.stamp === stamp) return;
+    const known = cached?.metrics || new Set();
+    this._oldCurves[person.id] = { metrics: known, stamp };
+    const missing = OLD_CURVES.filter((m) => !person.rows.some((r) => r[m] != null && r[m] !== ""));
+    if (!missing.length) return;
+    const { days } = PERIODS.all;
+    const lines = await Promise.all(missing.map((metric) => this._service("get_series", {
+      person_id: person.id, metric, bucket: "month",
+      from: new Date(Date.now() - days * 86400000).toISOString(), to: new Date().toISOString(),
+    }).then((res) => res.points || [], () => null)));
+    // No answer: what was known stays.
+    const metrics = new Set(missing.filter((m, i) => (lines[i] ? lines[i].length : known.has(m))));
+    this._oldCurves[person.id] = { metrics, stamp };
+    // Nothing in the last 30 days: start with a period that shows the curve.
+    const last = Math.max(0, ...lines.flat().filter(Boolean).map((p) => Date.parse(p.at) || 0));
+    // `at` is the start of a month, so its values reach up to 31 days further.
+    const age = (Date.now() - last) / 86400000 - 31;
+    if (!person.rows.length && !this._period && last && age > PERIODS.month.days) this._period = age > PERIODS.year.days ? "all" : "year";
+    this._render();
   },
   // The filters the user chose: with or without clothes, with or without
   // impedance (any = no filter).
@@ -3250,14 +3286,15 @@ mixin(BodyScaleCard, {
     if (!glanceInHeader && this._config.info !== false) html += `<div class="glance-row ${showTabs && people.length > 1 ? "keep" : ""}">${this._renderGlance(person, t)}</div>`;
     if (this._config.profile !== false) html += this._renderProfile(person, t);
     html += this._renderSummary(person, t);
-    if (this._config.chart !== false && person.rows.length) html += this._renderChart(person, t);
+    if (this._config.chart !== false) this._ensureOldCurves(person);
+    if (this._config.chart !== false && this._hasChart(person)) html += this._renderChart(person, t);
     if (this._config.info !== false && person.rows.length) html += this._renderValues(person, t);
     // In the height view the table lists the heights instead of the weigh-ins.
     const view = this._viewOf(person);
-    html += this._config.chart !== false && view === "height" && this._heightHistory(person).length
+    html += this._config.chart !== false && this._hasChart(person) && view === "height" && this._heightHistory(person).length
       ? this._renderHeightTable(person, t)
       : this._renderTable(person, t);
-    if (person.rows.length) html += this._renderChartLegend(t);
+    if (person.rows.length || (this._config.chart !== false && this._hasChart(person))) html += this._renderChartLegend(t);
     return html + "</section>";
   },
   _renderHeightTable(person, t) {

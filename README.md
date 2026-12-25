@@ -4,7 +4,7 @@
 
 A Home Assistant dashboard card (and dashboard strategy) for smart body scales used by several people: the scale as a device with its display and mode keys, one tab per person with weight, body composition and history charts, children's growth with BMI and height percentiles (WHO and Kromeyer-Hauschild), and a table of entries with assign, move and delete.
 
-**Status:** version `0.1.4` ([changes](CHANGELOG.md)). It has been used with one scale integration (`renpho_fitness_scale_ble`, multi-user fork) and is not yet tested on other setups. Feedback and issues are welcome.
+**Status:** version `0.1.5` ([changes](CHANGELOG.md)). It has been used with one scale integration (`renpho_fitness_scale_ble`, multi-user fork) and is not yet tested on other setups. Feedback and issues are welcome.
 
 ## Screenshots
 

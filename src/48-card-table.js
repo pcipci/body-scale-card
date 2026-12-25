@@ -64,14 +64,15 @@ mixin(BodyScaleCard, {
     if (!glanceInHeader && this._config.info !== false) html += `<div class="glance-row ${showTabs && people.length > 1 ? "keep" : ""}">${this._renderGlance(person, t)}</div>`;
     if (this._config.profile !== false) html += this._renderProfile(person, t);
     html += this._renderSummary(person, t);
-    if (this._config.chart !== false && person.rows.length) html += this._renderChart(person, t);
+    if (this._config.chart !== false) this._ensureOldCurves(person);
+    if (this._config.chart !== false && this._hasChart(person)) html += this._renderChart(person, t);
     if (this._config.info !== false && person.rows.length) html += this._renderValues(person, t);
     // In the height view the table lists the heights instead of the weigh-ins.
     const view = this._viewOf(person);
-    html += this._config.chart !== false && view === "height" && this._heightHistory(person).length
+    html += this._config.chart !== false && this._hasChart(person) && view === "height" && this._heightHistory(person).length
       ? this._renderHeightTable(person, t)
       : this._renderTable(person, t);
-    if (person.rows.length) html += this._renderChartLegend(t);
+    if (person.rows.length || (this._config.chart !== false && this._hasChart(person))) html += this._renderChartLegend(t);
     return html + "</section>";
   },
   _renderHeightTable(person, t) {
